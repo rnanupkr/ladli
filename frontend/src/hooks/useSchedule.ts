@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { get } from "../services/api";
+import { translate } from "../i18n";
 import { fmtTime } from "../utils/format";
 
 export interface Schedule {
@@ -22,7 +23,7 @@ export function useSchedule() {
       setError(null);
       return r.data;
     } catch {
-      setError("Could not load available delivery times. Please refresh.");
+      setError("Could not load delivery times. Please open the page again.");
       return null;
     }
   }, []);
@@ -36,8 +37,8 @@ export function slotError(date: string, time: string, s: Schedule | null): strin
   if (!s) return null;
   if (!date) return "Choose a delivery date";
   if (!time) return "Choose a delivery time";
-  if (date < s.min_date) return "That date has already passed";
-  if (date > s.max_date) return `Bookings are open up to ${s.booking_horizon_days} days ahead`;
-  if (date === s.min_date && time < s.default_time) return `The earliest available time is ${fmtTime(s.default_time)} (${s.lead_time_minutes / 60} hours from now)`;
+  if (date < s.min_date) return "That date has already gone";
+  if (date > s.max_date) return translate("You can book only up to {n} days ahead", { n: s.booking_horizon_days });
+  if (date === s.min_date && time < s.default_time) return translate("Earliest time is {time} ({h} hours from now)", { time: fmtTime(s.default_time), h: s.lead_time_minutes / 60 });
   return null;
 }

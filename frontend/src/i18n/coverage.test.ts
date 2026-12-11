@@ -3,10 +3,14 @@ import { translate } from ".";
 import { hi } from "./hi";
 
 // Every English text the screens pass to t() or to the self-translating props of shared components must have Hindi.
-const sources = import.meta.glob(["../**/*.tsx", "!../**/*.test.tsx"], { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+const sources = import.meta.glob(["../**/*.tsx", "../**/*.ts", "!../**/*.test.tsx", "!../**/*.test.ts", "!./**", "!../test/**"], { query: "?raw", import: "default", eager: true }) as Record<string, string>;
 
 const PATTERNS = [
-  /\bt\(\s*"((?:[^"\\]|\\.)+)"/g,
+  /\b(?:t|translate)\(\s*"((?:[^"\\]|\\.)+)"/g,
+  /\btoast\.(?:success|error|info)\(\s*"([^"]+)"/g,
+  /\b(?:setErr|setError)\(\s*"([^"]+)"\s*\)/g,
+  /\bmessage(?:=|:)\s*"([^"]+)"/g,
+  /\breturn\s+"([A-Z][^"]+)"/g,
   /\b(?:label|title|subtitle|hint|confirmLabel|short)=\s*"([^"]+)"/g,
   /\b(?:label|title|subtitle|hint|confirmLabel|short):\s*"([^"]+)"/g,
 ];
@@ -17,7 +21,9 @@ describe("Hindi translations", () => {
   it("cover every screen text", () => {
     const missing = new Map<string, string>();
     for (const [file, src] of Object.entries(sources)) {
-      for (const re of PATTERNS) {
+      // Validation messages in the form rules are shown on screen through Field.
+      const pats = file.endsWith("schemas.ts") ? [...PATTERNS, /"([A-Z][^"]*\s[^"]*)"/g] : PATTERNS;
+      for (const re of pats) {
         for (const m of src.matchAll(re)) {
           const key = m[1].replace(/\\"/g, '"');
           if (!/[A-Za-z]{2}/.test(key) || IGNORE.has(key) || /[\u0900-\u097F]/.test(key)) continue;

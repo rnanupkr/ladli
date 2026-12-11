@@ -27,6 +27,8 @@ async function scan(p, name) {
       const text = n.textContent.trim();
       if (!/[A-Za-z]{3,}/.test(text)) continue;
       if (ok.test(text)) continue;
+      // Hindi sentences may contain brand words such as UPI or WhatsApp.
+      if (/[\u0900-\u097F]/.test(text) && (text.match(/[A-Za-z][A-Za-z.]+/g) || []).every((w) => ok.test(w) || w === "Language")) continue;
       out.add(text.slice(0, 80));
     }
     for (const el of document.querySelectorAll("[placeholder], [aria-label], [title]")) {
@@ -37,7 +39,7 @@ async function scan(p, name) {
   report[name] = words;
 }
 const visit = async (p, path) => { await p.goto(BASE + path); await scan(p, path); };
-const staff = async (p, id) => { await p.goto(BASE + "/staff"); await p.locator("input").nth(0).fill(id); await p.locator("input[type=password]").fill("Laadli@Dev123"); await p.locator("form button").last().click(); await p.waitForURL(/\/(admin|employee)/); };
+const staff = async (p, id) => { await p.goto(BASE + "/staff"); await p.locator("input[autocomplete=username]").fill(id); await p.locator("input[type=password]").fill("Laadli@Dev123"); await p.locator("form button").last().click(); await p.waitForURL(/\/(admin|employee)/); };
 
 if (areas.includes("public")) {
   const p = await (await ctx()).newPage();
@@ -46,8 +48,9 @@ if (areas.includes("public")) {
 if (areas.includes("customer")) {
   const p = await (await ctx()).newPage();
   await p.goto(BASE + "/login");
+  await p.locator("form input:not([type=radio])").first().waitFor();
   const pw = await p.locator("input[type=password]").count();
-  if (pw) { await p.locator("input").nth(0).fill(process.env.CUST || "9000000099"); await p.locator("input[type=password]").fill(process.env.CUST_PW || "1234"); await p.locator("form button[type=submit], form button").last().click(); }
+  if (pw) { await p.locator("input[autocomplete=username]").fill(process.env.CUST || "9000000099"); await p.locator("input[type=password]").fill(process.env.CUST_PW || "1234"); await p.locator("form button[type=submit], form button").last().click(); }
   await p.waitForURL(/\/account/, { timeout: 15000 }).catch(() => console.log("(customer login skipped)"));
   if (p.url().includes("/account")) for (const path of ["/account", "/account/orders", "/account/subscriptions", "/account/subscriptions/new", "/account/addresses", "/account/profile"]) await visit(p, path);
 }

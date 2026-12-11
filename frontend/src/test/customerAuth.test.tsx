@@ -38,7 +38,7 @@ describe("customer login without an OTP service", () => {
 
   it("registration enforces password length and confirmation before calling the API", async () => {
     renderAuth("register");
-    await userEvent.type(screen.getByLabelText(/full name/i), "Asha Verma");
+    await userEvent.type(screen.getByLabelText(/your name/i), "Asha Verma");
     await userEvent.type(screen.getByLabelText(/mobile number/i), "9811122233");
     await userEvent.type(screen.getByLabelText(/^password/i), "short");
     await userEvent.click(screen.getByRole("button", { name: /create account/i }));
@@ -51,7 +51,7 @@ describe("customer login without an OTP service", () => {
     post.mockResolvedValue({ data: { access_token: "t", user: { role: "customer" } } });
     renderAuth("register");
     expect(screen.getByText(/at least 4 characters/i)).toBeInTheDocument();
-    await userEvent.type(screen.getByLabelText(/full name/i), "Asha Verma");
+    await userEvent.type(screen.getByLabelText(/your name/i), "Asha Verma");
     await userEvent.type(screen.getByLabelText(/mobile number/i), "9811122233");
     await userEvent.type(screen.getByLabelText(/^password/i), "1234");
     await userEvent.type(screen.getByLabelText(/confirm password/i), "1234");
@@ -62,7 +62,7 @@ describe("customer login without an OTP service", () => {
   it("registers when the form is valid", async () => {
     post.mockResolvedValue({ data: { access_token: "t", user: { role: "customer" } } });
     renderAuth("register");
-    await userEvent.type(screen.getByLabelText(/full name/i), "Asha Verma");
+    await userEvent.type(screen.getByLabelText(/your name/i), "Asha Verma");
     await userEvent.type(screen.getByLabelText(/mobile number/i), "9811122233");
     await userEvent.type(screen.getByLabelText(/username/i), "asha.v");
     await userEvent.type(screen.getByLabelText(/^password/i), "Customer#Pass1");

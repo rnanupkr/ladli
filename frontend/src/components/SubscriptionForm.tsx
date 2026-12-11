@@ -7,12 +7,14 @@ import { useConfig } from "../context/ConfigContext";
 import { useSchedule, slotError } from "../hooks/useSchedule";
 import { get, parseError, post } from "../services/api";
 import { addDays, fmtDate, fmtTime } from "../utils/format";
+import { useT } from "../i18n";
 import { subscriptionSchema } from "../utils/schemas";
 import { AddressFields, QuantityPicker } from "./forms";
 import { useToast } from "./Toast";
 import { ErrorBox, Field, Spinner, StickyCta } from "./ui";
 
 export default function SubscriptionForm() {
+  const { t } = useT();
   const { user, loading } = useAuth();
   const { products, settings } = useConfig();
   const { sched, error: schedError } = useSchedule();
@@ -37,11 +39,11 @@ export default function SubscriptionForm() {
   if (!user || user.role !== "customer") {
     return (
       <div className="card p-4 sm:p-6 text-center">
-        <h2 className="text-lg font-semibold">Log in to start a subscription</h2>
-        <p className="mx-auto mt-1 max-w-md text-sm text-slate-500">A monthly subscription is a recurring commitment, so we need a verified account to manage it. Registration takes less than a minute with your mobile number.</p>
-        <div className="mt-4 flex justify-center gap-3">
-          <Link className="btn-primary" to="/login?next=/order%3Ftype%3Dsubscription">Log in</Link>
-          <Link className="btn-secondary" to="/register?next=/order%3Ftype%3Dsubscription">Register</Link>
+        <h2 className="text-xl font-bold">{t("For daily water, first make your account")}</h2>
+        <p className="mx-auto mt-2 max-w-md text-base text-slate-600">{t("It takes one minute. You only need your mobile number.")}</p>
+        <div className="mt-5 grid grid-cols-2 gap-3">
+          <Link className="btn-primary btn-lg" to="/register?next=/order%3Ftype%3Dsubscription">{t("Make account")}</Link>
+          <Link className="btn-secondary btn-lg" to="/login?next=/order%3Ftype%3Dsubscription">{t("I have an account")}</Link>
         </div>
       </div>
     );
@@ -60,7 +62,7 @@ export default function SubscriptionForm() {
         preferred_time: v.preferred_time,
         instructions: v.instructions || null,
       });
-      toast.success("Subscription request sent. We will review and activate it shortly.");
+      toast.success("Request sent. We will check it and start your daily water.");
       nav(`/account/subscriptions/${data.id}`);
     } catch (e) {
       const f = parseError(e);
@@ -72,44 +74,49 @@ export default function SubscriptionForm() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 pb-24 sm:space-y-6 md:pb-0" noValidate>
       <div className="card space-y-1 bg-aqua-50 p-4 text-sm text-slate-700">
-        <p><b>How subscriptions work:</b> choose your daily quantity. After our team approves it, we deliver <b>every day</b> (including Sundays and holidays). Each delivery is billed separately at the price of that day. You can request cancellation at any time.</p>
+        <p className="text-base">{t("We bring water to your door every day, Sundays too. You pay for each day's water. You can stop it any time.")}</p>
       </div>
       {schedError && <ErrorBox message={schedError} />}
       <section className="card space-y-4 p-4 sm:p-5">
-        <h2 className="font-semibold">Daily quantity</h2>
+        <h2 className="text-lg font-bold">{t("1. How many cans every day?")}</h2>
         <Controller control={control} name="quantities" render={({ field }) => (
           <QuantityPicker products={products} values={field.value || {}} onChange={field.onChange} max={settings.max_quantity_per_item} perDay error={(errors as any).quantities?.message as string} />
         )} />
       </section>
       <section className="card space-y-4 p-4 sm:p-5">
-        <h2 className="font-semibold">Delivery address</h2>
+        <h2 className="text-lg font-bold">{t("2. Where should we bring the water?")}</h2>
         {saved.length > 0 && (
-          <Field label="Use a saved address">
-            <select className="input" defaultValue="" onChange={(e) => { const a = saved.find((s) => s.id === e.target.value); if (a) ["house_no", "colony", "floor", "building", "landmark", "pincode"].forEach((k) => setValue(`address.${k}`, a[k] || "")); }}>
-              <option value="">Select...</option>
-              {saved.map((a) => <option key={a.id} value={a.id}>{a.label} - {a.house_no}, {a.colony}</option>)}
-            </select>
-          </Field>
+          <div>
+            <p className="label">{t("Use a saved address")}</p>
+            <div className="space-y-2">
+              {saved.map((a) => (
+                <button key={a.id} type="button" className="btn-secondary w-full justify-start text-left" onClick={() => ["house_no", "colony", "floor", "building", "landmark", "pincode"].forEach((k) => setValue(`address.${k}`, a[k] || "", { shouldValidate: true }))}>
+                  {a.label} - {a.house_no}, {a.colony}
+                </button>
+              ))}
+            </div>
+          </div>
         )}
         <AddressFields register={register} errors={errors} />
       </section>
       <section className="card grid grid-cols-2 gap-3 p-4 sm:gap-4 sm:p-5">
-        <Field label="Start date" required error={(errors as any).start_date?.message} hint={sched ? `Earliest ${fmtDate(sched.min_date)}` : undefined}>
+        <h2 className="col-span-2 text-lg font-bold">{t("3. From which day, at what time?")}</h2>
+        <Field label="Start from" required error={(errors as any).start_date?.message} hint={sched ? t("Earliest {date}", { date: fmtDate(sched.min_date) }) : undefined}>
           <input type="date" className={`input ${(errors as any).start_date ? "input-error" : ""}`} min={sched?.min_date} max={sched?.max_date} {...register("start_date")} />
         </Field>
-        <Field label="Preferred daily delivery time" required error={(errors as any).preferred_time?.message}>
+        <Field label="Time every day" required error={(errors as any).preferred_time?.message}>
           <input type="time" className={`input ${(errors as any).preferred_time ? "input-error" : ""}`} {...register("preferred_time")} />
         </Field>
         <div className="col-span-2">
-          <Field label="Additional instructions" error={(errors as any).instructions?.message}>
+          <Field label="Any message for the delivery person? (optional)" error={(errors as any).instructions?.message}>
             <textarea rows={2} className="input" {...register("instructions")} />
           </Field>
         </div>
-        <p className="text-xs text-slate-500 col-span-2">Deliveries start from the chosen date at about {fmtTime(watch("preferred_time"))}.</p>
+        <p className="col-span-2 text-sm text-slate-600">{t("Water will come every day at about {time}.", { time: fmtTime(watch("preferred_time")) })}</p>
       </section>
       {serverError && <ErrorBox message={serverError} />}
       <StickyCta>
-        <button className="btn-primary btn-lg w-full md:w-auto" disabled={isSubmitting}>{isSubmitting ? "Submitting..." : "Request subscription"}</button>
+        <button className="btn-primary btn-lg w-full md:w-auto" disabled={isSubmitting}>{isSubmitting ? t("Please wait...") : t("Start daily water")}</button>
       </StickyCta>
     </form>
   );

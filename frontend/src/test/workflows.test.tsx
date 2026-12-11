@@ -37,7 +37,7 @@ beforeEach(() => { vi.clearAllMocks(); });
 describe("staff login", () => {
   it("shows validation errors and does not call the API when empty", async () => {
     render(<MemoryRouter><StaffLogin /></MemoryRouter>);
-    await userEvent.click(screen.getByRole("button", { name: /sign in/i }));
+    await userEvent.click(screen.getByRole("button", { name: /log in/i }));
     expect(await screen.findByText(/enter your mobile, username, email or employee code/i)).toBeInTheDocument();
     expect(loginStaff).not.toHaveBeenCalled();
   });
@@ -49,9 +49,9 @@ describe("staff login", () => {
         <Routes><Route path="/staff" element={<StaffLogin />} /><Route path="/admin" element={<p>ADMIN HOME</p>} /></Routes>
       </MemoryRouter>,
     );
-    await userEvent.type(screen.getByLabelText(/mobile, username, email or employee code/i), "9000000001");
+    await userEvent.type(screen.getByLabelText(/mobile number or staff code/i), "9000000001");
     await userEvent.type(screen.getByLabelText(/^password/i), "secret-pass");
-    await userEvent.click(screen.getByRole("button", { name: /sign in/i }));
+    await userEvent.click(screen.getByRole("button", { name: /log in/i }));
     await waitFor(() => expect(loginStaff).toHaveBeenCalledWith("9000000001", "secret-pass"));
     expect(await screen.findByText("ADMIN HOME")).toBeInTheDocument();
   });
@@ -59,23 +59,58 @@ describe("staff login", () => {
   it("shows the server error for bad credentials", async () => {
     loginStaff.mockRejectedValue({ isAxiosError: true, response: { data: { error: { message: "Invalid credentials" } } } });
     render(<MemoryRouter><StaffLogin /></MemoryRouter>);
-    await userEvent.type(screen.getByLabelText(/mobile, username, email or employee code/i), "EMP001");
+    await userEvent.type(screen.getByLabelText(/mobile number or staff code/i), "EMP001");
     await userEvent.type(screen.getByLabelText(/^password/i), "wrong");
-    await userEvent.click(screen.getByRole("button", { name: /sign in/i }));
+    await userEvent.click(screen.getByRole("button", { name: /log in/i }));
     expect(await screen.findByText(/invalid credentials/i)).toBeInTheDocument();
   });
 });
 
 describe("guest order form", () => {
-  it("preselects the server-computed default slot and validates before ordering", async () => {
+  it("goes one step at a time and checks each step before moving on", async () => {
+    post.mockRejectedValue({ isAxiosError: true, response: { status: 400, data: { error: { code: "X", message: "Server says no" } } } });
     render(<MemoryRouter><ToastProvider><PlaceOrder /></ToastProvider></MemoryRouter>);
-    await waitFor(() => expect((screen.getByLabelText(/^time/i) as HTMLInputElement).value).toBe("15:30"));
-    expect((screen.getByLabelText(/^date/i) as HTMLInputElement).value).toBe("2026-12-11");
+    const next = () => userEvent.click(screen.getByRole("button", { name: /next/i }));
 
-    await userEvent.click(screen.getByRole("button", { name: /review order/i }));
+    await next();
     expect(await screen.findByText(/select at least one can/i)).toBeInTheDocument();
-    expect(screen.getByText(/full name is required/i)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /increase normal water/i }));
+    await next();
+
+    expect(await screen.findByText(/your name and mobile number/i)).toBeInTheDocument();
+    await next();
+    expect(await screen.findByText(/full name is required/i)).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(/your name/i), "Asha Verma");
+    await userEvent.type(screen.getByLabelText(/mobile number/i), "9811122233");
+    await next();
+
+    expect(await screen.findByText(/where should we bring the water/i)).toBeInTheDocument();
+    await next();
+    expect(await screen.findByText(/floor number is required/i)).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(/house number/i), "12");
+    await userEvent.click(screen.getByLabelText(/ground floor/i));
+    await userEvent.type(screen.getByLabelText(/street \/ colony/i), "Shastri Nagar");
+    await next();
+
+    expect(await screen.findByText(/when should we bring it/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/as early as possible/i)).toBeChecked();
+    await userEvent.click(screen.getByLabelText(/choose another day and time/i));
+    expect((screen.getByLabelText(/^date/i) as HTMLInputElement).value).toBe("2026-12-11");
+    expect((screen.getByLabelText(/^time/i) as HTMLInputElement).value).toBe("15:30");
+    await next();
+
+    expect(await screen.findByText(/check and confirm/i)).toBeInTheDocument();
+    expect(screen.getByText(/Asha Verma, 9811122233/)).toBeInTheDocument();
     expect(post).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: /confirm order/i }));
+    await waitFor(() => expect(post).toHaveBeenCalledTimes(1));
+    expect(post.mock.calls[0][1]).toMatchObject({
+      customer: { name: "Asha Verma", mobile: "9811122233" },
+      address: { house_no: "12", floor: "Ground", colony: "Shastri Nagar" },
+      items: [{ product_id: "p1", quantity: 1 }],
+      delivery_date: "2026-12-11", delivery_time: "15:30",
+    });
+    expect(await screen.findByText(/server says no/i)).toBeInTheDocument();
   });
 
   it("updates the estimated total as quantities change", async () => {
