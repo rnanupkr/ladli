@@ -1,0 +1,19 @@
+deployment/docker/backup.sh
+  s_8aaa5fed62917e::t_a9617784575489 16,26-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0d1acf27007d13e0e344bb61bc904af4fa6ddf5c",
+  "prompts": {},
+  "sessions": {
+    "s_8aaa5fed62917e": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "7e2d9ba3-43c3-45fd-b739-a2c620d31358",
+        "model": "auto-smart"
+      },
+      "human_author": "rnanupkr <rnanupkr@users.noreply.github.com>"
+    }
+  }
+}
