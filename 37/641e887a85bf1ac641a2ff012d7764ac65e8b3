@@ -1,0 +1,51 @@
+backend/app/routes/customer.py
+  s_8aaa5fed62917e::t_72ff6ded9bd431 195
+backend/app/services/admin.py
+  s_8aaa5fed62917e::t_7817982a5fc5bb 50,55-57,254
+backend/app/services/orders.py
+  s_8aaa5fed62917e::t_758796a0376a03 195
+backend/scripts/set_employee_passwords.py
+  s_8aaa5fed62917e::t_e9acc469e14a07 1-38
+backend/tests/test_dispatch.py
+  s_8aaa5fed62917e::t_4ad5ea58723cfa 151-182
+frontend/e2e/clickable.mjs
+  s_8aaa5fed62917e::t_b9ba6f463d0a09 1-68
+frontend/e2e/employees.mjs
+  s_8aaa5fed62917e::t_493cb3afa292cb 63-68
+frontend/src/components/ui.tsx
+  s_8aaa5fed62917e::t_95944f02cf9d9c 3-4,182-195,205-206,210,212-215
+frontend/src/i18n/hi/employees.ts
+  s_8aaa5fed62917e::t_14eb5ce13a8218 60-61
+frontend/src/pages/admin/Customers.tsx
+  s_8aaa5fed62917e::t_2f2a46c5fed0ef 4,9-11,14-15,19-21,32-39,41-43
+frontend/src/pages/admin/Dashboard.tsx
+  s_8aaa5fed62917e::t_939ae0b934cf19 23-30
+frontend/src/pages/admin/DeliveryQueue.tsx
+  s_8aaa5fed62917e::t_edf9c281ff4bf6 3,7,30,57-58,60,64,78-79,100-107,126,128,152,169
+frontend/src/pages/admin/Employees.tsx
+  s_8aaa5fed62917e::t_438a56f9942292 8,14,94-95,98-100,107-110,112-118,149,151
+frontend/src/pages/admin/Payments.tsx
+  s_8aaa5fed62917e::t_e334ed4d961dd3 3,6,11-12,19-20,23-24,40,63-64
+frontend/src/pages/admin/Subscriptions.tsx
+  s_8aaa5fed62917e::t_c6de91be09f859 3,14,109-110
+frontend/src/pages/customer/Account.tsx
+  s_8aaa5fed62917e::t_c584cc71ffc0d7 5,56,62-64,73-74
+frontend/src/pages/employee/Employee.tsx
+  s_8aaa5fed62917e::t_b4f9135fb5c2a4 5,10,29,39,101-108,153-155,221-222,225,260-261
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "37641e887a85bf1ac641a2ff012d7764ac65e8b3",
+  "prompts": {},
+  "sessions": {
+    "s_8aaa5fed62917e": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "7e2d9ba3-43c3-45fd-b739-a2c620d31358",
+        "model": "auto-smart"
+      },
+      "human_author": "rnanupkr <rnanupkr@users.noreply.github.com>"
+    }
+  }
+}
