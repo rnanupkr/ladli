@@ -2,12 +2,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, MapPin, Phone, X } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { ReasonDialog } from "../../components/forms";
 import ReportTable from "../../components/ReportTable";
 import { useToast } from "../../components/Toast";
-import { EmptyState, ErrorBox, Field, KeyValue, Modal, PageHeader, Pagination, Spinner, StatCard, StatusBadge, statusLabel } from "../../components/ui";
+import { EmptyState, ErrorBox, Field, KeyValue, Modal, openOnClick, PageHeader, Pagination, Spinner, StatCard, StatusBadge, statusLabel } from "../../components/ui";
 import { useConfig } from "../../context/ConfigContext";
 import { useAuth } from "../../context/AuthContext";
 import { useDebounced, useFetch } from "../../hooks/useFetch";
@@ -26,6 +26,7 @@ export function DeliveryCard({ d, onChanged, detail }: { d: any; onChanged: () =
   const [reject, setReject] = useState(false);
   const [complete, setComplete] = useState(false);
   const [busy, setBusy] = useState(false);
+  const nav = useNavigate();
   const open = ["ASSIGNED", "ACCEPTED"].includes(d.delivery_status);
   const overdue = d.delivery_date < todayIST() && open;
   const paid = d.payment_status === "VERIFIED";
@@ -35,7 +36,7 @@ export function DeliveryCard({ d, onChanged, detail }: { d: any; onChanged: () =
     try { await post(`/employee/deliveries/${d.id}/${path}`, {}); toast.success(msg); onChanged(); } catch (e) { toast.error(parseError(e).message); } finally { setBusy(false); setComplete(false); }
   }
   return (
-    <article className={`card space-y-3 p-4 ${overdue ? "border-rose-300" : ""}`}>
+    <article className={`card space-y-3 p-4 ${overdue ? "border-rose-300" : ""} ${detail ? "" : "cursor-pointer hover:border-brand-300"}`} {...(detail ? {} : openOnClick(() => nav(`/employee/deliveries/${d.id}`)))}>
       <div className="flex items-start justify-between gap-2">
         <p className="text-base font-semibold">{fmtDate(d.delivery_date)} - {fmtTime(d.delivery_time)}{overdue && <span className="ml-2 rounded bg-rose-100 px-1.5 text-rose-700">{t("Overdue")}</span>}</p>
         <StatusBadge status={d.delivery_status} />
@@ -97,15 +98,15 @@ export function EmployeeDashboard() {
     <div className="space-y-5">
       <PageHeader title={first ? t("Hello, {name}", { name: first }) : t("Hello")} subtitle={t("Today - {date}", { date: fmtDate(d.today) })} />
       <div className="grid grid-cols-2 gap-3">
-        <StatCard label="Still to deliver" value={d.pending_today} tone="amber" hint={t("{n} cans", { n: d.pending_cans_today })} />
-        <StatCard label="Delivered today" value={d.completed_today} tone="emerald" />
-        <StatCard label="Total today" value={d.assigned_today} />
-        <StatCard label="Cans today" value={d.total_cans_today} tone="aqua" />
+        <StatCard label="Still to deliver" value={d.pending_today} tone="amber" hint={t("{n} cans", { n: d.pending_cans_today })} to="/employee/deliveries" />
+        <StatCard label="Delivered today" value={d.completed_today} tone="emerald" to={`/employee/completed?on=${d.today}`} />
+        <StatCard label="Total today" value={d.assigned_today} to="/employee/reports" />
+        <StatCard label="Cans today" value={d.total_cans_today} tone="aqua" to="/employee/deliveries" />
       </div>
-      <Link to="/employee/reports" className="grid grid-cols-2 gap-3" aria-label={t("See money by day")}>
-        <StatCard label="Order value delivered today" value={inr(d.delivered_amount_today || 0)} tone="emerald" />
-        <StatCard label="Order value still to deliver today" value={inr(d.pending_amount_today || 0)} tone="amber" />
-      </Link>
+      <div className="grid grid-cols-2 gap-3">
+        <StatCard label="Order value delivered today" value={inr(d.delivered_amount_today || 0)} tone="emerald" to="/employee/reports" />
+        <StatCard label="Order value still to deliver today" value={inr(d.pending_amount_today || 0)} tone="amber" to="/employee/reports" />
+      </div>
       {d.awaiting_acceptance > 0 && <p className="rounded-xl bg-sky-50 p-3 text-base font-semibold text-sky-900">{t("{n} new delivery(ies). Press Accept or Reject.", { n: d.awaiting_acceptance })}</p>}
       {d.overdue > 0 && <Link to="/employee/deliveries" className="block rounded-xl bg-rose-50 p-3 text-base font-semibold text-rose-800">{t("{n} old delivery(ies) not done yet - tap to see", { n: d.overdue })}</Link>}
       <section>
@@ -149,7 +150,9 @@ export function EmployeeDeliveryDetails() {
 export function CompletedDeliveries() {
   const { t } = useT();
   const { products } = useConfig();
-  const [f, setF] = useState({ date_from: "", date_to: "", customer: "", product_id: "" });
+  const [params] = useSearchParams();
+  const on = params.get("on") || "";
+  const [f, setF] = useState({ date_from: on, date_to: on, customer: "", product_id: "" });
   const [page, setPage] = useState(1);
   const dq = useDebounced(f, 400);
   const { data, meta, loading, error, reload } = useFetch<any>(() => get("/employee/completed", { ...dq, page }), [JSON.stringify(dq), page]);
@@ -215,11 +218,11 @@ function DayMoney() {
       {error ? <ErrorBox message={error} onRetry={reload} /> : loading && !data ? <Spinner /> : data && (
         <>
           <div className="grid grid-cols-2 gap-3">
-            <StatCard label="Delivered" value={inr(data.delivered.amount)} tone="emerald" hint={t("{n} deliveries, {c} cans", { n: data.delivered.count, c: data.delivered.cans })} />
-            <StatCard label="Still to deliver" value={inr(data.pending.amount)} tone="amber" hint={t("{n} deliveries, {c} cans", { n: data.pending.count, c: data.pending.cans })} />
+            <StatCard label="Delivered" value={inr(data.delivered.amount)} tone="emerald" onClick={() => document.getElementById("day-list")?.scrollIntoView({ behavior: "smooth" })} hint={t("{n} deliveries, {c} cans", { n: data.delivered.count, c: data.delivered.cans })} />
+            <StatCard label="Still to deliver" value={inr(data.pending.amount)} tone="amber" onClick={() => document.getElementById("day-list")?.scrollIntoView({ behavior: "smooth" })} hint={t("{n} deliveries, {c} cans", { n: data.pending.count, c: data.pending.cans })} />
           </div>
           {data.deliveries.length === 0 ? <p className="text-base text-slate-500">{t("No deliveries on this day.")}</p> : (
-            <ul className="divide-y divide-slate-100">
+            <ul id="day-list" className="divide-y divide-slate-100">
               {data.deliveries.map((d: any) => (
                 <li key={d.id}>
                   <Link to={`/employee/deliveries/${d.id}`} className="tap flex items-center justify-between gap-2 py-2">
@@ -254,8 +257,8 @@ export function EmployeeReports() {
       {error ? <ErrorBox message={error} onRetry={reload} /> : loading && !data ? <Spinner /> : s && (
         <>
           <div className="grid grid-cols-2 gap-3">
-            <StatCard label="Deliveries done" value={s.total_deliveries} tone="emerald" />
-            <StatCard label="Cans delivered" value={s.total_cans} tone="aqua" />
+            <StatCard label="Deliveries done" value={s.total_deliveries} tone="emerald" to="/employee/completed" />
+            <StatCard label="Cans delivered" value={s.total_cans} tone="aqua" to="/employee/completed" />
           </div>
           {s.by_product?.length > 0 && (
             <div className="card p-4">

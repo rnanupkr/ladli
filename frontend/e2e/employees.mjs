@@ -60,7 +60,12 @@ await e.goto(BASE + "/employee"); await e.waitForTimeout(800);
 check(/order value delivered today/i.test(await e.locator("body").innerText()), "home shows today's delivered / pending money");
 await e.screenshot({ path: `${shots}/emp-03-home.png`, fullPage: true });
 await e.goto(BASE + "/employee/reports"); await e.getByText(/today's money/i).waitFor();
-const txt = await e.locator("body").innerText();
+await e.getByText(/deliveries, .* cans/).first().waitFor();
+let txt = await e.locator("body").innerText();
+if (!txt.includes(NAME)) {  // late in the evening "5 hours from now" is already tomorrow
+  const t = new Date(Date.now() + 86400000 + 5.5 * 3600000).toISOString().slice(0, 10);
+  await e.locator("input[type=date]").first().fill(t); await e.waitForTimeout(800); txt = await e.locator("body").innerText();
+}
 check(/delivered/i.test(txt) && txt.includes(NAME), "money page lists today's order");
 await e.screenshot({ path: `${shots}/emp-04-money.png`, fullPage: true });
 await e.locator("input[type=date]").first().fill("2020-01-01");

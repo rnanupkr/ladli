@@ -20,14 +20,14 @@ export default function Dashboard() {
     <div className="space-y-6">
       <PageHeader title="Full summary" subtitle={t("All of today's numbers - {date}", { date: fmtDate(d.date) })} actions={<Link className="btn-primary btn-sm" to="/admin/today"><Truck size={16} /> {t("Today's deliveries")}</Link>} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatCard label="Deliveries today" value={d.deliveries_today} />
-        <StatCard label="Not given to anyone" value={d.unassigned_today} tone={d.unassigned_today ? "rose" : "slate"} hint={t("{n} sent back by staff", { n: d.rejected_awaiting_reassignment })} />
-        <StatCard label="Given to staff" value={d.assigned_today} tone="amber" />
-        <StatCard label="Delivered" value={d.completed_today} tone="emerald" />
-        <StatCard label="Cans today" value={d.total_cans_today} tone="aqua" />
-        <StatCard label="Money received today" value={inr(d.daily_revenue)} tone="emerald" hint="Checked payments only" />
-        <StatCard label="Money due" value={inr(d.outstanding_payments)} tone="rose" hint="Delivered but not paid" />
-        <StatCard label="Daily water customers" value={d.active_subscriptions} />
+        <StatCard label="Deliveries today" value={d.deliveries_today} to="/admin/today" />
+        <StatCard label="Not given to anyone" value={d.unassigned_today} tone={d.unassigned_today ? "rose" : "slate"} hint={t("{n} sent back by staff", { n: d.rejected_awaiting_reassignment })} to="/admin/today?assigned=no" />
+        <StatCard label="Given to staff" value={d.assigned_today} tone="amber" to="/admin/today?status=ASSIGNED,ACCEPTED" />
+        <StatCard label="Delivered" value={d.completed_today} tone="emerald" to="/admin/today?status=DELIVERED" />
+        <StatCard label="Cans today" value={d.total_cans_today} tone="aqua" to="/admin/today" />
+        <StatCard label="Money received today" value={inr(d.daily_revenue)} tone="emerald" hint="Checked payments only" to="/admin/payments?status=VERIFIED" />
+        <StatCard label="Money due" value={inr(d.outstanding_payments)} tone="rose" hint="Delivered but not paid" to="/admin/today?all=1&status=DELIVERED&payment_status=UNPAID" />
+        <StatCard label="Daily water customers" value={d.active_subscriptions} to="/admin/subscriptions?status=ACTIVE" />
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
         <Link to="/admin/approvals" className="card block p-4 hover:border-brand-200"><p className="text-sm text-slate-500">{t("Orders waiting for approval")}</p><p className="text-3xl font-bold text-amber-600">{d.pending_order_approvals}</p></Link>

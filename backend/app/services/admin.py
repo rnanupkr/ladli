@@ -47,12 +47,14 @@ def delivery_query(args=None, default_today=True):
     elif a.get("assigned") == "no":
         q["employee_id"] = None
     if a.get("status"):
-        q["delivery_status"] = a["status"]
+        q["delivery_status"] = {"$in": a["status"].split(",")} if "," in a["status"] else a["status"]
     elif a.get("include_cancelled") != "1":
         q["delivery_status"] = {"$ne": "CANCELLED"}
     if a.get("type") in ("ONE_TIME", "SUBSCRIPTION"):
         q["type"] = a["type"]
-    if a.get("payment_status"):
+    if a.get("payment_status") == "UNPAID":  # money not received yet
+        q["payment_status"] = {"$in": UNSETTLED}
+    elif a.get("payment_status"):
         q["payment_status"] = a["payment_status"]
     if a.get("subscription_id"):
         q["subscription_id"] = oid(a["subscription_id"], "Subscription")
@@ -249,6 +251,7 @@ def employee_detail(emp_id):
         "workload_today": summarize_deliveries([d for d in open_docs if d["delivery_date"] == today]),
         "open_assignments": len(open_docs),
         "completed": summarize_deliveries(completed),
+        "open_deliveries": sorted(open_docs, key=lambda d: (d["delivery_date"], d["delivery_time"])),
         "recent_completed": sorted(completed, key=lambda d: d.get("delivered_at") or utcnow(), reverse=True)[:20],
         "rejections": rejections,
     }

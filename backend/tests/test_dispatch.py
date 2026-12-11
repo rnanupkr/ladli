@@ -148,3 +148,35 @@ def test_import_script_is_repeatable_and_keeps_passwords_private(app, seed, clie
     assert again[0] == 0 and again[1] == first[0]  # nothing new the second time
     assert all(r["password"] not in out.split() for r in rows)
     assert client.post("/api/auth/staff/login", json={"identifier": "raju", "password": "7391"}).status_code == 200
+
+
+def test_one_password_for_everyone_and_old_sessions_end(app, seed, client, admin):
+    from scripts.set_employee_passwords import set_all
+
+    add(admin, "Raju", "raju", pw="7391", vehicle="Auto", capacity=35)
+    add(admin, "Vishal", "vishal", pw="7392", vehicle="Scooty", capacity=4)
+    with app.app_context():
+        assert set_all("4455") >= 2
+    for who in ("raju", "vishal", "E01"):
+        assert client.post("/api/auth/staff/login", json={"identifier": who, "password": "4455"}).status_code == 200
+    assert client.post("/api/auth/staff/login", json={"identifier": "raju", "password": "7391"}).status_code == 401
+
+
+def test_admin_lists_filter_by_several_statuses_and_money_not_received(client, admin, seed):
+    clear_seed_staff(seed)
+    p = add(admin, "Raju", "raju", vehicle="Auto", capacity=35, **DUTY)
+    o1, o2 = place(client, seed, (1, 0, 0)), place(client, seed, (1, 0, 0), mobile="9444444460")
+    for o in (o1, o2):
+        admin.post(f"/api/admin/orders/{o['id']}/confirm", json={"authorization": "CREDIT", "reason": "regular customer"})
+    ids = [str(db().deliveries.find_one({"order_id": ObjectId(o["id"])})["_id"]) for o in (o1, o2)]
+    admin.post("/api/admin/deliveries/assign", json={"delivery_ids": ids[:1], "employee_id": p["id"]})
+    day = db().deliveries.find_one({"_id": ObjectId(ids[0])})["delivery_date"]
+    got = data(admin.get(f"/api/admin/deliveries?date={day}&status=ASSIGNED,ACCEPTED"))["deliveries"]
+    assert [d["id"] for d in got] == ids[:1]
+    got = data(admin.get(f"/api/admin/deliveries?date={day}&assigned=no"))["deliveries"]
+    assert [d["id"] for d in got] == ids[1:]
+    got = data(admin.get(f"/api/admin/deliveries?date={day}&payment_status=UNPAID"))["deliveries"]
+    assert len(got) == 2
+    # the person's page lists what is in their hand, so it can be opened one by one
+    detail = data(admin.get(f"/api/admin/employees/{p['id']}"))
+    assert [d["id"] for d in detail["open_deliveries"]] == ids[:1]

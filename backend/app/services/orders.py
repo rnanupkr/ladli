@@ -192,7 +192,7 @@ def search_by_reference(text, limit=20):
     pattern = "".join(re.escape(c) + "-?" for c in q[:-1]) + re.escape(q[-1])
     found = list(db().orders.find({"order_ref": {"$regex": pattern, "$options": "i"}},
                                   {"order_ref": 1, "status": 1, "delivery_status": 1, "delivery_date": 1,
-                                   "total_cans": 1, "created_at": 1}).sort("created_at", -1).limit(limit + 1))
+                                   "total_cans": 1, "created_at": 1}).sort([("created_at", -1), ("_id", -1)]).limit(limit + 1))
     return found[:limit], len(found) > limit
 
 

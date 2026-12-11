@@ -57,4 +57,6 @@ export const employees: Record<string, string> = {
   "Delivered so far: {n} deliveries, {amount}.": "अब तक दी गई: {n} डिलीवरी, {amount}।",
   "{n} deliveries, {c} cans": "{n} डिलीवरी, {c} कैन",
   "This is the value of the orders. It is not salary or commission.": "यह ऑर्डर की रकम है। यह तनख़्वाह या कमीशन नहीं है।",
+  "With staff, not delivered": "स्टाफ़ के पास, अभी दी नहीं",
+  "Deliveries in hand": "हाथ में डिलीवरी",
 };

@@ -5,12 +5,13 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { PhoneInput } from "../../components/PhoneInput";
 import { useToast } from "../../components/Toast";
-import { EmptyState, ErrorBox, Field, KeyValue, Modal, PageHeader, Spinner, StatCard, StatusBadge } from "../../components/ui";
+import { EmptyState, ErrorBox, Field, KeyValue, Modal, openOnClick, PageHeader, Spinner, StatCard, StatusBadge } from "../../components/ui";
 import { useDebounced, useFetch } from "../../hooks/useFetch";
 import { useT } from "../../i18n";
 import { get, parseError, post, put } from "../../services/api";
 import { fmtDate, fmtDateTime, fmtTime, inr } from "../../utils/format";
 import { employeeSchema, mobileSchema, VEHICLES } from "../../utils/schemas";
+import { DeliveryDetail } from "./DeliveryQueue";
 import { ActionsTh, FilterBar } from "./shared";
 
 const editSchema = employeeSchema.omit({ password: true, employee_code: true }).extend({ employment_status: z.enum(["ACTIVE", "ON_LEAVE", "INACTIVE"]) });
@@ -90,24 +91,31 @@ function ResetPassword({ emp, onClose }: { emp: any | null; onClose: () => void 
   );
 }
 
+const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "center" });
+
 function EmployeeDetail({ id, onClose }: { id: string | null; onClose: () => void }) {
   const { t } = useT();
-  const { data, loading } = useFetch<any>(() => (id ? get(`/admin/employees/${id}`) : Promise.resolve({ data: null })), [id]);
+  const { data, loading, reload } = useFetch<any>(() => (id ? get(`/admin/employees/${id}`) : Promise.resolve({ data: null })), [id]);
+  const [delivery, setDelivery] = useState<string | null>(null);
+  const row = "cursor-pointer rounded-lg px-3 py-1.5 hover:brightness-95";
   return (
     <Modal open={!!id} onClose={onClose} title={data ? data.employee.full_name : "Delivery person"} wide>
       {loading || !data ? <Spinner /> : (
         <div className="space-y-4">
           <KeyValue items={[["Login ID", data.employee.employee_code], ["Vehicle", data.employee.vehicle ? `${data.employee.vehicle}${data.employee.capacity ? ` - ${data.employee.capacity}` : ""}` : "-"], ["Duty time", dutyText(data.employee)], ["Contact shown", data.employee.contact_number || "-"], ["Own mobile", data.employee.mobile || "-"], ["Status", <StatusBadge key="s" status={data.employee.employment_status} />], ["Joined", data.employee.joining_date ? fmtDate(data.employee.joining_date) : "-"], ["Address", data.employee.address || "-"]]} />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <StatCard label="Deliveries in hand" value={data.open_assignments} tone="amber" />
-            <StatCard label="Cans today" value={data.workload_today.total_cans} tone="aqua" />
-            <StatCard label="Delivered (all time)" value={data.completed.total_deliveries} tone="emerald" />
-            <StatCard label="Sent back" value={data.rejections.length} tone="rose" />
+            <StatCard label="Deliveries in hand" value={data.open_assignments} tone="amber" onClick={() => jump("emp-hand")} />
+            <StatCard label="Cans today" value={data.workload_today.total_cans} tone="aqua" onClick={() => jump("emp-hand")} />
+            <StatCard label="Delivered (all time)" value={data.completed.total_deliveries} tone="emerald" onClick={() => jump("emp-done")} />
+            <StatCard label="Sent back" value={data.rejections.length} tone="rose" onClick={() => jump("emp-back")} />
           </div>
-          <div><h3 className="mb-1 text-sm font-semibold">{t("Recently delivered")}</h3>
-            {data.recent_completed.length === 0 ? <p className="text-sm text-slate-500">{t("None yet.")}</p> : <ul className="space-y-1 text-sm">{data.recent_completed.map((d: any) => <li key={d.id} className="rounded-lg bg-slate-50 px-3 py-1.5">{d.customer.name} - {t("{n} cans", { n: d.total_cans })} - {inr(d.total_amount)} <span className="text-slate-400">({fmtDateTime(d.delivered_at)}, {d.display_ref})</span></li>)}</ul>}</div>
-          <div><h3 className="mb-1 text-sm font-semibold">{t("Sent back")}</h3>
-            {data.rejections.length === 0 ? <p className="text-sm text-slate-500">{t("None.")}</p> : <ul className="space-y-1 text-sm">{data.rejections.map((a: any) => <li key={a.id} className="rounded-lg bg-rose-50 px-3 py-1.5">{fmtDateTime(a.rejected_at)}: {a.rejection_reason}</li>)}</ul>}</div>
+          <div id="emp-hand"><h3 className="mb-1 text-sm font-semibold">{t("Deliveries in hand")}</h3>
+            {data.open_deliveries.length === 0 ? <p className="text-sm text-slate-500">{t("None.")}</p> : <ul className="space-y-1 text-sm">{data.open_deliveries.map((d: any) => <li key={d.id} className={`${row} flex items-center justify-between gap-2 bg-amber-50`} {...openOnClick(() => setDelivery(d.id))}><span>{d.customer.name} - {fmtDate(d.delivery_date)} {fmtTime(d.delivery_time)} - {t("{n} cans", { n: d.total_cans })} - {inr(d.total_amount)} <span className="text-slate-400">({d.display_ref})</span></span><StatusBadge status={d.delivery_status} /></li>)}</ul>}</div>
+          <div id="emp-done"><h3 className="mb-1 text-sm font-semibold">{t("Recently delivered")}</h3>
+            {data.recent_completed.length === 0 ? <p className="text-sm text-slate-500">{t("None yet.")}</p> : <ul className="space-y-1 text-sm">{data.recent_completed.map((d: any) => <li key={d.id} className={`${row} bg-slate-50`} {...openOnClick(() => setDelivery(d.id))}>{d.customer.name} - {t("{n} cans", { n: d.total_cans })} - {inr(d.total_amount)} <span className="text-slate-400">({fmtDateTime(d.delivered_at)}, {d.display_ref})</span></li>)}</ul>}</div>
+          <div id="emp-back"><h3 className="mb-1 text-sm font-semibold">{t("Sent back")}</h3>
+            {data.rejections.length === 0 ? <p className="text-sm text-slate-500">{t("None.")}</p> : <ul className="space-y-1 text-sm">{data.rejections.map((a: any) => <li key={a.id} className={`${row} bg-rose-50`} {...openOnClick(() => a.delivery_id && setDelivery(a.delivery_id))}>{fmtDateTime(a.rejected_at)}: {a.rejection_reason}</li>)}</ul>}</div>
+          <DeliveryDetail id={delivery} onClose={() => setDelivery(null)} onChanged={reload} />
         </div>
       )}
     </Modal>
@@ -138,9 +146,9 @@ export default function Employees() {
         <div className="card overflow-x-auto">
           <table className="stack w-full min-w-[900px]"><thead><tr><th className="th">{t("Name")}</th><th className="th">{t("Vehicle")}</th><th className="th">{t("Duty time")}</th><th className="th">{t("Status")}</th><th className="th text-center">{t("In hand")}</th><th className="th">{t("Can log in?")}</th><th className="th">{t("Login ID")}</th><ActionsTh /></tr></thead>
             <tbody className="divide-y divide-slate-50">{data.map((e) => (
-              <tr key={e.id} className="hover:bg-slate-50">
+              <tr key={e.id} className="cursor-pointer hover:bg-slate-50" {...openOnClick(() => setDetail(e.id))}>
                 <td className="td"><button className="text-left font-semibold text-brand-700 hover:underline" onClick={() => setDetail(e.id)}>{e.full_name}</button></td><td className="td">{e.vehicle ? `${t(e.vehicle)}${e.capacity ? ` · ${e.capacity}` : ""}` : "-"}</td><td className="td whitespace-nowrap">{dutyText(e)}</td>
-                <td className="td"><StatusBadge status={e.employment_status} /></td><td className="td text-center">{e.open_assignments}</td><td className="td">{e.active ? <span className="text-emerald-700">{t("Yes")}</span> : <span className="text-rose-600">{t("No")}</span>}</td>
+                <td className="td"><StatusBadge status={e.employment_status} /></td><td className="td text-center"><button className={`min-w-[2.5rem] rounded-lg px-2 py-1 font-bold underline ${e.open_assignments ? "bg-amber-100 text-amber-800" : "text-slate-500"}`} onClick={() => setDetail(e.id)} aria-label={t("Deliveries in hand")}>{e.open_assignments}</button></td><td className="td">{e.active ? <span className="text-emerald-700">{t("Yes")}</span> : <span className="text-rose-600">{t("No")}</span>}</td>
                 <td className="td text-xs text-slate-500">{e.employee_code}</td>
                 <td className="td whitespace-nowrap">
                   <button className="btn-secondary btn-sm" onClick={() => setForm({ open: true, emp: e })}><Pencil size={14} /> {t("Edit")}</button>

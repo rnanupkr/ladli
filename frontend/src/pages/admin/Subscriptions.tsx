@@ -1,5 +1,6 @@
 import { Pencil, PauseCircle, PlayCircle, RefreshCw, StopCircle } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { ReasonDialog, QuantityPicker } from "../../components/forms";
 import { useToast } from "../../components/Toast";
 import { EmptyState, ErrorBox, Field, KeyValue, Modal, PageHeader, Pagination, Spinner, StatusBadge, statusLabel } from "../../components/ui";
@@ -10,7 +11,7 @@ import { get, parseError, post, put } from "../../services/api";
 import { fmtAddress, fmtDate, fmtDateTime, fmtTime, inr } from "../../utils/format";
 import { BigChoice, ContactLinks, FilterBar } from "./shared";
 
-function SubscriptionModal({ id, onClose, onChanged }: { id: string | null; onClose: () => void; onChanged: () => void }) {
+export function SubscriptionModal({ id, onClose, onChanged }: { id: string | null; onClose: () => void; onChanged: () => void }) {
   const { t } = useT();
   const { data: s, loading, error, reload } = useFetch<any>(() => (id ? get(`/admin/subscriptions/${id}`) : Promise.resolve({ data: null })), [id]);
   const { products, settings } = useConfig();
@@ -105,7 +106,8 @@ function SubscriptionModal({ id, onClose, onChanged }: { id: string | null; onCl
 
 export default function AdminSubscriptions() {
   const { t } = useT();
-  const [f, setF] = useState({ q: "", status: "", cancellation: "" });
+  const [params] = useSearchParams();
+  const [f, setF] = useState({ q: "", status: params.get("status") ?? "", cancellation: "" });
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState<string | null>(null);
   const dq = useDebounced(f, 400);

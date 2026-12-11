@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { AlertCircle, ChevronLeft, ChevronRight, Inbox, Loader2, X } from "lucide-react";
-import { cloneElement, isValidElement, ReactElement, ReactNode, useEffect, useId } from "react";
+import { cloneElement, isValidElement, KeyboardEvent as ReactKeyEvent, MouseEvent as ReactMouseEvent, ReactElement, ReactNode, useEffect, useId } from "react";
+import { Link } from "react-router-dom";
 import { useT } from "../i18n";
 import { fmtDate, fmtDateTime, titleCase } from "../utils/format";
 
@@ -178,7 +179,20 @@ export function Pagination({ meta, onPage }: { meta?: { page: number; pages: num
   );
 }
 
-export function StatCard({ label, value, tone = "brand", hint }: { label: string; value: ReactNode; tone?: "brand" | "aqua" | "amber" | "rose" | "emerald" | "slate"; hint?: string }) {
+/** Props that make a whole card / table row open something: mouse, touch and keyboard (Enter/Space). Taps on buttons, links and fields inside still do their own thing. */
+export function openOnClick(open: () => void) {
+  const inner = (el: EventTarget | null, root: HTMLElement) => {
+    for (let n = el as HTMLElement | null; n && n !== root; n = n.parentElement) if (["A", "BUTTON", "INPUT", "SELECT", "TEXTAREA", "LABEL"].includes(n.tagName)) return true;
+    return false;
+  };
+  return {
+    tabIndex: 0,
+    onClick: (e: ReactMouseEvent<HTMLElement>) => { if (!inner(e.target, e.currentTarget)) open(); },
+    onKeyDown: (e: ReactKeyEvent<HTMLElement>) => { if ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) { e.preventDefault(); open(); } },
+  };
+}
+
+export function StatCard({ label, value, tone = "brand", hint, to, onClick }: { label: string; value: ReactNode; tone?: "brand" | "aqua" | "amber" | "rose" | "emerald" | "slate"; hint?: string; to?: string; onClick?: () => void }) {
   const { t } = useT();
   const tones: Record<string, string> = {
     brand: "from-brand-50 to-white text-brand-700",
@@ -188,13 +202,17 @@ export function StatCard({ label, value, tone = "brand", hint }: { label: string
     emerald: "from-emerald-50 to-white text-emerald-700",
     slate: "from-slate-100 to-white text-slate-700",
   };
-  return (
-    <div className={clsx("card bg-gradient-to-br p-4", tones[tone])}>
+  const body = (
+    <>
       <p className="text-sm font-medium text-slate-500">{t(label)}</p>
       <p className="mt-1 text-2xl font-bold">{value}</p>
       {hint && <p className="mt-0.5 text-xs text-slate-500">{t(hint)}</p>}
-    </div>
+    </>
   );
+  const cls = clsx("card bg-gradient-to-br p-4", tones[tone], (to || onClick) && "block w-full cursor-pointer text-left transition hover:border-brand-300 hover:shadow-md active:scale-[.98]");
+  if (to) return <Link to={to} className={cls}>{body}</Link>;
+  if (onClick) return <button type="button" onClick={onClick} className={cls}>{body}</button>;
+  return <div className={cls}>{body}</div>;
 }
 
 export function BarChart({ data, unit = "" }: { data: { label: string; value: number }[]; unit?: string }) {

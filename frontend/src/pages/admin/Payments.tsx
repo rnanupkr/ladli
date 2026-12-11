@@ -1,21 +1,27 @@
 import { Undo2 } from "lucide-react";
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { ReasonDialog } from "../../components/forms";
 import { useToast } from "../../components/Toast";
-import { EmptyState, ErrorBox, PageHeader, Pagination, Spinner } from "../../components/ui";
+import { EmptyState, ErrorBox, openOnClick, PageHeader, Pagination, Spinner } from "../../components/ui";
 import { useDebounced, useFetch } from "../../hooks/useFetch";
 import { useT } from "../../i18n";
 import { get, post } from "../../services/api";
 import { fmtDateTime, inr } from "../../utils/format";
+import { DeliveryDetail } from "./DeliveryQueue";
+import { OrderModal } from "./Orders";
 import { ContactLinks, FilterBar, METHOD_LABELS, methodLabel, PaymentRow } from "./shared";
 
 const PAYMENT_FILTERS: Record<string, string> = { SUBMITTED: "Waiting for check", VERIFIED: "Money received", FAILED: "Money not received", REFUNDED: "Money given back" };
 
 export default function Payments() {
   const { t } = useT();
-  const [f, setF] = useState({ q: "", status: "SUBMITTED", method: "" });
+  const [params] = useSearchParams();
+  const [f, setF] = useState({ q: "", status: params.get("status") ?? "SUBMITTED", method: "" });
   const [page, setPage] = useState(1);
   const [refund, setRefund] = useState<any | null>(null);
+  const [order, setOrder] = useState<string | null>(null);
+  const [delivery, setDelivery] = useState<string | null>(null);
   const toast = useToast();
   const dq = useDebounced(f, 400);
   const { data, meta, loading, error, reload } = useFetch<any[]>(() => get("/admin/payments", { ...dq, page }), [JSON.stringify(dq), page]);
@@ -31,7 +37,7 @@ export default function Payments() {
       {error ? <ErrorBox message={error} onRetry={reload} /> : loading && !data ? <Spinner /> : !data?.length ? <div className="card"><EmptyState title="No payments here" hint={f.status === "SUBMITTED" ? "Nothing to check right now. When a customer pays, it shows here." : "Try changing the filters."} /></div> : (
         <div className="grid gap-3 lg:grid-cols-2">
           {data.map((p) => (
-            <div key={p.id} className="card p-4">
+            <div key={p.id} className={`card p-4 ${p.order_id || p.delivery_id ? "cursor-pointer hover:border-brand-300" : ""}`} {...openOnClick(() => (p.order_id ? setOrder(p.order_id) : p.delivery_id && setDelivery(p.delivery_id)))}>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-lg font-bold leading-snug">{p.customer?.name || p.order_ref || p.display_ref}</p>
@@ -54,6 +60,8 @@ export default function Payments() {
         </div>
       )}
       <Pagination meta={meta} onPage={setPage} />
+      <OrderModal id={order} onClose={() => setOrder(null)} onChanged={reload} />
+      <DeliveryDetail id={delivery} onClose={() => setDelivery(null)} onChanged={reload} />
       <ReasonDialog open={!!refund} onClose={() => setRefund(null)} title="Gave the money back to the customer?" confirmLabel="Yes, money given back" danger onSubmit={async (reason) => { await post(`/admin/payments/${refund.id}/refund`, { reason }); toast.success("Noted. Remember to give the money back yourself."); reload(); }}>
         {refund && <p className="text-center text-3xl font-extrabold text-purple-700">{inr(refund.verified_amount ?? refund.expected_amount)}</p>}
         <p className="text-sm text-slate-600">{t("This only notes it here. Give the money back yourself (UPI, bank or cash).")}</p>

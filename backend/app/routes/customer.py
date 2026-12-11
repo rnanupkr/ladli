@@ -192,7 +192,7 @@ def _sub_summary(s):
 def _delivery_summary(d):
     return {k: d.get(k) for k in ("_id", "display_ref", "type", "delivery_date", "delivery_time", "items",
                                   "total_cans", "total_amount", "payment_status", "delivery_status", "delivered_at",
-                                  "cancellation", "cancel_reason")}
+                                  "cancellation", "cancel_reason", "subscription_id")}
 
 
 @bp.get("/subscriptions")

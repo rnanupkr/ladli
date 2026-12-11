@@ -1,9 +1,10 @@
 import { Banknote, Info, LayoutGrid, MapPin, RefreshCw, Rows3, UserCheck, XCircle } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { ReasonDialog } from "../../components/forms";
 import { PhoneInput } from "../../components/PhoneInput";
 import { useToast } from "../../components/Toast";
-import { EmptyState, ErrorBox, Modal, PageHeader, Pagination, Spinner, StatCard, StatusBadge, KeyValue, statusLabel } from "../../components/ui";
+import { EmptyState, ErrorBox, Modal, openOnClick, PageHeader, Pagination, Spinner, StatCard, StatusBadge, KeyValue, statusLabel } from "../../components/ui";
 import { useConfig } from "../../context/ConfigContext";
 import { useDebounced, useFetch } from "../../hooks/useFetch";
 import { useIsDesktop } from "../../hooks/useMediaQuery";
@@ -26,7 +27,7 @@ function DeliveryCard({ d, selected, onToggle, onAssign, onDetail }: { d: any; s
   const { t } = useT();
   const { products } = useConfig();
   return (
-    <div className={`card space-y-2 p-4 ${selected ? "ring-2 ring-brand-400" : ""}`}>
+    <div className={`card cursor-pointer space-y-2 p-4 hover:border-brand-300 ${selected ? "ring-2 ring-brand-400" : ""}`} {...openOnClick(onDetail)}>
       <div className="flex items-start justify-between gap-2">
         <label className="flex min-h-[32px] items-center gap-3 text-base font-bold">
           {!closed(d) && <input type="checkbox" className="h-6 w-6" checked={selected} onChange={onToggle} aria-label={t("Select {name}", { name: d.customer.name })} />}
@@ -53,12 +54,14 @@ export default function DeliveryQueue({ mode }: { mode: Mode }) {
   const { products } = useConfig();
   const employees = useEmployees(false);
   const today = todayIST();
+  const [params] = useSearchParams();  // the number cards on the summary page link here with a filter
+  const fromLink = (k: string) => params.get(k) || "";
   const [f, setF] = useState<Record<string, string>>({
-    date: mode === "today" ? today : "",
+    date: mode === "today" && !params.get("all") ? today : "",
     date_from: mode === "future" ? addDays(today, 1) : mode === "assignment" ? addDays(today, -7) : "",
     date_to: mode === "future" ? addDays(today, 30) : mode === "assignment" ? addDays(today, 30) : "",
     customer: "", mobile: "", employee_id: "", colony: "", product_id: "",
-    assigned: mode === "assignment" ? "no" : "", status: "", type: "", payment_status: "",
+    assigned: mode === "assignment" ? "no" : fromLink("assigned"), status: fromLink("status"), type: "", payment_status: fromLink("payment_status"),
   });
   const desktop = useIsDesktop();
   const [chosenView, setView] = useState<"table" | "cards">("table");
@@ -72,6 +75,8 @@ export default function DeliveryQueue({ mode }: { mode: Mode }) {
   const { data, meta, loading, error, reload } = useFetch<any>(() => get("/admin/deliveries", { ...dq, page, per_page: 100, sort: "delivery_time", order: "asc" }), [JSON.stringify(dq), page]);
   const dash = useFetch<any>(() => (mode === "today" ? get("/admin/dashboard") : Promise.resolve({ data: null })), [mode]);
   const set = (k: string, v: string) => { setF((s) => ({ ...s, [k]: v })); setPage(1); setSelected(new Set()); };
+  // The number cards above filter the list below.
+  const quick = (patch: Record<string, string>) => { setF((s) => ({ ...s, date: today, assigned: "", status: "", payment_status: "", ...patch })); setPage(1); setSelected(new Set()); window.scrollTo({ top: document.getElementById("delivery-list")?.offsetTop ?? 0, behavior: "smooth" }); };
   const rows: any[] = data?.deliveries || [];
   const allSelected = rows.length > 0 && rows.every((r) => selected.has(r.id));
   const toggle = (id: string) => setSelected((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
@@ -92,14 +97,14 @@ export default function DeliveryQueue({ mode }: { mode: Mode }) {
 
       {mode === "today" && dash.data && (
         <div className="snap-row mb-4 md:mx-0 md:mb-5 md:grid md:grid-cols-4 md:overflow-visible md:px-0 xl:grid-cols-8 [&>*]:w-36 md:[&>*]:w-auto">
-          <StatCard label="Deliveries today" value={dash.data.deliveries_today} />
-          <StatCard label="Not given yet" value={dash.data.unassigned_today} tone={dash.data.unassigned_today ? "rose" : "slate"} />
-          <StatCard label="Given to staff" value={dash.data.assigned_today} tone="amber" />
-          <StatCard label="Delivered" value={dash.data.completed_today} tone="emerald" />
-          <StatCard label="Total cans" value={dash.data.total_cans_today} tone="aqua" />
-          <StatCard label="Waiting for approval" value={dash.data.pending_order_approvals + dash.data.pending_subscription_approvals} tone="amber" />
-          <StatCard label="Payments to check" value={dash.data.pending_payment_verifications} tone="amber" />
-          <StatCard label="Money due" value={inr(dash.data.outstanding_payments)} tone="rose" />
+          <StatCard label="Deliveries today" value={dash.data.deliveries_today} onClick={() => quick({})} />
+          <StatCard label="Not given yet" value={dash.data.unassigned_today} tone={dash.data.unassigned_today ? "rose" : "slate"} onClick={() => quick({ assigned: "no" })} />
+          <StatCard label="Given to staff" value={dash.data.assigned_today} tone="amber" onClick={() => quick({ status: "ASSIGNED,ACCEPTED" })} />
+          <StatCard label="Delivered" value={dash.data.completed_today} tone="emerald" onClick={() => quick({ status: "DELIVERED" })} />
+          <StatCard label="Total cans" value={dash.data.total_cans_today} tone="aqua" onClick={() => quick({})} />
+          <StatCard label="Waiting for approval" value={dash.data.pending_order_approvals + dash.data.pending_subscription_approvals} tone="amber" to="/admin/approvals" />
+          <StatCard label="Payments to check" value={dash.data.pending_payment_verifications} tone="amber" to="/admin/payments" />
+          <StatCard label="Money due" value={inr(dash.data.outstanding_payments)} tone="rose" onClick={() => quick({ date: "", status: "DELIVERED", payment_status: "UNPAID" })} />
         </div>
       )}
 
@@ -118,9 +123,9 @@ export default function DeliveryQueue({ mode }: { mode: Mode }) {
         <label><span className="label">{t("Delivery person")}</span><select className="input" value={f.employee_id} onChange={(e) => set("employee_id", e.target.value)}><option value="">{t("All")}</option>{employees.map((e) => <option key={e.id} value={e.id}>{e.full_name}</option>)}</select></label>
         <label><span className="label">{t("Water type")}</span><select className="input" value={f.product_id} onChange={(e) => set("product_id", e.target.value)}><option value="">{t("All")}</option>{products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
         <label><span className="label">{t("Given to staff?")}</span><select className="input" value={f.assigned} onChange={(e) => set("assigned", e.target.value)}><option value="">{t("All")}</option><option value="yes">{t("Given")}</option><option value="no">{t("Not given yet")}</option></select></label>
-        <label><span className="label">{t("Delivery status")}</span><select className="input" value={f.status} onChange={(e) => set("status", e.target.value)}><option value="">{t("All (not cancelled)")}</option>{opts(["PENDING", "ASSIGNED", "ACCEPTED", "REJECTED", "DELIVERED", "CANCELLED"])}</select></label>
+        <label><span className="label">{t("Delivery status")}</span><select className="input" value={f.status} onChange={(e) => set("status", e.target.value)}><option value="">{t("All (not cancelled)")}</option><option value="ASSIGNED,ACCEPTED">{t("With staff, not delivered")}</option>{opts(["PENDING", "ASSIGNED", "ACCEPTED", "REJECTED", "DELIVERED", "CANCELLED"])}</select></label>
         <label><span className="label">{t("Order type")}</span><select className="input" value={f.type} onChange={(e) => set("type", e.target.value)}><option value="">{t("All")}</option><option value="ONE_TIME">{t("One-time")}</option><option value="SUBSCRIPTION">{t("Daily water")}</option></select></label>
-        <label><span className="label">{t("Payment")}</span><select className="input" value={f.payment_status} onChange={(e) => set("payment_status", e.target.value)}><option value="">{t("All")}</option>{opts(["PENDING", "PAYMENT_SUBMITTED", "VERIFIED", "FAILED", "REFUNDED", "CREDIT_APPROVED"])}</select></label>
+        <label><span className="label">{t("Payment")}</span><select className="input" value={f.payment_status} onChange={(e) => set("payment_status", e.target.value)}><option value="">{t("All")}</option><option value="UNPAID">{t("Money not received")}</option>{opts(["PENDING", "PAYMENT_SUBMITTED", "VERIFIED", "FAILED", "REFUNDED", "CREDIT_APPROVED"])}</select></label>
       </FilterBar>
 
       {data?.summary && (
@@ -144,6 +149,7 @@ export default function DeliveryQueue({ mode }: { mode: Mode }) {
         </div>
       )}
 
+      <div id="delivery-list" />
       {error ? <ErrorBox message={error} onRetry={reload} /> : loading && !data ? <Spinner /> : rows.length === 0 ? (
         <div className="card"><EmptyState title="No deliveries found" hint={mode === "assignment" ? "Nothing is waiting to be given." : "Approved orders and daily water for these days will show here."} /></div>
       ) : view === "cards" ? (
@@ -160,7 +166,7 @@ export default function DeliveryQueue({ mode }: { mode: Mode }) {
             </tr></thead>
             <tbody className="divide-y divide-slate-50">
               {rows.map((d) => (
-                <tr key={d.id} className={selected.has(d.id) ? "bg-brand-50/60" : "hover:bg-slate-50"}>
+                <tr key={d.id} className={`cursor-pointer ${selected.has(d.id) ? "bg-brand-50/60" : "hover:bg-slate-50"}`} {...openOnClick(() => setDetail(d.id))}>
                   <td className="td">{!closed(d) && <input type="checkbox" aria-label={t("Select {name}", { name: d.customer.name })} checked={selected.has(d.id)} onChange={() => toggle(d.id)} />}</td>
                   <td className="td whitespace-nowrap font-semibold">{d.customer.name}</td>
                   <td className="td whitespace-nowrap"><ContactLinks mobile={d.customer.mobile} name={d.customer.name} /></td>

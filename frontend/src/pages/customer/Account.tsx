@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Download, Droplets, ListOrdered, Plus, Repeat, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { AddressFields, AreaPicker, PaymentPanel, ReasonDialog } from "../../components/forms";
 import { OrderSummary, OrderTimeline } from "../../components/OrderSummary";
 import { useToast } from "../../components/Toast";
@@ -53,15 +53,15 @@ export function CustomerDashboard() {
           <h2 className="mb-2 text-lg font-bold">{t("Next daily water")}</h2>
           <ul className="divide-y divide-slate-100">
             {data.upcoming_subscription_deliveries.map((d: any) => (
-              <li key={d.id} className="flex items-center justify-between gap-2 py-2.5 text-base"><span>{fmtDate(d.delivery_date)} {fmtTime(d.delivery_time)} - {t("{n} cans", { n: d.total_cans })}</span><StatusBadge status={d.delivery_status} /></li>
+              <li key={d.id}><Link to={d.subscription_id ? `/account/subscriptions/${d.subscription_id}` : "/account/subscriptions"} className="flex items-center justify-between gap-2 py-2.5 text-base"><span>{fmtDate(d.delivery_date)} {fmtTime(d.delivery_time)} - {t("{n} cans", { n: d.total_cans })}</span><StatusBadge status={d.delivery_status} /></Link></li>
             ))}
           </ul>
         </section>
       )}
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
-        <StatCard label="Waiting for approval" value={data.orders.PENDING_APPROVAL} tone="amber" />
-        <StatCard label="Confirmed" value={data.orders.CONFIRMED} tone="emerald" />
-        <StatCard label="Daily water on" value={data.active_subscriptions} tone="aqua" />
+        <StatCard label="Waiting for approval" value={data.orders.PENDING_APPROVAL} tone="amber" to="/account/orders?status=PENDING_APPROVAL" />
+        <StatCard label="Confirmed" value={data.orders.CONFIRMED} tone="emerald" to="/account/orders?status=CONFIRMED" />
+        <StatCard label="Daily water on" value={data.active_subscriptions} tone="aqua" to="/account/subscriptions" />
       </div>
     </div>
   );
@@ -70,7 +70,8 @@ export function CustomerDashboard() {
 export function MyOrders() {
   const { t } = useT();
   const [page, setPage] = useState(1);
-  const [status, setStatus] = useState("");
+  const [params] = useSearchParams();
+  const [status, setStatus] = useState(params.get("status") || "");
   const { data, meta, loading, error, reload } = useFetch<any[]>(() => get("/customer/orders", { page, status, per_page: 15 }), [page, status]);
   const toast = useToast();
   async function exportCsv() {
