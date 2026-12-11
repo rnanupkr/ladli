@@ -43,7 +43,16 @@ docker compose logs -f api scheduler web  # logs
 sudo systemctl status laadli              # boot service
 docker compose restart api                # restart one service
 ```
-Backups: Atlas (cluster backups) for data; for uploads `docker run --rm -v laadli_uploads:/d -v $PWD:/b alpine tar czf /b/uploads.tgz -C /d .`.
+## Backups and going back to an earlier version
+```bash
+./deployment/docker/backup.sh before-change   # restore point: code version, images, .env, database export, uploads
+./deployment/docker/rollback.sh               # list restore points (server folders + GitHub tags backup-* / stage-*)
+./deployment/docker/rollback.sh before-change # switch the app back (no rebuild needed - saved images are reused)
+./deployment/docker/rollback.sh latest        # return to the newest version from GitHub
+```
+Restore points live in `~/laadli-backups/<name>/` (mode 700). Rollback switches only the app; the database is never touched.
+To bring old data back, import the files from `database.tar.gz` (one JSON file per collection) with MongoDB Compass.
+Make a restore point before every update you are unsure about.
 
 ## Moving to another server / cloud
 1. New machine with SSH access -> `git clone` -> `./deployment/docker/first-run.sh` (point it at the same Atlas cluster; allow the new IP in Atlas).
