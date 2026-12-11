@@ -1,0 +1,59 @@
+backend/app/db.py
+  s_8aaa5fed62917e::t_26216382ffecfb 45
+backend/app/routes/admin_manage.py
+  s_8aaa5fed62917e::t_aaab0447068a95 7,10-11,299-343
+backend/app/services/deliveries.py
+  s_8aaa5fed62917e::t_64800c098f4870 74,134
+backend/app/services/dispatch.py
+  s_8aaa5fed62917e::t_b15fd36564737e 80-84
+backend/app/services/instant.py
+  s_8aaa5fed62917e::t_1abd9a4bc25e52 1-164
+backend/app/services/pricing.py
+  s_8aaa5fed62917e::t_c4fcc1c9c913ce 9,16,37-38
+backend/app/validators/schemas.py
+  s_8aaa5fed62917e::t_a34ca255b9bece 431-500
+backend/scripts/import_instant_customers.py
+  s_8aaa5fed62917e::t_773cbe8a93705e 1-80
+backend/tests/test_instant.py
+  s_8aaa5fed62917e::t_c6dc7c44a40d7b 1-143
+frontend/e2e/hindi-audit.mjs
+  s_8aaa5fed62917e::t_2938bc39c643ef 59
+frontend/e2e/instant-order.mjs
+  s_8aaa5fed62917e::t_71f47848546a58 1-103
+frontend/e2e/mobile-audit.mjs
+  s_8aaa5fed62917e::t_bc37d969dca13b 52
+frontend/src/App.tsx
+  s_8aaa5fed62917e::t_f0b74d8afc9e89 1,31-32,51,60,144-145
+frontend/src/i18n/hi/index.ts
+  s_8aaa5fed62917e::t_f05a7432a3eb0f 11,15
+frontend/src/i18n/hi/instant.ts
+  s_8aaa5fed62917e::t_b8c1c755b053f6 1-88
+frontend/src/pages/admin/AdminHome.tsx
+  s_8aaa5fed62917e::t_63e61ef6096dd2 2,47
+frontend/src/pages/admin/Customers.tsx
+  s_8aaa5fed62917e::t_5374f609a417c5 3,62
+frontend/src/pages/admin/InstantCustomers.tsx
+  s_8aaa5fed62917e::t_27280fac2be1db 1-137
+frontend/src/pages/admin/InstantOrder.tsx
+  s_8aaa5fed62917e::t_90503824beb56b 1-220
+frontend/src/pages/employee/Employee.tsx
+  s_8aaa5fed62917e::t_4c09f4a7a021f4 59-60
+frontend/src/pages/help/Help.tsx
+  s_8aaa5fed62917e::t_03cba98246f9c2 5,271-283
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6cfd78648378d335c4d427cbf9b1e4bd4e4bd1aa",
+  "prompts": {},
+  "sessions": {
+    "s_8aaa5fed62917e": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "7e2d9ba3-43c3-45fd-b739-a2c620d31358",
+        "model": "auto-smart"
+      },
+      "human_author": "rnanupkr <rnanupkr@users.noreply.github.com>"
+    }
+  }
+}
