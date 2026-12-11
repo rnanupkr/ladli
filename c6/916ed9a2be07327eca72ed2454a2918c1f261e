@@ -1,0 +1,128 @@
+frontend/src/pages/public/Products.tsx
+  s_8aaa5fed62917e::t_956e2fbf55b9f9 9-10
+frontend/src/pages/admin/DeliveryQueue.tsx
+  s_ca11f286c1c7b9::t_c841b333497aef 1,5,9,16-30,32-49,51,77-78,82,84-86,88,95-97,99-101,107,110-111,114-122,128,132-133,140-142,147,149,154-156,158,164,166,175,177-178,180-181,197,204,207-211,215-217,221-223,227-229,233-234,236
+  s_ca11f286c1c7b9::t_090355ee3ad170 31,163
+frontend/src/i18n/hi/customer.ts
+  s_e068fe2e129e7e::t_f248c93a007e57 3-95
+frontend/src/pages/admin/Reports.tsx
+  s_ca11f286c1c7b9::t_5bb61c146a825e 3,6,11,18,23-25,29-34
+frontend/src/pages/customer/Subscriptions.tsx
+  s_e068fe2e129e7e::t_27136a16a37aba 9,13-14,16,21-22,26-28,41,48,55,59,62-65,67,69-73,76-78,80,85,91-93,95-97
+frontend/src/i18n/hi/server.ts
+  s_e068fe2e129e7e::t_87856891d51953 3-212,217-279
+frontend/src/pages/admin/Payments.tsx
+  s_ca11f286c1c7b9::t_5cdc6b4e4d61ea 1,5,7,10-12,15,25,27-29,31-32,35-44,48-50,57-59
+frontend/src/pages/admin/Products.tsx
+  s_ca11f286c1c7b9::t_4c44d58542328c 2-3,9,15-16,21,31,43,48-58,63,70,77,79
+frontend/src/i18n/hi/admin.ts
+  s_ca11f286c1c7b9::t_f189c35ba74af0 3-32,35-464
+  s_ca11f286c1c7b9::t_36732d493f5c97 33-34
+frontend/src/pages/admin/Customers.tsx
+  s_ca11f286c1c7b9::t_ac85044b1a0831 1,6,12,16-17,23-32,40,50,52-54,56,58,62
+frontend/src/pages/public/Contact.tsx
+  s_8aaa5fed62917e::t_2a75d3d700afff 3,5,8,17,20,24-31,33-41
+frontend/src/pages/public/PlaceOrder.tsx
+  s_8aaa5fed62917e::t_fdedca7c334e18 2-3,10,14,16,22,27-29,36-64,66,70,75,79,87,91,108-112,114,116,118-120,124,126,128-144,149,151-161,169-176,183-186,189-190,193-198,200-208,211-226,229-296,298,303,312,314-319,321-332,334-335,337-338
+frontend/src/pages/admin/SettingsAudit.tsx
+  s_ca11f286c1c7b9::t_6e2e71a32940b0 2-3,10,12,16,18,25-28,32-42,45,50-52,57-58,63-70,72-76,78-96,102-123,125,133,135-137,139-141,143-149
+frontend/src/pages/admin/AdminHome.tsx
+  s_ca11f286c1c7b9::t_e30626dc9b22b0 1-34,37-77
+frontend/src/pages/public/Home.tsx
+  s_8aaa5fed62917e::t_923be6b3b49cab 1-2,4,6-7,10-31,33,35-38,40-43,45-46,51-58,61-83,86-100
+frontend/src/i18n/hi/employee.ts
+  s_e068fe2e129e7e::t_31e6439fa1d2c2 3-51,53-84
+  s_e068fe2e129e7e::t_59d3bd6fd930b2 52
+frontend/src/pages/customer/Account.tsx
+  s_e068fe2e129e7e::t_046a1a386d234b 141
+  s_e068fe2e129e7e::t_726be0b8d8b55e 136
+  s_e068fe2e129e7e::t_3bed481bb85819 2,9,13,19-20,22,27-28,30-35,37,39-40,44-45,53,56,61-65,71,81-85,88,93,96-97,103,109,118,120-121,124,126-128,151,156-157,161-163,168,170,172-173,181,191-195,201-202,208,211,215,217-220,224-227
+frontend/src/pages/admin/Orders.tsx
+  s_ca11f286c1c7b9::t_9449f4d352ef99 1,7,9,12-54,57,60,65,70-71,73,76-96,99-100,105-112,116-128,130-131,134-135,140-143,146-147,157-160,162-181,186,193-196,205,212,215,217-223,225,227,231,235
+frontend/src/pages/admin/Subscriptions.tsx
+  s_ca11f286c1c7b9::t_43e8ed0907a8c3 1,5,8,11,14,26,34-35,39,42-47,50-51,54-63,65-66,68,74-76,79,81-83,86-91,94-97,107,113,119,121,124-129,131-133,135,137,140,142-143,148
+frontend/src/i18n/hi/public.ts
+  s_8aaa5fed62917e::t_3cabb5cda9cd91 1,3-243,245
+  s_8aaa5fed62917e::t_52e1e8323c55d4 246-249
+frontend/src/pages/employee/Employee.tsx
+  s_e068fe2e129e7e::t_c225575f041e4a 155
+  s_e068fe2e129e7e::t_72f33d6c22264a 2,10,14,16,24,29-32,40,43-46,48-60,63-64,67,70,72-76,78-80,87,95,98,100-102,105-106,108-109,116,121-124,130,138,140,146,157-160,163,165,172,176-185,191-196,198-203,205-228,236,241-245,256-257
+frontend/src/pages/admin/Employees.tsx
+  s_ca11f286c1c7b9::t_5c1bf05fa7bf11 2,9,13,18-22,24,29,39,44-57,62,67-70,77,80,83,85,88,90-93,101,110-111,115,117-118,120,122,125-132
+frontend/src/i18n/server.test.ts
+  s_e068fe2e129e7e::t_60a2580687ff0d 1-32
+frontend/e2e/helpers.mjs
+  s_8aaa5fed62917e::t_7efe8c79803cfb 1-35
+frontend/src/pages/admin/Dashboard.tsx
+  s_ca11f286c1c7b9::t_54aad66ce60437 1,5,10-11,13,21,24-30,33-35,38,41-42,45-46,50
+frontend/src/pages/public/Track.tsx
+  s_8aaa5fed62917e::t_457db7f04f6911 1,3,8,10,20-21,30,34-39,41-43,45,47-51,57,62,64,67,69-70,74,76-78
+frontend/src/pages/admin/shared.tsx
+  s_ca11f286c1c7b9::t_9cd394d9038a83 2,6,10,22-25,27,30-31,37,44,48-49,56,58-59,61-62,65-69,76,88-91,102,105,113,119,127-143,145,149,156,159,162-170,172,174-185,188,193-194,196-202,207,217,221,223-234
+frontend/e2e/hindi-audit.mjs
+  s_8aaa5fed62917e::t_05c89418d9f7a5 30-31,42,51,53
+frontend/src/components/NotificationBell.tsx
+  s_8aaa5fed62917e::t_23ff0bf297d498 4,20,54,62,65,71-72
+frontend/src/components/OrderSummary.tsx
+  s_8aaa5fed62917e::t_c2f50eae99eea0 1,6,9-10,22,30,35-36,43,45,47,50,55,58,60-65,72,75-76
+frontend/src/components/ProductCard.tsx
+  s_8aaa5fed62917e::t_ec53f87d254ea8 5,9,18,20-21
+frontend/src/components/ReportTable.tsx
+  s_8aaa5fed62917e::t_d9a1a511b6ce10 4-5,17,22-23,28,46-47,49,51,53,55-56,58
+frontend/src/components/SubscriptionForm.tsx
+  s_8aaa5fed62917e::t_2237000cd819f9 10,17,42-46,65,77,81,87,89-98,103-104,107,111,115,119
+frontend/src/components/forms.tsx
+  s_8aaa5fed62917e::t_671f2e8944d6a5 2,6-7,21,43-44,46,55,61-62,65-77,79-81,84-86,89-99,104-105,110,117,127-128,131,133,143,148-150,152,157,159,181,183,187-189,194,200-202,204-234,236,238,240-254,256-259
+frontend/src/hooks/useSchedule.ts
+  s_8aaa5fed62917e::t_c3c8c8443bd083 3,26,40-42
+frontend/src/i18n/coverage.test.ts
+  s_8aaa5fed62917e::t_d667202a8887fc 6,9-13,24-26
+frontend/src/i18n/hi/index.ts
+  s_e068fe2e129e7e::t_36a7060d28ee7a 5-7,10-11
+frontend/src/i18n/hi/notifications.ts
+  s_8aaa5fed62917e::t_ec2acd27234ab5 1-21
+frontend/src/i18n/hi/reports.ts
+  s_8aaa5fed62917e::t_141e1c06ff3d73 1-70
+frontend/src/layouts/PublicLayout.tsx
+  s_8aaa5fed62917e::t_1399a916d15288 7-8,13,25,39-40,43-44,49-50,54-55,61-62,71,73-74,77-78,80,86-87,92-95,97,99-100
+frontend/src/pages/public/Auth.tsx
+  s_8aaa5fed62917e::t_b8c4166bba0bf0 9,20,22,27,58-59,63,76-86,89,93,97,99-100,106-117,119,162-163,168,180,184,189,195-196,199,207,225,228-229,232,238,240
+frontend/src/test/customerAuth.test.tsx
+  s_8aaa5fed62917e::t_119f29b40d3b35 41,54,65
+frontend/src/test/setup.ts
+  s_8aaa5fed62917e::t_24b91fed14f8c9 5
+frontend/src/test/workflows.test.tsx
+  s_8aaa5fed62917e::t_75bb67cc664a66 40,52,54,62,64,70-71,73,75,77-103,105-113
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c6916ed9a2be07327eca72ed2454a2918c1f261e",
+  "prompts": {},
+  "sessions": {
+    "s_8aaa5fed62917e": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "7e2d9ba3-43c3-45fd-b739-a2c620d31358",
+        "model": "auto-smart"
+      },
+      "human_author": "rnanupkr <rnanupkr@users.noreply.github.com>"
+    },
+    "s_ca11f286c1c7b9": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "d7fbf05e-b0f0-41b4-b7ca-0c33ad8642ae",
+        "model": "auto-smart"
+      },
+      "human_author": "rnanupkr <rnanupkr@users.noreply.github.com>"
+    },
+    "s_e068fe2e129e7e": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "20c99684-c2ad-448b-8a77-ae17c159eeca",
+        "model": "auto-smart"
+      },
+      "human_author": "rnanupkr <rnanupkr@users.noreply.github.com>"
+    }
+  }
+}
