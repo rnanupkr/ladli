@@ -26,7 +26,8 @@ def main():
         ensure_indexes(db())
         name = os.getenv("ADMIN_NAME") or input("Administrator full name: ").strip()
         mobile = normalize_mobile(os.getenv("ADMIN_MOBILE") or input("Administrator mobile (10 digits): ").strip())
-        email = (os.getenv("ADMIN_EMAIL") or input("Administrator email (optional): ").strip() or None)
+        email = (os.environ["ADMIN_EMAIL"].strip() if "ADMIN_EMAIL" in os.environ
+                 else input("Administrator email (optional): ").strip()) or None
         password = os.getenv("ADMIN_PASSWORD")
         if not password:
             password = getpass.getpass("Password (min 10 characters): ")
