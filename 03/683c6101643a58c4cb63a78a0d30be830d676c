@@ -1,0 +1,55 @@
+frontend/e2e/full-lifecycle.mjs
+  s_8aaa5fed62917e::t_5500ce2415c919 4,13-16,19,21-30,34,39-41,43-44,46-48,50-52,55-61,63-64,66-67,69-70,73-76,82
+frontend/e2e/helpers.mjs
+  s_8aaa5fed62917e::t_afe8088e9d015d 11-14
+frontend/e2e/admin-pages.mjs
+  s_8aaa5fed62917e::t_42666f6e1b6904 3,6,8-9,11-12,18-22,24-28
+frontend/e2e/customer-subscription.mjs
+  s_8aaa5fed62917e::t_febb8f6184d422 2,4,12,14,16-26,29-30,32,34-35,38-40
+frontend/e2e/hindi-audit.mjs
+  s_8aaa5fed62917e::t_adb419c382da12 8
+frontend/e2e/mobile-audit.mjs
+  s_8aaa5fed62917e::t_08ec8cf5c3349e 5,9-10,37,46-47,52
+frontend/e2e/remote-smoke.mjs
+  s_8aaa5fed62917e::t_09e39091903016 3,5,10
+frontend/e2e/smoke-order-approve-assign.mjs
+  s_8aaa5fed62917e::t_334c4aab58071d 3,17,19-22,26,30,32,35-36,44,46,48-49,53,58,62-64,67,69
+frontend/src/components/OrderSummary.tsx
+  s_8aaa5fed62917e::t_c83f64b4673974 2,45
+frontend/src/hooks/useStackTables.ts
+  s_8aaa5fed62917e::t_689f0b3add6bab 9-12,19
+frontend/src/i18n/hi/common.ts
+  s_8aaa5fed62917e::t_da1f0523a80b4e 21
+frontend/src/layouts/AppShell.tsx
+  s_8aaa5fed62917e::t_129be6231fac80 63
+frontend/src/pages/admin/DeliveryQueue.tsx
+  s_8aaa5fed62917e::t_8822d68e106545 11,37,158,214
+frontend/src/pages/admin/Orders.tsx
+  s_8aaa5fed62917e::t_8d7a576d9f4f08 11,119,173
+frontend/src/pages/admin/Subscriptions.tsx
+  s_8aaa5fed62917e::t_b80c00e4b78496 10,56
+frontend/src/pages/admin/shared.tsx
+  s_8aaa5fed62917e::t_82e925ed2de9f9 127,130
+frontend/src/pages/employee/Employee.tsx
+  s_8aaa5fed62917e::t_f56b6ec162d737 16,45
+frontend/src/test/mobile.test.tsx
+  s_8aaa5fed62917e::t_392b12b9c9dd4b 7,20-34
+frontend/src/utils/format.ts
+  s_8aaa5fed62917e::t_1e08bdc3098997 10-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "03683c6101643a58c4cb63a78a0d30be830d676c",
+  "prompts": {},
+  "sessions": {
+    "s_8aaa5fed62917e": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "7e2d9ba3-43c3-45fd-b739-a2c620d31358",
+        "model": "auto-smart"
+      },
+      "human_author": "rnanupkr <rnanupkr@users.noreply.github.com>"
+    }
+  }
+}
