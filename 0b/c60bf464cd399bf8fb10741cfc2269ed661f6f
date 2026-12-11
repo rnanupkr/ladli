@@ -1,0 +1,21 @@
+frontend/nginx.conf
+  s_8aaa5fed62917e::t_3b7c4181a2f071 60-65
+frontend/src/layouts/PublicLayout.tsx
+  s_8aaa5fed62917e::t_11b6655cfa617e 30,35,87
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0bc60bf464cd399bf8fb10741cfc2269ed661f6f",
+  "prompts": {},
+  "sessions": {
+    "s_8aaa5fed62917e": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "7e2d9ba3-43c3-45fd-b739-a2c620d31358",
+        "model": "auto-smart"
+      },
+      "human_author": "rnanupkr <rnanupkr@users.noreply.github.com>"
+    }
+  }
+}
