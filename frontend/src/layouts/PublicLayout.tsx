@@ -27,11 +27,12 @@ export default function PublicLayout() {
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   // The order form has its own sticky "Review order" bar, so the tab bar steps aside while checking out.
   const checkout = pathname === "/order";
+  const showTabs = !checkout && pathname !== "/staff";
   const link = ({ isActive }: { isActive: boolean }) => `rounded-lg px-3 py-2 text-sm font-medium ${isActive ? "bg-brand-50 text-brand-700" : "text-slate-600 hover:text-brand-700"}`;
   const tab = ({ isActive }: { isActive: boolean }) => `tab ${isActive ? "tab-active" : ""}`;
 
   return (
-    <div className={`flex min-h-screen flex-col ${checkout ? "" : "has-bottom-bar md:pb-0"}`}>
+    <div className={`flex min-h-screen flex-col ${showTabs ? "has-bottom-bar md:pb-0" : ""}`}>
       <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur safe-top">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-3 md:h-auto md:px-4 md:py-3">
           <Link to="/" aria-label="Laadli Enterprises home" className="inline-flex min-h-[44px] items-center"><Logo /></Link>
@@ -83,7 +84,7 @@ export default function PublicLayout() {
         </div>
       </footer>
 
-      {!checkout && (
+      {showTabs && (
         <nav className="bottom-bar grid grid-cols-5 md:hidden" aria-label="Main">
           <NavLink to="/" end className={tab}><Home size={21} /><span>Home</span></NavLink>
           <NavLink to="/products" className={tab}><Droplets size={21} /><span>Products</span></NavLink>
