@@ -6,6 +6,7 @@ export interface AuthUser {
   role: "admin" | "employee" | "customer";
   name: string;
   mobile: string;
+  username?: string | null;
   email?: string;
   employee_code?: string;
   mobile_verified?: boolean;

@@ -24,14 +24,14 @@ const renderAuth = (mode: "login" | "register") =>
 beforeEach(() => { vi.clearAllMocks(); loginMode = "password"; });
 
 describe("customer login without an OTP service", () => {
-  it("asks for mobile + password (no OTP) and signs in", async () => {
+  it("accepts a mobile number OR a username with the same password (no OTP)", async () => {
     post.mockResolvedValue({ data: { access_token: "t", user: { role: "customer" } } });
     renderAuth("login");
     expect(screen.queryByText(/send otp/i)).not.toBeInTheDocument();
-    await userEvent.type(screen.getByLabelText(/mobile number/i), "9811122233");
+    await userEvent.type(screen.getByLabelText(/mobile number or username/i), "asha.v");
     await userEvent.type(screen.getByLabelText(/^password/i), "Customer#Pass1");
     await userEvent.click(screen.getByRole("button", { name: /log in/i }));
-    await waitFor(() => expect(post).toHaveBeenCalledWith("/auth/customer/login", { mobile: "9811122233", password: "Customer#Pass1" }));
+    await waitFor(() => expect(post).toHaveBeenCalledWith("/auth/customer/login", { identifier: "asha.v", password: "Customer#Pass1" }));
     expect(await screen.findByText("ACCOUNT HOME")).toBeInTheDocument();
   });
 
@@ -50,10 +50,11 @@ describe("customer login without an OTP service", () => {
     renderAuth("register");
     await userEvent.type(screen.getByLabelText(/full name/i), "Asha Verma");
     await userEvent.type(screen.getByLabelText(/mobile number/i), "9811122233");
+    await userEvent.type(screen.getByLabelText(/username/i), "asha.v");
     await userEvent.type(screen.getByLabelText(/^password/i), "Customer#Pass1");
     await userEvent.type(screen.getByLabelText(/confirm password/i), "Customer#Pass1");
     await userEvent.click(screen.getByRole("button", { name: /create account/i }));
-    await waitFor(() => expect(post).toHaveBeenCalledWith("/auth/customer/register", { name: "Asha Verma", mobile: "9811122233", email: null, password: "Customer#Pass1" }));
+    await waitFor(() => expect(post).toHaveBeenCalledWith("/auth/customer/register", { name: "Asha Verma", mobile: "9811122233", username: "asha.v", email: null, password: "Customer#Pass1" }));
   });
 });
 

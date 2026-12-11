@@ -18,6 +18,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from ..db import db
 from ..utils.http import ApiError
 from ..utils.timeutils import utcnow
+from ..validators.schemas import normalize_mobile
 from .core import audit
 
 PASSWORD_METHOD = "scrypt"
@@ -35,7 +36,7 @@ def staff_login(identifier, password):
     ident = identifier.strip()
     users = db().users
     query = {"role": {"$in": ["admin", "employee"]},
-             "$or": [{"mobile": ident}, {"email": ident.lower()}, {"employee_code": ident.upper()}]}
+             "$or": [{"mobile": ident}, {"username": ident.lower()}, {"email": ident.lower()}, {"employee_code": ident.upper()}]}
     user = users.find_one(query)
     if not user:
         check_password_hash(_DUMMY_HASH, password)
@@ -47,6 +48,15 @@ def staff_login(identifier, password):
         raise ApiError("ACCOUNT_DISABLED", "This account has been deactivated. Contact the administrator.", 403)
     users.update_one({"_id": user["_id"]}, {"$set": {"last_login_at": utcnow()}})
     return user
+
+
+def ensure_username_available(username, exclude_user_id=None):
+    """Usernames are unique across all accounts and may not collide with an employee code (both are login names)."""
+    query = {"username": username}
+    if exclude_user_id is not None:
+        query["_id"] = {"$ne": exclude_user_id}
+    if db().users.find_one(query) or db().employees.find_one({"employee_code": username.upper()}):
+        raise ApiError("USERNAME_TAKEN", "That username is already taken. Please choose another.", 409)
 
 
 def change_password(user, current, new):
@@ -295,25 +305,38 @@ def password_auth_enabled():
     return current_app.config["OTP_PROVIDER"] == "none"
 
 
-def register_customer_with_password(name, mobile, email, password):
+def register_customer_with_password(name, mobile, email, password, username=None):
     if not password_auth_enabled():
         raise ApiError("PASSWORD_REGISTRATION_DISABLED", "Please register with your mobile number and OTP.", 403)
     # mobile_verified=False: without an OTP nobody has proven they own this number, so the account
     # must never be allowed to claim guest orders that were placed with it (see /customer/link-guest-orders).
-    user_id = _create_customer(name, mobile, email, password_hash=hash_password(password), mobile_verified=False)
+    extra = {}
+    if username:
+        ensure_username_available(username)
+        extra["username"] = username
+    user_id = _create_customer(name, mobile, email, password_hash=hash_password(password), mobile_verified=False, **extra)
     return db().users.find_one({"_id": user_id})
 
 
-def customer_password_login(mobile, password):
+def _customer_by_identifier(identifier):
+    """Find a customer account by mobile number or username."""
+    ident = identifier.strip()
+    try:
+        return db().users.find_one({"role": "customer", "mobile": normalize_mobile(ident)})
+    except ValueError:
+        return db().users.find_one({"role": "customer", "username": ident.lower()})
+
+
+def customer_password_login(identifier, password):
     users = db().users
-    user = users.find_one({"role": "customer", "mobile": mobile})
+    user = _customer_by_identifier(identifier)
     stored = user.get("password_hash") if user else None
     matches = check_password_hash(stored or _DUMMY_HASH, password)     # constant work for unknown / password-less accounts
     if not user or not stored or not matches:
         if user:
             audit(None, "LOGIN_FAILED", "user", user["_id"], {"role": "customer"})
-        raise ApiError("INVALID_CREDENTIALS", "Incorrect mobile number or password", 401)
-    customer = db().customers.find_one({"mobile": mobile})
+        raise ApiError("INVALID_CREDENTIALS", "Incorrect mobile number, username or password", 401)
+    customer = db().customers.find_one({"mobile": user["mobile"]})
     if not user.get("active", True) or (customer and not customer.get("active", True)):
         raise ApiError("ACCOUNT_DISABLED", "This account has been deactivated. Please contact us.", 403)
     users.update_one({"_id": user["_id"]}, {"$set": {"last_login_at": utcnow()}})

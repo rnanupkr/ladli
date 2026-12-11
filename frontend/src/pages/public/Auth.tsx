@@ -36,8 +36,8 @@ function CustomerPasswordAuth({ mode }: { mode: "login" | "register" }) {
     setError(null);
     try {
       const body = mode === "register"
-        ? { name: v.name, mobile: v.mobile, email: v.email || null, password: v.password }
-        : { mobile: v.mobile, password: v.password };
+        ? { name: v.name, mobile: v.mobile, username: v.username || null, email: v.email || null, password: v.password }
+        : { identifier: v.identifier, password: v.password };
       const { data } = await post(mode === "register" ? "/auth/customer/register" : "/auth/customer/login", body);
       completeSession(data);
       nav(next, { replace: true });
@@ -51,7 +51,7 @@ function CustomerPasswordAuth({ mode }: { mode: "login" | "register" }) {
       <div className="card p-6">
         <div className="mb-5 flex justify-center"><Logo /></div>
         <h1 className="text-center text-xl font-bold">{mode === "login" ? "Customer login" : "Create your account"}</h1>
-        <p className="mb-5 text-center text-sm text-slate-500">{mode === "login" ? "Log in with your mobile number and password." : "Registration is optional. You can always order as a guest."}</p>
+        <p className="mb-5 text-center text-sm text-slate-500">{mode === "login" ? "Log in with your mobile number or username, and your password." : "Registration is optional. You can always order as a guest."}</p>
         {error && <div className="mb-4"><ErrorBox message={error} /></div>}
         <form onSubmit={handleSubmit(submit)} className="space-y-4" noValidate>
           {mode === "register" && (
@@ -59,13 +59,22 @@ function CustomerPasswordAuth({ mode }: { mode: "login" | "register" }) {
               <input className="input" autoComplete="name" {...register("name")} />
             </Field>
           )}
-          <Field label="Mobile number" required error={(errors as any).mobile?.message}>
-            <input className="input" inputMode="tel" autoComplete="username" {...register("mobile")} />
-          </Field>
-          {mode === "register" && (
-            <Field label="Email (optional)" error={(errors as any).email?.message}>
-              <input className="input" type="email" autoComplete="email" {...register("email")} />
+          {mode === "login" ? (
+            <Field label="Mobile number or username" required error={(errors as any).identifier?.message}>
+              <input className="input" autoComplete="username" {...register("identifier")} />
             </Field>
+          ) : (
+            <>
+              <Field label="Mobile number" required error={(errors as any).mobile?.message}>
+                <input className="input" inputMode="tel" autoComplete="tel" {...register("mobile")} />
+              </Field>
+              <Field label="Username (optional)" hint="Lets you log in with a name instead of your mobile number" error={(errors as any).username?.message}>
+                <input className="input" autoComplete="off" autoCapitalize="none" {...register("username")} />
+              </Field>
+              <Field label="Email (optional)" error={(errors as any).email?.message}>
+                <input className="input" type="email" autoComplete="email" {...register("email")} />
+              </Field>
+            </>
           )}
           <Field label="Password" required hint={mode === "register" ? "At least 8 characters" : undefined} error={(errors as any).password?.message}>
             <input type="password" className="input" autoComplete={mode === "login" ? "current-password" : "new-password"} {...register("password")} />
@@ -197,10 +206,10 @@ export function StaffLogin() {
       <div className="card w-full max-w-sm p-6">
         <div className="mb-5 flex justify-center"><Logo /></div>
         <h1 className="text-center text-xl font-bold">Staff login</h1>
-        <p className="mb-5 text-center text-sm text-slate-500">Administrators and delivery employees</p>
+        <p className="mb-5 text-center text-sm text-slate-500">Administrators and delivery employees - one password, several ways to sign in</p>
         {error && <div className="mb-4"><ErrorBox message={error} /></div>}
         <form onSubmit={handleSubmit(submit)} className="space-y-4" noValidate>
-          <Field label="Mobile, email or employee code" required error={(errors as any).identifier?.message}>
+          <Field label="Mobile, username, email or employee code" required error={(errors as any).identifier?.message}>
             <input className="input" autoComplete="username" {...register("identifier")} />
           </Field>
           <Field label="Password" required error={(errors as any).password?.message}>

@@ -17,8 +17,9 @@ Nginx proxies it to Gunicorn (`127.0.0.1:8000`).
 * Common error codes: `VALIDATION_ERROR` 422, `UNAUTHENTICATED` 401, `FORBIDDEN` 403, `NOT_FOUND` 404, `INVALID_STATE` 409 (someone else already changed it), `INVALID_DELIVERY_SLOT` 422, `DUPLICATE_REFERENCE` 409, `RATE_LIMITED` 429, `PAYLOAD_TOO_LARGE` 413.
 
 ## Authentication
-* Staff: `POST /auth/staff/login {identifier, password}` - identifier is mobile, email or employee code.
-* Customers: `POST /auth/customer/otp/request {mobile, purpose: login|register}` then `POST /auth/customer/otp/verify {mobile, otp, purpose, name?, email?}`.
+* Staff: `POST /auth/staff/login {identifier, password}` - identifier is mobile, **username**, email or employee code (all use the same password).
+* Customers without an SMS service (`OTP_PROVIDER=none`, `customer_login: "password"` in `GET /settings`): `POST /auth/customer/register {name, mobile, password, username?, email?}` and `POST /auth/customer/login {identifier, password}` - identifier is the mobile number or the username. Accounts created this way are `mobile_verified: false` and cannot link guest orders.
+* Customers with an SMS service: `POST /auth/customer/otp/request {mobile, purpose: login|register}` then `POST /auth/customer/otp/verify {mobile, otp, purpose, name?, email?}`.
   With `OTP_PROVIDER=dev` the request response contains `dev_otp` (never in production).
 * Both return `{access_token, user}` and set an **HttpOnly `le_refresh` cookie** (path `/api/auth`, `SameSite=Strict`, `Secure` in production).
 * Send `Authorization: Bearer <access_token>` (15 min). `POST /auth/refresh` (header `X-Requested-With: XMLHttpRequest`) rotates the refresh token and returns a new access token. Reusing an old refresh token fails.

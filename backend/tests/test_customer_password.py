@@ -16,7 +16,8 @@ def register(client, mobile=MOBILE, password=PW, **extra):
 
 
 def login(client, mobile=MOBILE, password=PW):
-    return client.post("/api/auth/customer/login", json={"mobile": mobile, "password": password})
+    """``mobile`` may also be a username - the login field accepts either."""
+    return client.post("/api/auth/customer/login", json={"identifier": mobile, "password": password})
 
 
 def test_public_settings_tell_the_ui_which_login_to_show(app, client):
@@ -94,3 +95,41 @@ def test_customer_can_change_password(pw_app, client):
     assert client.post("/api/auth/change-password", json={"current_password": PW, "new_password": "New#Passw0rd"}, headers=h).status_code == 200
     assert login(client).status_code == 401
     assert login(client, password="New#Passw0rd").status_code == 200
+
+
+def test_login_with_username_or_mobile_uses_the_same_password(pw_app, client):
+    assert register(client, username="Asha.V").status_code == 200           # stored lower-case
+    assert login(client, "asha.v").status_code == 200
+    assert login(client, "ASHA.V").status_code == 200                       # case-insensitive
+    assert login(client, MOBILE).status_code == 200
+    assert login(client, "+91 98111-22233").status_code == 200              # any accepted mobile format
+    assert login(client, "asha.v", "wrong-password").status_code == 401
+    assert login(client, "nobody.here").status_code == 401
+
+
+def test_username_is_unique_and_validated(pw_app, client):
+    assert register(client, username="asha").status_code == 200
+    r = register(client, mobile="9811122244", username="ASHA")
+    assert r.status_code == 409 and r.get_json()["error"]["code"] == "USERNAME_TAKEN"
+    for bad in ("ab", "9811122255", "has space", "a@b.com", "x" * 31):
+        assert register(client, mobile="9811122255", username=bad).status_code == 422, bad
+    assert register(client, mobile="9811122255").status_code == 200          # username stays optional
+    assert register(client, mobile="9811122266").status_code == 200          # several accounts without one are fine
+
+
+def test_username_cannot_shadow_an_employee_code(pw_app, client, seed):
+    r = register(client, username="e01")                                     # E01 is a seeded employee code
+    assert r.status_code == 409 and r.get_json()["error"]["code"] == "USERNAME_TAKEN"
+
+
+def test_admin_logs_in_with_mobile_username_or_email(client, app):
+    from app.db import db
+    from app.services.auth import hash_password
+    db().users.insert_one({"role": "admin", "name": "Owner", "mobile": "9818898580", "username": "admin", "email": "o@example.com",
+                           "password_hash": hash_password("Admin#Pass12345"), "active": True})
+    for ident in ("9818898580", "admin", "ADMIN", "o@example.com"):
+        r = client.post("/api/auth/staff/login", json={"identifier": ident, "password": "Admin#Pass12345"})
+        assert r.status_code == 200 and r.get_json()["data"]["user"]["username"] == "admin", ident
+    assert client.post("/api/auth/staff/login", json={"identifier": "admin", "password": "nope"}).status_code == 401
+    # a customer username never opens a staff account and vice versa
+    assert client.post("/api/auth/customer/login", json={"identifier": "admin", "password": "Admin#Pass12345"}).status_code == 401

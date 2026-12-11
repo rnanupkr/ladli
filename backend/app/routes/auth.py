@@ -20,6 +20,7 @@ def user_payload(user):
         "name": user.get("name"),
         "mobile": user.get("mobile"),
         "email": user.get("email"),
+        "username": user.get("username"),
     }
     if user["role"] == "employee":
         emp = db().employees.find_one({"user_id": user["_id"]})
@@ -61,7 +62,7 @@ def staff_login():
 def customer_register():
     """Password registration - only available while no OTP/SMS provider is configured."""
     data = parse_body(CustomerRegisterIn)
-    user = auth_svc.register_customer_with_password(data.name, data.mobile, data.email, data.password)
+    user = auth_svc.register_customer_with_password(data.name, data.mobile, data.email, data.password, data.username)
     access, refresh = auth_svc.issue_tokens(user)
     return _session_response(user, access, refresh)
 
@@ -70,7 +71,7 @@ def customer_register():
 @limiter.limit("10 per minute; 60 per hour")
 def customer_login():
     data = parse_body(CustomerLoginIn)
-    user = auth_svc.customer_password_login(data.mobile, data.password)
+    user = auth_svc.customer_password_login(data.identifier, data.password)
     access, refresh = auth_svc.issue_tokens(user)
     return _session_response(user, access, refresh)
 

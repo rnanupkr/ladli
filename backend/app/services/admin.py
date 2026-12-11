@@ -145,6 +145,8 @@ def create_employee(data, admin):
     code = data.employee_code.upper()
     if db().employees.find_one({"employee_code": code}):
         raise ApiError("DUPLICATE", "Employee code already exists", 409)
+    if db().users.find_one({"username": code.lower()}):
+        raise ApiError("DUPLICATE", "That code is already used as a username", 409)
     _check_staff_mobile(data.mobile)
     now = utcnow()
     user_id = db().users.insert_one(

@@ -1,6 +1,6 @@
 # Administrator guide
 
-Sign in at `https://<your-domain>/staff` with your mobile number (or email) and password. You land on **Today's deliveries**.
+Sign in at `https://<your-domain>/staff` with your mobile number, username or email - the same password works for all of them. (Set a username when creating the admin, or later with `docker compose run --rm api python -m scripts.set_username admin <mobile> <username>`.) You land on **Today's deliveries**.
 
 ## A normal day
 1. **Today's deliveries** - everything due today, with counters (unassigned / assigned / completed / total cans) and totals by quality and by employee.

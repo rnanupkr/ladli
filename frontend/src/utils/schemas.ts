@@ -60,7 +60,7 @@ export const subscriptionSchema = z.object({
 });
 
 export const staffLoginSchema = z.object({
-  identifier: z.string().trim().min(3, "Enter your mobile, email or employee code"),
+  identifier: z.string().trim().min(3, "Enter your mobile, username, email or employee code"),
   password: z.string().min(1, "Password is required"),
 });
 
@@ -73,9 +73,18 @@ export const registerSchema = z.object({
 });
 
 const passwordSchema = z.string().min(8, "At least 8 characters").max(128);
-export const customerLoginSchema = z.object({ mobile: mobileSchema, password: z.string().min(1, "Password is required") });
+export const usernameSchema = z
+  .string()
+  .trim()
+  .regex(/^[A-Za-z][A-Za-z0-9._-]{2,29}$/, "3-30 characters, start with a letter; letters, digits, . _ - only")
+  .optional()
+  .or(z.literal(""));
+export const customerLoginSchema = z.object({
+  identifier: z.string().trim().min(3, "Enter your mobile number or username"),
+  password: z.string().min(1, "Password is required"),
+});
 export const customerRegisterPasswordSchema = z
-  .object({ name: registerSchema.shape.name, mobile: mobileSchema, email: emailSchema, password: passwordSchema, confirm: z.string() })
+  .object({ name: registerSchema.shape.name, mobile: mobileSchema, username: usernameSchema, email: emailSchema, password: passwordSchema, confirm: z.string() })
   .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "Passwords do not match" });
 export const changePasswordSchema = z
   .object({ current_password: z.string().min(1, "Enter your current password"), new_password: passwordSchema, confirm: z.string() })

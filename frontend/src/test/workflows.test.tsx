@@ -38,7 +38,7 @@ describe("staff login", () => {
   it("shows validation errors and does not call the API when empty", async () => {
     render(<MemoryRouter><StaffLogin /></MemoryRouter>);
     await userEvent.click(screen.getByRole("button", { name: /sign in/i }));
-    expect(await screen.findByText(/enter your mobile, email or employee code/i)).toBeInTheDocument();
+    expect(await screen.findByText(/enter your mobile, username, email or employee code/i)).toBeInTheDocument();
     expect(loginStaff).not.toHaveBeenCalled();
   });
 
@@ -49,7 +49,7 @@ describe("staff login", () => {
         <Routes><Route path="/staff" element={<StaffLogin />} /><Route path="/admin" element={<p>ADMIN HOME</p>} /></Routes>
       </MemoryRouter>,
     );
-    await userEvent.type(screen.getByLabelText(/mobile, email or employee code/i), "9000000001");
+    await userEvent.type(screen.getByLabelText(/mobile, username, email or employee code/i), "9000000001");
     await userEvent.type(screen.getByLabelText(/^password/i), "secret-pass");
     await userEvent.click(screen.getByRole("button", { name: /sign in/i }));
     await waitFor(() => expect(loginStaff).toHaveBeenCalledWith("9000000001", "secret-pass"));
@@ -59,7 +59,7 @@ describe("staff login", () => {
   it("shows the server error for bad credentials", async () => {
     loginStaff.mockRejectedValue({ isAxiosError: true, response: { data: { error: { message: "Invalid credentials" } } } });
     render(<MemoryRouter><StaffLogin /></MemoryRouter>);
-    await userEvent.type(screen.getByLabelText(/mobile, email or employee code/i), "EMP001");
+    await userEvent.type(screen.getByLabelText(/mobile, username, email or employee code/i), "EMP001");
     await userEvent.type(screen.getByLabelText(/^password/i), "wrong");
     await userEvent.click(screen.getByRole("button", { name: /sign in/i }));
     expect(await screen.findByText(/invalid credentials/i)).toBeInTheDocument();

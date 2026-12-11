@@ -25,6 +25,8 @@ INDEXES = {
         ([("role", ASCENDING), ("mobile", ASCENDING)], {"unique": True}),
         ([("email", ASCENDING)], {}),
         ([("employee_code", ASCENDING)], {}),
+        # Optional login name; only documents that actually have one take part in the uniqueness check.
+        ([("username", ASCENDING)], {"unique": True, "partialFilterExpression": {"username": {"$type": "string"}}}),
     ],
     "customers": [
         ([("mobile", ASCENDING)], {"unique": True}),

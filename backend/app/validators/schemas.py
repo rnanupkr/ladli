@@ -9,6 +9,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validat
 
 MOBILE_RE = re.compile(r"^[6-9]\d{9}$")
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+USERNAME_RE = re.compile(r"^[a-z][a-z0-9._-]{2,29}$")
 TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 
 
@@ -44,7 +45,15 @@ def _time(value: str) -> str:
     return str(value)
 
 
+def normalize_username(value: str) -> str:
+    v = str(value).strip().lower()
+    if not USERNAME_RE.match(v):
+        raise ValueError("Username must be 3-30 characters, start with a letter and use only letters, digits, '.', '_' or '-'")
+    return v
+
+
 Mobile = Annotated[str, AfterValidator(normalize_mobile)]
+Username = Annotated[str, AfterValidator(normalize_username)]
 Email = Annotated[Optional[str], AfterValidator(_email)]
 TimeStr = Annotated[str, AfterValidator(_time)]
 ObjId = Annotated[str, Field(min_length=24, max_length=24, pattern=r"^[0-9a-fA-F]{24}$")]
@@ -202,12 +211,13 @@ class OtpVerifyIn(Base):
 class CustomerRegisterIn(Base):
     name: str = Field(min_length=2, max_length=100)
     mobile: Mobile
+    username: Optional[Username] = None
     email: Email = None
     password: str = Field(min_length=8, max_length=128)
 
 
 class CustomerLoginIn(Base):
-    mobile: Mobile
+    identifier: str = Field(min_length=3, max_length=120)      # mobile number or username
     password: str = Field(min_length=1, max_length=200)
 
 
