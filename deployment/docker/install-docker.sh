@@ -25,7 +25,8 @@ if ! docker compose version >/dev/null 2>&1 && ! $SUDO docker compose version >/
   $SUDO curl -fsSL "https://github.com/docker/compose/releases/latest/download/docker-compose-linux-${carch}" -o "$plugins/docker-compose"
   $SUDO chmod +x "$plugins/docker-compose"
 fi
-if ! $SUDO docker buildx version >/dev/null 2>&1; then
+bx="$($SUDO docker buildx version 2>/dev/null | awk '{print $2}' | tr -d v | cut -d- -f1 || true)"
+if [[ -z "$bx" || "$(printf '%s\n0.17.0\n' "$bx" | sort -V | head -1)" != "0.17.0" ]]; then   # Compose needs buildx >= 0.17
   ver="$(curl -fsSL https://api.github.com/repos/docker/buildx/releases/latest | grep -m1 '"tag_name"' | cut -d'"' -f4)"
   $SUDO curl -fsSL "https://github.com/docker/buildx/releases/download/${ver}/buildx-${ver}.linux-${barch}" -o "$plugins/docker-buildx"
   $SUDO chmod +x "$plugins/docker-buildx"
