@@ -1,0 +1,291 @@
+.env.example
+  s_8aaa5fed62917e::t_f0cc2975a141f6 1-57
+.gitignore
+  s_8aaa5fed62917e::t_61374e52a81fd2 1-24
+LICENSE
+  s_8aaa5fed62917e::t_ceb9a0dacbcbcb 1-4
+README.md
+  s_8aaa5fed62917e::t_98c09966059b26 1-194
+backend/.dockerignore
+  s_8aaa5fed62917e::t_f6c5eeb6ef5d7d 1-8
+backend/Dockerfile
+  s_8aaa5fed62917e::t_67419c90b176d9 1-29
+backend/app/__init__.py
+  s_8aaa5fed62917e::t_10f8b6351069c7 1-130
+backend/app/config/__init__.py
+  s_8aaa5fed62917e::t_48bf1ec30bb40a 1-92
+backend/app/db.py
+  s_8aaa5fed62917e::t_419af60d3cc86b 1-102
+backend/app/routes/__init__.py
+  s_8aaa5fed62917e::t_a34a416fd41f51 1-14
+backend/app/services/core.py
+  s_8aaa5fed62917e::t_40efa207bfef84 1-138
+backend/gunicorn.conf.py
+  s_8aaa5fed62917e::t_a78d4604753863 1-13
+backend/pytest.ini
+  s_8aaa5fed62917e::t_1802ac440994b4 1-4
+backend/requirements-dev.txt
+  s_8aaa5fed62917e::t_5feffba7d1558e 1-3
+backend/requirements.txt
+  s_8aaa5fed62917e::t_91408abdc2550a 1-11
+backend/run.py
+  s_8aaa5fed62917e::t_44909fbb50ebd5 1-7
+backend/scripts/check_db.py
+  s_8aaa5fed62917e::t_b7f7aaa3dff8a7 1-32
+backend/scripts/create_admin.py
+  s_8aaa5fed62917e::t_10138c48a7b6e5 1-48
+backend/scripts/init_db.py
+  s_8aaa5fed62917e::t_e0a2aba589b7b0 1-18
+backend/scripts/seed_dev.py
+  s_8aaa5fed62917e::t_108cfcc48333fc 1-73
+backend/tests/conftest.py
+  s_8aaa5fed62917e::t_696dbe35661e69 1-164
+backend/tests/test_admin.py
+  s_8aaa5fed62917e::t_e6867f4c277e59 1-208
+backend/tests/test_auth.py
+  s_8aaa5fed62917e::t_a1b1b073b18b03 1-134
+backend/tests/test_orders.py
+  s_8aaa5fed62917e::t_8f992c613667bb 1-498
+backend/tests/test_security.py
+  s_8aaa5fed62917e::t_07a92c19d00f0c 1-75
+backend/tests/test_subscriptions.py
+  s_8aaa5fed62917e::t_d6e5ab8cd912e2 1-252
+backend/wsgi.py
+  s_8aaa5fed62917e::t_ef090637d9c08a 1-3
+deployment/docker/create-admin.sh
+  s_8aaa5fed62917e::t_412cb90417b109 1-6
+deployment/docker/first-run.sh
+  s_8aaa5fed62917e::t_066450e4f61489 1-102
+deployment/docker/install-docker.sh
+  s_8aaa5fed62917e::t_d0123baa9d862f 1-43
+deployment/docker/laadli.service
+  s_8aaa5fed62917e::t_48d299b9a86007 1-19
+deployment/docker/update.sh
+  s_8aaa5fed62917e::t_9338a1918379d4 1-10
+deployment/nginx/laadli-bootstrap-http.conf
+  s_8aaa5fed62917e::t_8df60984d4642a 1-14
+deployment/nginx/laadli.conf
+  s_8aaa5fed62917e::t_2e89f49c007871 1-105
+deployment/scripts/backup.sh
+  s_8aaa5fed62917e::t_6c4e252df7712e 1-22
+deployment/scripts/bootstrap-server.sh
+  s_8aaa5fed62917e::t_6b335b716d2065 1-38
+deployment/scripts/create-admin.sh
+  s_8aaa5fed62917e::t_cd325a536da24d 1-8
+deployment/scripts/deploy.sh
+  s_8aaa5fed62917e::t_64939e4a4821b4 1-59
+deployment/scripts/init-db.sh
+  s_8aaa5fed62917e::t_1e65dc43ecab30 1-7
+deployment/scripts/restore.sh
+  s_8aaa5fed62917e::t_83e405e844fffa 1-11
+deployment/systemd/laadli-api.service
+  s_8aaa5fed62917e::t_0403d2e7c93bbd 1-29
+deployment/systemd/laadli-scheduler.service
+  s_8aaa5fed62917e::t_b531490c86a071 1-26
+docker-compose.yml
+  s_8aaa5fed62917e::t_007320199f44c7 1-81
+docker.env.example
+  s_8aaa5fed62917e::t_0fa0028b588991 1-32
+docs/ADMIN_USER_GUIDE.md
+  s_8aaa5fed62917e::t_ef5fea854956cc 1-41
+docs/API_DOCUMENTATION.md
+  s_8aaa5fed62917e::t_efe25993fbc3e7 1-82
+docs/DATABASE_DESIGN.md
+  s_8aaa5fed62917e::t_1d0f03a55256af 1-87
+docs/DEPLOYMENT_GUIDE.md
+  s_8aaa5fed62917e::t_0a8470217ae079 1-129
+docs/DOCKER_DEPLOYMENT.md
+  s_8aaa5fed62917e::t_128dd188814bd7 1-68
+docs/EMPLOYEE_USER_GUIDE.md
+  s_8aaa5fed62917e::t_302149e6bee938 1-31
+docs/ORDER_LIFECYCLE.md
+  s_8aaa5fed62917e::t_d6df92a2df1794 1-80
+docs/SUBSCRIPTION_WORKFLOW.md
+  s_8aaa5fed62917e::t_920235fb365011 1-55
+frontend/.dockerignore
+  s_8aaa5fed62917e::t_e208749b7b9b53 1-5
+frontend/Dockerfile
+  s_8aaa5fed62917e::t_b21e6fe0468e08 1-14
+frontend/e2e/admin-pages.mjs
+  s_8aaa5fed62917e::t_60c9d4a34180ee 1-29
+frontend/e2e/customer-subscription.mjs
+  s_8aaa5fed62917e::t_fca15f48e8ce95 1-43
+frontend/e2e/full-lifecycle.mjs
+  s_8aaa5fed62917e::t_91c03c6f5b95b2 1-94
+frontend/e2e/smoke-order-approve-assign.mjs
+  s_8aaa5fed62917e::t_de2b86aa6cca9e 1-92
+frontend/index.html
+  s_8aaa5fed62917e::t_617bcdd62107b6 1-15
+frontend/nginx.conf
+  s_8aaa5fed62917e::t_4b6b7dfacbf178 1-69
+frontend/package-lock.json
+  s_8aaa5fed62917e::t_332269c12593e1 1-4010
+frontend/package.json
+  s_8aaa5fed62917e::t_48c81974b494a1 1-41
+frontend/postcss.config.js
+  s_8aaa5fed62917e::t_f76ffa0c8ea6ab 1
+frontend/public/favicon.svg
+  s_8aaa5fed62917e::t_e736ba4b773bf3 1
+frontend/src/App.tsx
+  s_8aaa5fed62917e::t_bb526a7d070bc6 1-147
+frontend/src/components/Logo.tsx
+  s_8aaa5fed62917e::t_afe28c3c22589a 1-27
+frontend/src/components/NotificationBell.tsx
+  s_8aaa5fed62917e::t_ff291527ad0da7 1-82
+frontend/src/components/OrderSummary.tsx
+  s_8aaa5fed62917e::t_97e7da1a74b367 1-72
+frontend/src/components/ProductCard.tsx
+  s_8aaa5fed62917e::t_8778395d35bca1 1-24
+frontend/src/components/ReportTable.tsx
+  s_8aaa5fed62917e::t_0dccfca2d4d255 1-62
+frontend/src/components/SubscriptionForm.tsx
+  s_8aaa5fed62917e::t_07b5b61710d49c 1-114
+frontend/src/components/Toast.tsx
+  s_8aaa5fed62917e::t_f2140ff1717e4a 1-32
+frontend/src/components/forms.tsx
+  s_8aaa5fed62917e::t_d93ef4a537aa7f 1-212
+frontend/src/components/ui.tsx
+  s_8aaa5fed62917e::t_bb7939b1704399 1-211
+frontend/src/context/AuthContext.tsx
+  s_8aaa5fed62917e::t_68e0e8b50c3e4d 1-67
+frontend/src/context/ConfigContext.tsx
+  s_8aaa5fed62917e::t_c71790cbe9c4cd 1-77
+frontend/src/hooks/useFetch.ts
+  s_8aaa5fed62917e::t_b6b1bb17d992cf 1-44
+frontend/src/hooks/useSchedule.ts
+  s_8aaa5fed62917e::t_f06bd97ee43b55 1-43
+frontend/src/index.css
+  s_8aaa5fed62917e::t_cb2c114c552276 1-26
+frontend/src/layouts/AppShell.tsx
+  s_8aaa5fed62917e::t_02317ec96d1088 1-80
+frontend/src/layouts/PublicLayout.tsx
+  s_8aaa5fed62917e::t_97d2e43d46a9e7 1-87
+frontend/src/main.tsx
+  s_8aaa5fed62917e::t_787efc08201be8 1-22
+frontend/src/pages/admin/Customers.tsx
+  s_8aaa5fed62917e::t_58dec1943e5f94 1-66
+frontend/src/pages/admin/Dashboard.tsx
+  s_8aaa5fed62917e::t_71e9e5cc82df1e 1-48
+frontend/src/pages/admin/DeliveryQueue.tsx
+  s_8aaa5fed62917e::t_10e384828c9fa1 1-218
+frontend/src/pages/admin/Employees.tsx
+  s_8aaa5fed62917e::t_32c248c54289f7 1-128
+frontend/src/pages/admin/Orders.tsx
+  s_8aaa5fed62917e::t_e4cd8f6a363fb5 1-169
+frontend/src/pages/admin/Payments.tsx
+  s_8aaa5fed62917e::t_cce6560a8bb01d 1-50
+frontend/src/pages/admin/Products.tsx
+  s_8aaa5fed62917e::t_9f5bf13bb009f6 1-86
+frontend/src/pages/admin/Reports.tsx
+  s_8aaa5fed62917e::t_93ac0ae144f013 1-36
+frontend/src/pages/admin/SettingsAudit.tsx
+  s_8aaa5fed62917e::t_724594e085b2f1 1-107
+frontend/src/pages/admin/Subscriptions.tsx
+  s_8aaa5fed62917e::t_ac5bad6ee24b98 1-135
+frontend/src/pages/admin/shared.tsx
+  s_8aaa5fed62917e::t_c7879ff0ae519a 1-171
+frontend/src/pages/customer/Account.tsx
+  s_8aaa5fed62917e::t_36cc54ca135b60 1-191
+frontend/src/pages/customer/Subscriptions.tsx
+  s_8aaa5fed62917e::t_67164fd1ee28f2 1-95
+frontend/src/pages/employee/Employee.tsx
+  s_8aaa5fed62917e::t_109a8b3a79c91a 1-199
+frontend/src/pages/public/Auth.tsx
+  s_8aaa5fed62917e::t_cd0d638cfbabd8 1-143
+frontend/src/pages/public/Contact.tsx
+  s_8aaa5fed62917e::t_9a70f4a3ed0b81 1-40
+frontend/src/pages/public/Home.tsx
+  s_8aaa5fed62917e::t_bbabfa59d6ff79 1-72
+frontend/src/pages/public/PlaceOrder.tsx
+  s_8aaa5fed62917e::t_244f79638d99a1 1-257
+frontend/src/pages/public/Products.tsx
+  s_8aaa5fed62917e::t_754495d5c52d59 1-16
+frontend/src/pages/public/Track.tsx
+  s_8aaa5fed62917e::t_ce16212fc30865 1-65
+frontend/src/routes/guards.tsx
+  s_8aaa5fed62917e::t_b810f5f041e314 1-17
+frontend/src/services/api.ts
+  s_8aaa5fed62917e::t_21fa257530bf03 1-121
+frontend/src/test/setup.ts
+  s_8aaa5fed62917e::t_bf3933835b01dc 1
+frontend/src/test/workflows.test.tsx
+  s_8aaa5fed62917e::t_40683d236ab772 1-88
+frontend/src/utils/format.test.ts
+  s_8aaa5fed62917e::t_21a5c318fdef75 1-30
+frontend/src/utils/format.ts
+  s_8aaa5fed62917e::t_7c97ff9721c95d 1-62
+frontend/src/utils/schemas.test.ts
+  s_8aaa5fed62917e::t_0a19a348651a65 1-64
+frontend/src/utils/schemas.ts
+  s_8aaa5fed62917e::t_3f3cbf2e58e799 1-94
+frontend/tailwind.config.js
+  s_8aaa5fed62917e::t_3f5c548db9ab83 1-15
+frontend/tsconfig.json
+  s_8aaa5fed62917e::t_37d1c61910b6a4 1-17
+frontend/vite.config.ts
+  s_8aaa5fed62917e::t_0ec83ab03af2b8 1-12
+backend/app/middleware/auth.py
+  s_8aaa5fed62917e::t_f2d40ab03518e5 1-54
+backend/app/routes/_order_actions.py
+  s_8aaa5fed62917e::t_861db82bf815bf 1-40
+backend/app/routes/admin.py
+  s_8aaa5fed62917e::t_12c582375b847e 1-233
+backend/app/routes/admin_manage.py
+  s_8aaa5fed62917e::t_093de2773a6777 1-278
+backend/app/routes/auth.py
+  s_8aaa5fed62917e::t_3426b0cedbd50d 1-107
+backend/app/routes/customer.py
+  s_8aaa5fed62917e::t_9b2772e6732803 1-239
+backend/app/routes/employee.py
+  s_8aaa5fed62917e::t_02824dec063430 1-172
+backend/app/routes/public.py
+  s_8aaa5fed62917e::t_d2dd9c6c9b8768 1-92
+backend/app/routes/shared.py
+  s_8aaa5fed62917e::t_e5c32222c03530 1-102
+backend/app/scheduler/runner.py
+  s_8aaa5fed62917e::t_eea8c178e48031 1-107
+backend/app/services/admin.py
+  s_8aaa5fed62917e::t_8b384204a08bb4 1-293
+backend/app/services/auth.py
+  s_8aaa5fed62917e::t_d2995040e7fcb8 1-265
+backend/app/services/catalog.py
+  s_8aaa5fed62917e::t_80e86d1fa37279 1-143
+backend/app/services/deliveries.py
+  s_8aaa5fed62917e::t_1b6609a675472f 1-338
+backend/app/services/orders.py
+  s_8aaa5fed62917e::t_64a6a1f8d3e24f 1-358
+backend/app/services/payments.py
+  s_8aaa5fed62917e::t_da09acc161d152 1-264
+backend/app/services/pricing.py
+  s_8aaa5fed62917e::t_2da75633613407 1-48
+backend/app/services/reports.py
+  s_8aaa5fed62917e::t_b3cf6f269729e8 1-424
+backend/app/services/scheduling.py
+  s_8aaa5fed62917e::t_0ca40f0850ff70 1-76
+backend/app/services/subscriptions.py
+  s_8aaa5fed62917e::t_dbbdda25527836 1-472
+backend/app/utils/http.py
+  s_8aaa5fed62917e::t_b2e347939a09d6 1-144
+backend/app/utils/money.py
+  s_8aaa5fed62917e::t_d9fe4f934f2b66 1-21
+backend/app/utils/timeutils.py
+  s_8aaa5fed62917e::t_d4b633a1c8c5b2 1-80
+backend/app/validators/schemas.py
+  s_8aaa5fed62917e::t_94cf4ca0fc6838 1-344
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2d38ccae86b7a0e6a5ce5951c95ebb8001100568",
+  "prompts": {},
+  "sessions": {
+    "s_8aaa5fed62917e": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "7e2d9ba3-43c3-45fd-b739-a2c620d31358",
+        "model": "auto-smart"
+      },
+      "human_author": "rnanupkr <rnanupkr@users.noreply.github.com>"
+    }
+  }
+}
