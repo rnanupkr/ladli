@@ -39,16 +39,16 @@ export default function ReportTable({ endpoint, csvName, extra, extraParams }: {
   }
   return (
     <div>
-      <div className="card mb-4 grid gap-3 p-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="card mb-4 grid grid-cols-2 gap-3 p-3 lg:grid-cols-4">
         <label><span className="label">From</span><input type="date" className="input" value={range.start_date} onChange={(e) => setRange({ ...range, start_date: e.target.value })} /></label>
         <label><span className="label">To</span><input type="date" className="input" value={range.end_date} onChange={(e) => setRange({ ...range, end_date: e.target.value })} /></label>
         {extra}
-        <div className="flex items-end gap-2"><button className="btn-primary" onClick={run} disabled={loading}>Run report</button><button className="btn-secondary" onClick={csv} disabled={loading}><Download size={14} /> CSV</button></div>
+        <div className="col-span-2 flex items-end gap-2 lg:col-span-1"><button className="btn-primary flex-1 sm:flex-none" onClick={run} disabled={loading}>Run report</button><button className="btn-secondary flex-1 sm:flex-none" onClick={csv} disabled={loading}><Download size={14} /> CSV</button></div>
       </div>
       {error ? <ErrorBox message={error} /> : loading ? <Spinner /> : !result ? <div className="card"><EmptyState title="Choose a period and run the report" /></div> : result.rows.length === 0 ? <div className="card"><EmptyState title="No data for this period" /></div> : (
         <div className="card overflow-x-auto">
           <div className="border-b border-slate-100 px-4 py-3"><h2 className="font-semibold">{result.title}</h2><p className="text-xs text-slate-500">{fmtDate(result.filters.start_date)} to {fmtDate(result.filters.end_date)} - {result.rows.length} row(s)</p></div>
-          <table className="w-full">
+          <table className="stack w-full">
             <thead><tr>{result.columns.map((c) => <th key={c.key} className={`th ${c.type !== "text" ? "text-right" : ""}`}>{c.label}</th>)}</tr></thead>
             <tbody className="divide-y divide-slate-50">{result.rows.map((r, i) => <tr key={i}>{result.columns.map((c) => <td key={c.key} className={`td ${c.type !== "text" ? "text-right" : ""}`}>{cell(r[c.key], c.type, c.key)}</td>)}</tr>)}</tbody>
             {result.totals && Object.keys(result.totals).length > 0 && (

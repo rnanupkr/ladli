@@ -57,7 +57,7 @@ function SubscriptionModal({ id, onClose, onChanged }: { id: string | null; onCl
             <h3 className="mb-1 text-sm font-semibold">Recent daily deliveries</h3>
             {s.deliveries.length === 0 ? <p className="text-sm text-slate-500">None generated yet.</p> : (
               <div className="max-h-64 overflow-auto rounded-xl border border-slate-100">
-                <table className="w-full"><thead><tr><th className="th">Date</th><th className="th">Employee</th><th className="th">Payment</th><th className="th">Delivery</th></tr></thead>
+                <table className="stack w-full"><thead><tr><th className="th">Date</th><th className="th">Employee</th><th className="th">Payment</th><th className="th">Delivery</th></tr></thead>
                   <tbody className="divide-y divide-slate-50">{s.deliveries.map((d: any) => <tr key={d.id}><td className="td">{fmtDate(d.delivery_date)}</td><td className="td">{d.employee_name || "-"}</td><td className="td"><StatusBadge status={d.payment_status} /></td><td className="td"><StatusBadge status={d.delivery_status} /></td></tr>)}</tbody></table>
               </div>
             )}
@@ -119,12 +119,12 @@ export default function AdminSubscriptions() {
       </FilterBar>
       {error ? <ErrorBox message={error} onRetry={reload} /> : loading && !data ? <Spinner /> : !data?.length ? <div className="card"><EmptyState title="No subscriptions" /></div> : (
         <div className="card overflow-x-auto">
-          <table className="w-full min-w-[800px]"><thead><tr><th className="th">Reference</th><th className="th">Customer</th><th className="th">Daily quantity</th><th className="th">Time</th><th className="th">Start</th><th className="th">Status</th></tr></thead>
+          <table className="stack w-full min-w-[800px]"><thead><tr><th className="th">Reference</th><th className="th">Customer</th><th className="th">Daily quantity</th><th className="th">Time</th><th className="th">Start</th><th className="th">Status</th></tr></thead>
             <tbody className="divide-y divide-slate-50">{data.map((s) => (
               <tr key={s.id} className="cursor-pointer hover:bg-slate-50" onClick={() => setOpen(s.id)}>
-                <td className="td font-semibold">{s.sub_ref}</td><td className="td">{s.customer.name}<p className="text-xs text-slate-500">{s.customer.mobile}</p></td>
+                <td className="td font-semibold">{s.sub_ref}</td><td className="td"><div>{s.customer.name}<p className="text-xs text-slate-500">{s.customer.mobile}</p></div></td>
                 <td className="td">{s.items.map((i: any) => `${i.quantity} x ${i.name}`).join(", ")}</td><td className="td">{fmtTime(s.preferred_time)}</td><td className="td">{fmtDate(s.start_date)}</td>
-                <td className="td"><StatusBadge status={s.status} />{s.cancellation?.status === "REQUESTED" && <span className="ml-1 rounded bg-amber-100 px-1 text-[10px] text-amber-800">CANCEL REQ</span>}</td>
+                <td className="td"><div><StatusBadge status={s.status} />{s.cancellation?.status === "REQUESTED" && <span className="ml-1 rounded bg-amber-100 px-1 text-xs text-amber-800">CANCEL REQ</span>}</div></td>
               </tr>))}</tbody></table>
         </div>
       )}

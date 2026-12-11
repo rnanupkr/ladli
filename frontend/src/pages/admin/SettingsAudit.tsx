@@ -44,19 +44,19 @@ export function SettingsPage() {
     <div className="max-w-3xl">
       <PageHeader title="Settings" subtitle="Business details, payment and scheduling rules." />
       <form className="space-y-5" onSubmit={handleSubmit(submit)} noValidate>
-        <section className="card space-y-3 p-5">
+        <section className="card space-y-3 p-4 sm:p-5">
           <h2 className="font-semibold">Business</h2>
           <Field label="Business name" required error={err("business_name")}><input className="input" {...register("business_name")} /></Field>
           <Field label="Address" error={err("business_address")}><input className="input" {...register("business_address")} /></Field>
           <div className="grid gap-3 sm:grid-cols-2"><Field label="Contact number" error={err("contact_number")}><input className="input" inputMode="tel" {...register("contact_number")} /></Field><Field label="WhatsApp number" hint="10-digit number customers should message" error={err("whatsapp_number")}><input className="input" inputMode="tel" {...register("whatsapp_number")} /></Field></div>
         </section>
-        <section className="card space-y-3 p-5">
+        <section className="card space-y-3 p-4 sm:p-5">
           <h2 className="font-semibold">Payments (UPI)</h2>
           <div className="grid gap-3 sm:grid-cols-2"><Field label="UPI ID" hint="Customers pay to this ID; the QR is generated with the exact amount." error={err("upi_id")}><input className="input" placeholder="name@bank" {...register("upi_id")} /></Field><Field label="Payee name" error={err("upi_payee_name")}><input className="input" {...register("upi_payee_name")} /></Field></div>
           <Field label="Payment instructions shown to customers" error={err("payment_instructions")}><textarea className="input" rows={3} {...register("payment_instructions")} /></Field>
           <p className="text-xs text-slate-500">If no UPI ID is set, customers cannot see a payment QR and will be asked to contact you.</p>
         </section>
-        <section className="card space-y-3 p-5">
+        <section className="card space-y-3 p-4 sm:p-5">
           <h2 className="font-semibold">Scheduling</h2>
           <div className="grid gap-3 sm:grid-cols-3">
             <Field label="Default lead time (minutes)" hint="240 = 4 hours" error={err("lead_time_minutes")}><input className="input" inputMode="numeric" {...register("lead_time_minutes")} /></Field>
@@ -65,7 +65,7 @@ export function SettingsPage() {
           </div>
           <p className="text-xs text-slate-500">Customers cannot book earlier than the lead time or later than the booking horizon. Administrators can override both for individual orders.</p>
         </section>
-        <section className="card space-y-3 p-5">
+        <section className="card space-y-3 p-4 sm:p-5">
           <h2 className="font-semibold">Cancellations</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Customer cancellation cut-off (minutes before delivery)" error={err("customer_cancel_cutoff_minutes")}><input className="input" inputMode="numeric" {...register("customer_cancel_cutoff_minutes")} /></Field>
@@ -95,9 +95,9 @@ export function AuditLogs() {
       </FilterBar>
       {error ? <ErrorBox message={error} onRetry={reload} /> : loading && !data ? <Spinner /> : !data?.length ? <div className="card"><EmptyState title="No log entries" /></div> : (
         <Section title={`${meta?.total ?? data.length} entries`}>
-          <div className="overflow-x-auto"><table className="w-full min-w-[800px]"><thead><tr><th className="th">When</th><th className="th">Actor</th><th className="th">Action</th><th className="th">Entity</th><th className="th">Details</th></tr></thead>
+          <div className="overflow-x-auto"><table className="stack w-full min-w-[800px]"><thead><tr><th className="th">When</th><th className="th">Actor</th><th className="th">Action</th><th className="th">Entity</th><th className="th">Details</th></tr></thead>
             <tbody className="divide-y divide-slate-50">{data.map((l) => (
-              <tr key={l.id}><td className="td whitespace-nowrap">{fmtDateTime(l.created_at)}</td><td className="td">{l.actor_name || "System"}<p className="text-xs text-slate-400">{l.actor_role}</p></td><td className="td font-mono text-xs">{l.action}</td><td className="td text-xs">{l.entity_type} <span className="text-slate-400">{l.entity_id?.slice(-6)}</span></td>
+              <tr key={l.id}><td className="td whitespace-nowrap">{fmtDateTime(l.created_at)}</td><td className="td"><div>{l.actor_name || "System"}<p className="text-xs text-slate-400">{l.actor_role}</p></div></td><td className="td font-mono text-xs">{l.action}</td><td className="td text-xs"><div>{l.entity_type} <span className="text-slate-400">{l.entity_id?.slice(-6)}</span></div></td>
                 <td className="td max-w-[320px] truncate text-xs text-slate-600" title={JSON.stringify(l.details)}>{Object.entries(l.details || {}).map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : v}`).join(" | ")}</td></tr>))}</tbody></table></div>
         </Section>
       )}

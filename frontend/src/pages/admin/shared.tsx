@@ -1,9 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, MessageCircle, Phone } from "lucide-react";
+import { ChevronDown, Eye, MessageCircle, Phone, SlidersHorizontal } from "lucide-react";
 import { ReactNode, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useToast } from "../../components/Toast";
+import { useIsDesktop } from "../../hooks/useMediaQuery";
 import { Field, Modal, Spinner, StatusBadge } from "../../components/ui";
 import { fetchBlobUrl, get, parseError, post } from "../../services/api";
 import { inr, telLink } from "../../utils/format";
@@ -19,8 +20,8 @@ export function useEmployees(activeOnly = true) {
 export function ContactLinks({ mobile, name }: { mobile: string; name?: string }) {
   return (
     <span className="inline-flex items-center gap-1.5">
-      <a href={telLink(mobile)} className="text-brand-700 hover:underline" aria-label={`Call ${mobile}`}>{mobile}</a>
-      <a href={`https://wa.me/91${mobile}?text=${encodeURIComponent(`Hello ${name || ""}, this is Laadli Enterprises.`)}`} target="_blank" rel="noreferrer" className="text-emerald-600" aria-label="WhatsApp customer"><MessageCircle size={14} /></a>
+      <a href={telLink(mobile)} className="tap text-brand-700 hover:underline" aria-label={`Call ${mobile}`}>{mobile}</a>
+      <a href={`https://wa.me/91${mobile}?text=${encodeURIComponent(`Hello ${name || ""}, this is Laadli Enterprises.`)}`} target="_blank" rel="noreferrer" className="-mx-1.5 inline-flex h-11 w-11 items-center justify-center text-emerald-600 md:-my-2 md:h-8 md:w-8" aria-label="WhatsApp customer"><MessageCircle size={18} /></a>
     </span>
   );
 }
@@ -92,7 +93,20 @@ export function Section({ title, children, right }: { title: string; children: R
   );
 }
 
-export const FilterBar = ({ children }: { children: ReactNode }) => <div className="card mb-4 grid gap-3 p-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">{children}</div>;
+/** Filters: always visible on larger screens, behind a "Filters" toggle on phones so the list stays in view. */
+export function FilterBar({ children }: { children: ReactNode }) {
+  const desktop = useIsDesktop();
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="card mb-4 p-3">
+      <button type="button" className="btn-secondary w-full justify-between md:hidden" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <span className="inline-flex items-center gap-2"><SlidersHorizontal size={16} /> Filters</span>
+        <ChevronDown size={18} className={`transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {(desktop || open) && <div className={`grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 ${open ? "mt-3" : ""} md:mt-0`}>{children}</div>}
+    </div>
+  );
+}
 
 export function PaymentRow({ p, onChanged }: { p: any; onChanged: () => void }) {
   const toast = useToast();

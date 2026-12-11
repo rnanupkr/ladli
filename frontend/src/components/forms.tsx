@@ -1,3 +1,4 @@
+import { useIsDesktop } from "../hooks/useMediaQuery";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Camera, CheckCircle2, MessageCircle, Smartphone } from "lucide-react";
 import { ReactNode, useEffect, useState } from "react";
@@ -52,27 +53,33 @@ export function AddressFields({ register, errors, prefix = "address" }: { regist
   const e: any = (prefix ? (errors as any)[prefix] : errors) || {};
   const f = (name: string) => (prefix ? `${prefix}.${name}` : name);
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <Field label="House / plot number" required error={e.house_no?.message}>
-        <input className={`input ${e.house_no ? "input-error" : ""}`} autoComplete="address-line1" {...register(f("house_no"))} />
+    <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-4">
+      <Field label="House / plot no." required error={e.house_no?.message}>
+        <input className={`input ${e.house_no ? "input-error" : ""}`} autoComplete="address-line1" enterKeyHint="next" {...register(f("house_no"))} />
       </Field>
-      <Field label="Floor" required error={e.floor?.message} hint="e.g. Ground, 1, 2, 3">
-        <input className={`input ${e.floor ? "input-error" : ""}`} {...register(f("floor"))} />
+      <Field label="Floor" required error={e.floor?.message} hint="Ground, 1, 2...">
+        <input className={`input ${e.floor ? "input-error" : ""}`} enterKeyHint="next" {...register(f("floor"))} />
       </Field>
-      <div className="sm:col-span-2">
+      <div className="col-span-2">
         <Field label="Street / colony" required error={e.colony?.message}>
-          <input className={`input ${e.colony ? "input-error" : ""}`} autoComplete="address-line2" {...register(f("colony"))} />
+          <input className={`input ${e.colony ? "input-error" : ""}`} autoComplete="address-line2" enterKeyHint="next" {...register(f("colony"))} />
         </Field>
       </div>
-      <Field label="Apartment / building name" error={e.building?.message}>
-        <input className="input" {...register(f("building"))} />
-      </Field>
-      <Field label="Landmark" error={e.landmark?.message}>
-        <input className="input" {...register(f("landmark"))} />
-      </Field>
-      <Field label="PIN code" error={e.pincode?.message}>
-        <input className={`input ${e.pincode ? "input-error" : ""}`} inputMode="numeric" maxLength={6} {...register(f("pincode"))} />
-      </Field>
+      <div className="col-span-2 sm:col-span-1">
+        <Field label="Apartment / building name" error={e.building?.message}>
+          <input className="input" enterKeyHint="next" {...register(f("building"))} />
+        </Field>
+      </div>
+      <div className="col-span-2 sm:col-span-1">
+        <Field label="Landmark" error={e.landmark?.message}>
+          <input className="input" enterKeyHint="next" {...register(f("landmark"))} />
+        </Field>
+      </div>
+      <div className="col-span-2 sm:col-span-1">
+        <Field label="PIN code" error={e.pincode?.message}>
+          <input className={`input ${e.pincode ? "input-error" : ""}`} inputMode="numeric" pattern="[0-9]*" autoComplete="postal-code" enterKeyHint="next" maxLength={6} {...register(f("pincode"))} />
+        </Field>
+      </div>
     </div>
   );
 }
@@ -95,22 +102,25 @@ export function QuantityPicker({ products, values, onChange, max, error, perDay 
     <div>
       <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
         {products.map((p) => (
-          <div key={p.id} className={`flex items-center gap-3 p-3 ${p.available ? "" : "opacity-50"}`}>
+          <div key={p.id} className={`flex items-center gap-3 p-3 ${p.available ? "" : "opacity-50"} ${(values[p.id] || 0) > 0 ? "bg-brand-50/40" : ""}`}>
             <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold text-slate-800">{p.name}</p>
-              <p className="text-xs text-slate-500">{inr(p.price)} per {p.unit}{!p.available && " - currently unavailable"}</p>
+              <p className="font-semibold leading-snug text-slate-800">{p.name}</p>
+              <p className="text-sm text-slate-500">{inr(p.price)} <span className="text-xs">per {p.unit}</span>{!p.available && " - currently unavailable"}</p>
             </div>
-            <div className="flex items-center gap-1">
-              <button type="button" className="btn-secondary h-9 w-9 !p-0 text-lg" disabled={!p.available} onClick={() => set(p.id, (values[p.id] || 0) - 1)} aria-label={`Decrease ${p.name}`}>-</button>
+            <div className="flex items-center gap-1.5">
+              <button type="button" className="btn-secondary !h-11 !w-11 !min-h-0 !rounded-full !p-0 text-xl" disabled={!p.available || !(values[p.id] > 0)} onClick={() => set(p.id, (values[p.id] || 0) - 1)} aria-label={`Decrease ${p.name}`}>-</button>
               <input
                 aria-label={`${p.name} quantity`}
-                className="input !w-14 !px-1 text-center"
+                className="input !h-11 !min-h-0 !w-12 !px-1 text-center font-semibold"
                 inputMode="numeric"
+                pattern="[0-9]*"
+                enterKeyHint="done"
                 disabled={!p.available}
                 value={values[p.id] ?? 0}
+                onFocus={(e) => e.target.select()}
                 onChange={(e) => set(p.id, parseInt(e.target.value.replace(/\D/g, ""), 10))}
               />
-              <button type="button" className="btn-secondary h-9 w-9 !p-0 text-lg" disabled={!p.available} onClick={() => set(p.id, (values[p.id] || 0) + 1)} aria-label={`Increase ${p.name}`}>+</button>
+              <button type="button" className="btn-primary !h-11 !w-11 !min-h-0 !rounded-full !p-0 text-xl" disabled={!p.available} onClick={() => set(p.id, (values[p.id] || 0) + 1)} aria-label={`Increase ${p.name}`}>+</button>
             </div>
           </div>
         ))}
@@ -134,14 +144,17 @@ export function PaymentPanel({ order, base, onChanged }: { order: any; base: str
   const [busy, setBusy] = useState(false);
   const pay = order.payment;
   const submitted = order.payment_status === "PAYMENT_SUBMITTED";
+  const desktop = useIsDesktop();
+  const [showQr, setShowQr] = useState(false);
+  const qrVisible = desktop || showQr;
 
   useEffect(() => {
     let url: string | null = null;
-    if (pay?.upi_configured && ["PENDING", "FAILED", "PAYMENT_SUBMITTED"].includes(order.payment_status)) {
+    if (qrVisible && pay?.upi_configured && ["PENDING", "FAILED", "PAYMENT_SUBMITTED"].includes(order.payment_status)) {
       fetchBlobUrl(`${base}/qr.png`).then((u) => { url = u; setQr(u); }).catch(() => setQrErr(true));
     }
     return () => { if (url) URL.revokeObjectURL(url); };
-  }, [base, order.payment_status, pay?.upi_configured, pay?.amount]);
+  }, [base, order.payment_status, pay?.upi_configured, pay?.amount, qrVisible]);
 
   async function submitRef() {
     if (!/^[A-Za-z0-9\-_/]{6,40}$/.test(ref.trim())) return toast.error("Enter a valid transaction reference (6-40 letters or digits)");
@@ -167,17 +180,22 @@ export function PaymentPanel({ order, base, onChanged }: { order: any; base: str
         <p className="text-xs uppercase tracking-wider text-white/80">Amount to pay</p>
         <p className="text-3xl font-extrabold">{inr(pay.amount)}</p>
       </div>
-      <div className="grid gap-5 p-5 md:grid-cols-[220px_1fr]">
-        <div className="flex flex-col items-center gap-2">
-          {pay.upi_configured ? (
-            qr ? <img src={qr} alt={`UPI QR for ${inr(pay.amount)}`} className="h-52 w-52 rounded-xl border border-slate-100" /> : qrErr ? <p className="text-sm text-rose-600">Could not load the QR code.</p> : <Spinner label="" />
-          ) : (
+      <div className="grid gap-5 p-4 md:grid-cols-[220px_1fr] md:p-5">
+        <div className="flex flex-col items-center gap-3">
+          {pay.upi_configured && pay.upi_uri && (
+            /* On a phone the UPI app is on the same device - one tap opens GPay / PhonePe / Paytm with the amount filled in */
+            <a href={pay.upi_uri} className="btn-primary btn-lg w-full md:hidden"><Smartphone size={18} /> Pay {inr(pay.amount)} with UPI app</a>
+          )}
+          {!pay.upi_configured ? (
             <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">Online payment is not set up yet. Please contact us on WhatsApp to pay.</p>
+          ) : qrVisible ? (
+            <>
+              {qr ? <img src={qr} alt={`UPI QR for ${inr(pay.amount)}`} className="h-52 w-52 rounded-xl border border-slate-100" /> : qrErr ? <p className="text-sm text-rose-600">Could not load the QR code.</p> : <Spinner label="" />}
+              <p className="text-center text-xs text-slate-500">Exact amount is built into the QR. Order ref <b>{order.order_ref}</b> is added as the payment note.</p>
+            </>
+          ) : (
+            <button type="button" className="btn-secondary w-full" onClick={() => setShowQr(true)}>Show QR code (to pay from another phone)</button>
           )}
-          {pay.upi_uri && (
-            <a href={pay.upi_uri} className="btn-primary btn-sm md:hidden"><Smartphone size={14} /> Pay with UPI app</a>
-          )}
-          <p className="text-center text-xs text-slate-500">Exact amount is built into the QR. Order ref <b>{order.order_ref}</b> is added as the payment note.</p>
         </div>
         <div className="space-y-4">
           <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-600">

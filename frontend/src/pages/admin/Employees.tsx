@@ -110,7 +110,7 @@ export default function Employees() {
       </FilterBar>
       {error ? <ErrorBox message={error} onRetry={reload} /> : loading && !data ? <Spinner /> : !data?.length ? <div className="card"><EmptyState title="No employees" hint="Add your delivery staff to start assigning deliveries." /></div> : (
         <div className="card overflow-x-auto">
-          <table className="w-full min-w-[760px]"><thead><tr><th className="th">Code</th><th className="th">Name</th><th className="th">Mobile</th><th className="th">Status</th><th className="th text-center">Open</th><th className="th">Login</th><th className="th">Actions</th></tr></thead>
+          <table className="stack w-full min-w-[760px]"><thead><tr><th className="th">Code</th><th className="th">Name</th><th className="th">Mobile</th><th className="th">Status</th><th className="th text-center">Open</th><th className="th">Login</th><th className="th">Actions</th></tr></thead>
             <tbody className="divide-y divide-slate-50">{data.map((e) => (
               <tr key={e.id} className="hover:bg-slate-50">
                 <td className="td font-semibold">{e.employee_code}</td><td className="td"><button className="text-brand-700 hover:underline" onClick={() => setDetail(e.id)}>{e.full_name}</button></td><td className="td">{e.mobile}</td>

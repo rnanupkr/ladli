@@ -148,12 +148,12 @@ export function OrdersPage() {
       </FilterBar>
       {error ? <ErrorBox message={error} onRetry={reload} /> : loading && !data ? <Spinner /> : !data?.length ? <div className="card"><EmptyState title="No orders match" hint="Try changing the filters." /></div> : (
         <div className="card overflow-x-auto">
-          <table className="w-full min-w-[900px]"><thead><tr><th className="th">Order</th><th className="th">Customer</th><th className="th">Delivery</th><th className="th text-center">Cans</th><th className="th text-right">Amount</th><th className="th">Order</th><th className="th">Payment</th><th className="th">Delivery</th></tr></thead>
+          <table className="stack w-full min-w-[900px]"><thead><tr><th className="th">Order</th><th className="th">Customer</th><th className="th">Delivery on</th><th className="th text-center">Cans</th><th className="th text-right">Amount</th><th className="th">Status</th><th className="th">Payment</th><th className="th">Delivery status</th></tr></thead>
             <tbody className="divide-y divide-slate-50">
               {data.map((o) => (
                 <tr key={o.id} className="cursor-pointer hover:bg-slate-50" onClick={() => setOpen(o.id)}>
-                  <td className="td font-semibold">{o.order_ref}{o.cancellation?.status === "REQUESTED" && <span className="ml-1 rounded bg-amber-100 px-1 text-[10px] text-amber-800">CANCEL REQ</span>}<p className="text-xs font-normal text-slate-400">{fmtDateTime(o.created_at)}</p></td>
-                  <td className="td">{o.customer.name}<p className="text-xs text-slate-500">{o.customer.mobile}</p></td>
+                  <td className="td font-semibold">{o.order_ref}{o.cancellation?.status === "REQUESTED" && <span className="ml-1 rounded bg-amber-100 px-1 text-xs text-amber-800">CANCEL REQ</span>}<p className="text-xs font-normal text-slate-400">{fmtDateTime(o.created_at)}</p></td>
+                  <td className="td"><div>{o.customer.name}<p className="text-xs text-slate-500">{o.customer.mobile}</p></div></td>
                   <td className="td whitespace-nowrap">{fmtDate(o.delivery_date)} {fmtTime(o.delivery_time)}</td>
                   <td className="td text-center">{o.total_cans}</td><td className="td text-right font-medium">{inr(o.total_amount)}</td>
                   <td className="td"><StatusBadge status={o.status} /></td><td className="td"><StatusBadge status={o.payment_status} /></td><td className="td"><StatusBadge status={o.delivery_status} /></td>

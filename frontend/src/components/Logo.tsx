@@ -1,6 +1,6 @@
 export function LogoMark({ size = 36 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className="shrink-0">
       <defs>
         <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#2e9fff" />
@@ -20,7 +20,7 @@ export function Logo({ light = false, compact = false }: { light?: boolean; comp
       <LogoMark size={compact ? 30 : 38} />
       <span className="leading-none">
         <span className={`block text-base font-extrabold tracking-wide ${light ? "text-white" : "text-brand-900"}`}>LAADLI</span>
-        <span className={`block text-[10px] font-semibold tracking-[0.28em] ${light ? "text-aqua-200" : "text-aqua-600"}`}>ENTERPRISES</span>
+        <span className={`block text-xs font-semibold tracking-[0.2em] ${light ? "text-aqua-200" : "text-aqua-600"}`}>ENTERPRISES</span>
       </span>
     </span>
   );

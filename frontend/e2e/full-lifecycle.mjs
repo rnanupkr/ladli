@@ -41,7 +41,7 @@ step("tracking page ok");
 
 const a = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); watch(a, "admin");
 await a.goto(BASE + "/staff");
-await a.getByLabel(/mobile, email or employee code/i).fill("9000000001");
+await a.getByLabel(/mobile, .*code/i).fill("9000000001");
 await a.getByLabel(/^password/i).fill("Laadli@Dev123");
 await a.getByRole("button", { name: /sign in/i }).click();
 await a.waitForURL(/admin\/today/);
@@ -67,7 +67,7 @@ step("assigned to EMP001");
 
 const e = await (await b.newContext({ viewport: { width: 400, height: 860 } })).newPage(); watch(e, "employee");
 await e.goto(BASE + "/staff");
-await e.getByLabel(/mobile, email or employee code/i).fill("EMP001");
+await e.getByLabel(/mobile, .*code/i).fill("EMP001");
 await e.getByLabel(/^password/i).fill("Laadli@Dev123");
 await e.getByRole("button", { name: /sign in/i }).click();
 await e.waitForURL(/\/employee/);

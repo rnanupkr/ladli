@@ -3,24 +3,84 @@
 @tailwind utilities;
 
 @layer base {
-  html { -webkit-tap-highlight-color: transparent; }
-  body { @apply bg-slate-50 text-slate-800 antialiased; }
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: 4.5rem;
+  }
+  body {
+    @apply bg-slate-50 text-slate-800 antialiased;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overscroll-behavior-y: none;
+    /* removes the 300 ms tap delay / double-tap zoom on controls */
+    touch-action: manipulation;
+  }
   h1, h2, h3 { @apply text-slate-900 tracking-tight; }
+  /* iOS Safari zooms into any field below 16px - keep phone inputs at 16px */
+  input, select, textarea { font-size: 16px; }
+  @media (min-width: 640px) { input, select, textarea { font-size: inherit; } }
+  button, a, [role="button"], summary { touch-action: manipulation; }
 }
 
 @layer components {
   .card { @apply rounded-2xl border border-slate-100 bg-white shadow-card; }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 disabled:cursor-not-allowed disabled:opacity-50; }
+
+  /* Buttons: 44 px minimum touch target on phones, compact from the `sm` breakpoint up */
+  .btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 disabled:cursor-not-allowed disabled:opacity-50 active:scale-[.98] sm:min-h-0; }
   .btn-primary { @apply btn bg-gradient-to-r from-brand-600 to-brand-700 text-white hover:from-brand-700 hover:to-brand-800; }
   .btn-aqua { @apply btn bg-aqua-500 text-white hover:bg-aqua-600; }
   .btn-secondary { @apply btn border border-slate-200 bg-white text-slate-700 hover:bg-slate-50; }
   .btn-danger { @apply btn bg-rose-600 text-white hover:bg-rose-700; }
   .btn-ghost { @apply btn text-slate-600 hover:bg-slate-100; }
-  .btn-sm { @apply px-3 py-1.5 text-xs; }
-  .btn-lg { @apply px-6 py-3.5 text-base; }
-  .input { @apply block w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200 disabled:bg-slate-50; }
+  .btn-sm { @apply px-3.5 py-2 text-[13px] sm:px-3 sm:py-1.5 sm:text-xs; }
+  .btn-lg { @apply min-h-[52px] px-6 py-3.5 text-base; }
+  .icon-btn { @apply inline-flex h-11 w-11 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-100 active:bg-slate-200; }
+
+  .input { @apply block min-h-[48px] w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-base text-slate-900 placeholder-slate-400 shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200 disabled:bg-slate-50 sm:min-h-0 sm:text-sm; }
+  select.input { @apply pr-9; }
   .input-error { @apply border-rose-400 focus:border-rose-500 focus:ring-rose-100; }
-  .label { @apply mb-1 block text-sm font-medium text-slate-700; }
+  .label { @apply mb-1.5 block text-sm font-medium text-slate-700; }
   .th { @apply whitespace-nowrap bg-slate-50 px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500; }
   .td { @apply px-3 py-2.5 text-sm text-slate-700; }
+
+  /* ---- phone chrome ---- */
+  .safe-top { padding-top: env(safe-area-inset-top); }
+  .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+  .bottom-bar { @apply fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur; padding-bottom: env(safe-area-inset-bottom); }
+  .has-bottom-bar { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+  .tab { @apply flex min-h-[56px] flex-col items-center justify-center gap-0.5 px-1 text-[12px] font-semibold leading-tight text-slate-500 transition active:bg-slate-100; }
+  .tab-active { @apply text-brand-700; }
+  /* horizontal swipe rows (stat chips, product cards, tabs) */
+  .snap-row { @apply -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .snap-row::-webkit-scrollbar { display: none; }
+  .tap { @apply inline-flex min-h-[44px] items-center md:min-h-0; }
+  .snap-row > * { @apply shrink-0 snap-start; }
+}
+
+/*
+ * Tables become stacked cards on phones.  Add class "stack" to a <table>; each cell gets its column title
+ * from data-label (filled in automatically by useStackTables in AppShell).
+ */
+@media (max-width: 767px) {
+  .card:has(> table.stack) { background: transparent; border: 0; box-shadow: none; overflow: visible; }
+  table.stack, table.stack tbody, table.stack tr, table.stack td { display: block; width: 100%; min-width: 0 !important; }
+  table.stack thead { display: none; }
+  table.stack tbody { background: transparent; }
+  table.stack tr {
+    margin-bottom: .75rem; padding: .5rem .875rem; border: 1px solid #e2e8f0; border-radius: 1rem;
+    background: #fff; box-shadow: 0 1px 3px rgba(11,47,94,.06);
+  }
+  table.stack tr:active { background: #f8fafc; }
+  table.stack td { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: .4rem 0; text-align: right; border: 0; white-space: normal !important; }
+  table.stack td::before { content: attr(data-label); flex-shrink: 0; max-width: 45%; text-align: left; font-size: .75rem; font-weight: 500; color: #64748b; padding-top: .1rem; }
+  table.stack td[data-label=""]::before { display: none; }
+  table.stack td:first-child { justify-content: flex-start; font-size: 1rem; padding-bottom: .5rem; margin-bottom: .25rem; border-bottom: 1px solid #f1f5f9; text-align: left; }
+  table.stack td:first-child::before { display: none; }
+  table.stack td > p { text-align: right; }
+  table.stack td a:not(.btn), table.stack td button:not(.btn):not(.btn-ghost):not(.btn-secondary):not(.btn-primary) { display: inline-flex; align-items: center; min-height: 44px; }
+  table.stack td.stack-actions { justify-content: flex-start; flex-wrap: wrap; gap: .5rem; padding-top: .6rem; border-top: 1px solid #f1f5f9; margin-top: .25rem; }
+  table.stack td.stack-actions::before { display: none; }
+  table.stack tfoot { display: block; }
 }

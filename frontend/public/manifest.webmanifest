@@ -1,0 +1,12 @@
+{
+  "name": "Laadli Enterprises",
+  "short_name": "Laadli",
+  "description": "Pure drinking water can delivery in Jaipur",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#0e68e1",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

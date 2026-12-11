@@ -29,7 +29,7 @@ export function CustomerDashboard() {
         <StatCard label="Active subscriptions" value={data.active_subscriptions} tone="aqua" />
         <StatCard label="Outstanding" value={inr(data.outstanding_amount)} tone={data.outstanding_amount ? "rose" : "slate"} hint="Delivered, not yet paid" />
       </div>
-      <section className="card p-5">
+      <section className="card p-4 sm:p-5">
         <h2 className="mb-3 font-semibold">Upcoming orders</h2>
         {data.upcoming_orders.length === 0 ? <EmptyState title="No upcoming orders" action={<Link to="/order" className="btn-primary btn-sm">Order water</Link>} /> : (
           <ul className="divide-y divide-slate-100">
@@ -43,7 +43,7 @@ export function CustomerDashboard() {
         )}
       </section>
       {data.upcoming_subscription_deliveries.length > 0 && (
-        <section className="card p-5">
+        <section className="card p-4 sm:p-5">
           <h2 className="mb-3 font-semibold">Next subscription deliveries</h2>
           <ul className="divide-y divide-slate-100">
             {data.upcoming_subscription_deliveries.map((d: any) => (
@@ -102,11 +102,11 @@ export function OrderDetails() {
   return (
     <div className="space-y-5">
       <PageHeader title={`Order ${order.order_ref}`} subtitle={`Placed ${fmtDateTime(order.created_at)}`} actions={<Link className="btn-secondary btn-sm" to="/account/orders">All orders</Link>} />
-      <div className="card p-5"><OrderTimeline order={order} /></div>
+      <div className="card p-4 sm:p-5"><OrderTimeline order={order} /></div>
       {order.cancellation?.status === "REQUESTED" && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">Cancellation requested on {fmtDateTime(order.cancellation.requested_at)} - awaiting approval.</p>}
       {order.cancellation?.status === "REJECTED" && <p className="rounded-xl bg-slate-100 p-3 text-sm">Your cancellation request was not approved. {order.cancellation.resolution_note}</p>}
       {order.show_payment && <PaymentPanel order={order} base={`/customer/orders/${order.id}`} onChanged={reload} />}
-      <div className="card p-5"><OrderSummary order={order} /></div>
+      <div className="card p-4 sm:p-5"><OrderSummary order={order} /></div>
       {order.cancellable && <div className="text-right"><button className="btn-secondary text-rose-700" onClick={() => setCancelOpen(true)}>{order.status === "CONFIRMED" ? "Request cancellation" : "Cancel order"}</button></div>}
       <ReasonDialog open={cancelOpen} onClose={() => setCancelOpen(false)} title="Cancel order" confirmLabel="Submit" danger
         onSubmit={async (reason) => { const r = await post(`/customer/orders/${order.id}/cancel`, { reason }); toast.success(r.data.outcome === "CANCELLED" ? "Order cancelled" : "Cancellation request sent"); reload(); }} />
@@ -169,7 +169,7 @@ function CustomerChangePassword() {
     try { await post("/auth/change-password", { current_password: v.current_password, new_password: v.new_password }); toast.success("Password changed"); reset(); } catch (e) { toast.error(parseError(e).message); }
   }
   return (
-    <form className="card space-y-3 p-5" noValidate onSubmit={handleSubmit(save)}>
+    <form className="card space-y-3 p-4 sm:p-5" noValidate onSubmit={handleSubmit(save)}>
       <h2 className="font-semibold">Change password</h2>
       <Field label="Current password" error={(errors as any).current_password?.message}><input type="password" autoComplete="current-password" className="input" {...register("current_password")} /></Field>
       <Field label="New password" hint={`At least ${minLen} character${minLen === 1 ? "" : "s"}`} error={(errors as any).new_password?.message}><input type="password" autoComplete="new-password" className="input" {...register("new_password")} /></Field>
@@ -194,14 +194,14 @@ export function MyProfile() {
   return (
     <div className="max-w-xl space-y-5">
       <PageHeader title="My profile" />
-      <form onSubmit={handleSubmit(save)} className="card space-y-4 p-5" noValidate>
+      <form onSubmit={handleSubmit(save)} className="card space-y-4 p-4 sm:p-5" noValidate>
         <Field label="Mobile number" hint={user?.mobile_verified === false ? "Cannot be changed here." : "Verified by OTP; cannot be changed here."}><input className="input" disabled value={user?.mobile || ""} /></Field>
         <Field label="Full name" required error={(errors as any).name?.message}><input className="input" {...register("name")} /></Field>
         <Field label="Email" error={(errors as any).email?.message}><input className="input" type="email" {...register("email")} /></Field>
         <button className="btn-primary" disabled={isSubmitting}>Save changes</button>
       </form>
       {user?.mobile_verified === false ? <CustomerChangePassword /> : (
-        <div className="card space-y-2 p-5">
+        <div className="card space-y-2 p-4 sm:p-5">
           <h2 className="font-semibold">Guest orders</h2>
           <p className="text-sm text-slate-500">Placed orders as a guest with this mobile number? Link them to your account so they appear in My orders.</p>
           <button className="btn-secondary" onClick={link}>Link my guest orders</button>

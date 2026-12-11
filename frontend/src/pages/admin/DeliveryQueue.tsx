@@ -5,6 +5,7 @@ import { useToast } from "../../components/Toast";
 import { EmptyState, ErrorBox, Modal, PageHeader, Pagination, Spinner, StatCard, StatusBadge, KeyValue } from "../../components/ui";
 import { useConfig } from "../../context/ConfigContext";
 import { useDebounced, useFetch } from "../../hooks/useFetch";
+import { useIsDesktop } from "../../hooks/useMediaQuery";
 import { get, post } from "../../services/api";
 import { addDays, fmtDate, fmtDateTime, fmtTime, inr, todayIST } from "../../utils/format";
 import { AssignDialog, ContactLinks, FilterBar, ProductQty, RecordPaymentDialog, useEmployees } from "./shared";
@@ -23,7 +24,10 @@ export default function DeliveryQueue({ mode }: { mode: Mode }) {
     customer: "", mobile: "", employee_id: "", colony: "", product_id: "",
     assigned: mode === "assignment" ? "no" : "", status: "", type: "", payment_status: "",
   });
-  const [view, setView] = useState<"table" | "cards">("table");
+  const desktop = useIsDesktop();
+  const [chosenView, setView] = useState<"table" | "cards">("table");
+  // Phones always get cards - a 20-column table is unusable on a 6-inch screen.
+  const view = desktop ? chosenView : "cards";
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [assignIds, setAssignIds] = useState<string[] | null>(null);
@@ -46,7 +50,7 @@ export default function DeliveryQueue({ mode }: { mode: Mode }) {
   const Card = ({ d }: { d: any }) => (
     <div className={`card space-y-2 p-4 ${selected.has(d.id) ? "ring-2 ring-brand-400" : ""}`}>
       <div className="flex items-start justify-between gap-2">
-        <label className="flex items-center gap-2 font-bold">{!["DELIVERED", "CANCELLED"].includes(d.delivery_status) && <input type="checkbox" checked={selected.has(d.id)} onChange={() => toggle(d.id)} aria-label={`Select ${d.display_ref}`} />}{d.display_ref}</label>
+        <label className="flex min-h-[32px] items-center gap-3 font-bold">{!["DELIVERED", "CANCELLED"].includes(d.delivery_status) && <input type="checkbox" className="h-5 w-5" checked={selected.has(d.id)} onChange={() => toggle(d.id)} aria-label={`Select ${d.display_ref}`} />}{d.display_ref}</label>
         <StatusBadge status={d.delivery_status} />
       </div>
       <p className="text-sm font-medium">{d.customer.name} <ContactLinks mobile={d.customer.mobile} name={d.customer.name} /></p>
@@ -62,7 +66,7 @@ export default function DeliveryQueue({ mode }: { mode: Mode }) {
     <div>
       <PageHeader title={titles[mode][0]} subtitle={titles[mode][1]} actions={
         <>
-          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-0.5" role="group" aria-label="View">
+          <div className="hidden rounded-xl border border-slate-200 bg-white p-0.5 md:inline-flex" role="group" aria-label="View">
             <button className={`rounded-lg px-2.5 py-1.5 ${view === "table" ? "bg-brand-600 text-white" : "text-slate-600"}`} onClick={() => setView("table")} aria-label="Table view" aria-pressed={view === "table"}><Rows3 size={16} /></button>
             <button className={`rounded-lg px-2.5 py-1.5 ${view === "cards" ? "bg-brand-600 text-white" : "text-slate-600"}`} onClick={() => setView("cards")} aria-label="Card view" aria-pressed={view === "cards"}><LayoutGrid size={16} /></button>
           </div>
@@ -71,7 +75,7 @@ export default function DeliveryQueue({ mode }: { mode: Mode }) {
       } />
 
       {mode === "today" && dash.data && (
-        <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-8">
+        <div className="snap-row mb-4 md:mx-0 md:mb-5 md:grid md:grid-cols-4 md:overflow-visible md:px-0 xl:grid-cols-8 [&>*]:w-36 md:[&>*]:w-auto">
           <StatCard label="Deliveries today" value={dash.data.deliveries_today} />
           <StatCard label="Unassigned" value={dash.data.unassigned_today} tone={dash.data.unassigned_today ? "rose" : "slate"} />
           <StatCard label="Assigned" value={dash.data.assigned_today} tone="amber" />
@@ -117,9 +121,9 @@ export default function DeliveryQueue({ mode }: { mode: Mode }) {
       )}
 
       {selected.size > 0 && (
-        <div className="sticky top-14 z-20 mb-3 flex flex-wrap items-center gap-3 rounded-xl bg-brand-700 px-4 py-2.5 text-white shadow-lg">
-          <span className="text-sm font-semibold">{selected.size} selected</span>
-          <button className="btn bg-white text-brand-800 btn-sm hover:bg-brand-50" onClick={() => setAssignIds([...selected])}><UserCheck size={14} /> Assign to employee</button>
+        <div className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 flex items-center gap-2 rounded-2xl bg-brand-700 px-4 py-2 text-white shadow-xl md:sticky md:inset-x-auto md:bottom-auto md:top-14 md:z-20 md:mb-3 md:gap-3 md:rounded-xl md:py-2.5">
+          <span className="flex-1 text-sm font-semibold md:flex-none">{selected.size} selected</span>
+          <button className="btn btn-sm bg-white text-brand-800 hover:bg-brand-50" onClick={() => setAssignIds([...selected])}><UserCheck size={14} /> Assign to employee</button>
           <button className="btn-ghost btn-sm text-white hover:bg-white/10" onClick={() => setSelected(new Set())}>Clear</button>
         </div>
       )}
@@ -127,7 +131,7 @@ export default function DeliveryQueue({ mode }: { mode: Mode }) {
       {error ? <ErrorBox message={error} onRetry={reload} /> : loading && !data ? <Spinner /> : rows.length === 0 ? (
         <div className="card"><EmptyState title="No deliveries found" hint={mode === "assignment" ? "Nothing waiting to be assigned." : "Confirmed orders and subscription deliveries for this period will appear here."} /></div>
       ) : view === "cards" ? (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{rows.map((d) => <Card key={d.id} d={d} />)}</div>
+        <div className={`grid gap-3 sm:grid-cols-2 xl:grid-cols-3 ${selected.size > 0 ? "pb-20 md:pb-0" : ""}`}>{rows.map((d) => <Card key={d.id} d={d} />)}</div>
       ) : (
         <div className="card overflow-x-auto">
           <table className="w-full min-w-[1500px]">

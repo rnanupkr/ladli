@@ -50,7 +50,7 @@ export default function Customers() {
       </FilterBar>
       {error ? <ErrorBox message={error} onRetry={reload} /> : loading && !data ? <Spinner /> : !data?.length ? <div className="card"><EmptyState title="No customers found" /></div> : (
         <div className="card overflow-x-auto">
-          <table className="w-full min-w-[700px]"><thead><tr><th className="th">Name</th><th className="th">Mobile</th><th className="th text-center">Orders</th>{!guest && <><th className="th text-center">Active subs</th><th className="th text-right">Outstanding</th><th className="th">Account</th></>}{guest && <th className="th">Last order</th>}</tr></thead>
+          <table className="stack w-full min-w-[700px]"><thead><tr><th className="th">Name</th><th className="th">Mobile</th><th className="th text-center">Orders</th>{!guest && <><th className="th text-center">Active subs</th><th className="th text-right">Outstanding</th><th className="th">Account</th></>}{guest && <th className="th">Last order</th>}</tr></thead>
             <tbody className="divide-y divide-slate-50">{data.map((c) => (
               <tr key={c.id || c.mobile} className="cursor-pointer hover:bg-slate-50" onClick={() => setOpen(guest ? { mobile: c.mobile } : { id: c.id })}>
                 <td className="td font-semibold">{c.name}</td><td className="td">{c.mobile}</td><td className="td text-center">{c.orders}</td>

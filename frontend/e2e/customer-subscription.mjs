@@ -26,7 +26,7 @@ await c.screenshot({ path: `${shots}/20-sub-pending.png`, fullPage: true }); ste
 
 const a = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); watch(a, "admin");
 await a.goto(BASE + "/staff");
-await a.getByLabel(/mobile, email or employee code/i).fill("9000000001");
+await a.getByLabel(/mobile, .*code/i).fill("9000000001");
 await a.getByLabel(/^password/i).fill("Laadli@Dev123");
 await a.getByRole("button", { name: /sign in/i }).click(); await a.waitForURL(/admin\/today/);
 await a.goto(BASE + "/admin/subscriptions");

@@ -17,7 +17,7 @@ function safeNext(next: string | null, fallback: string) {
 /** Customer login / registration. Uses a password while no SMS service exists, otherwise a mobile OTP. */
 export function CustomerAuth({ mode }: { mode: "login" | "register" }) {
   const { settings, ready } = useConfig();
-  if (!ready) return <div className="mx-auto max-w-md px-4 py-10 text-center text-slate-500">Loading...</div>;
+  if (!ready) return <div className="mx-auto max-w-md px-3 py-5 sm:px-4 sm:py-10 text-center text-slate-500">Loading...</div>;
   return settings.customer_login === "password" ? <CustomerPasswordAuth mode={mode} /> : <CustomerOtpAuth mode={mode} />;
 }
 
@@ -49,8 +49,8 @@ function CustomerPasswordAuth({ mode }: { mode: "login" | "register" }) {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-10">
-      <div className="card p-6">
+    <div className="mx-auto max-w-md px-3 py-5 sm:px-4 sm:py-10">
+      <div className="card p-4 sm:p-6">
         <div className="mb-5 flex justify-center"><Logo /></div>
         <h1 className="text-center text-xl font-bold">{mode === "login" ? "Customer login" : "Create your account"}</h1>
         <p className="mb-5 text-center text-sm text-slate-500">{mode === "login" ? "Log in with your mobile number or username, and your password." : "Registration is optional. You can always order as a guest."}</p>
@@ -58,17 +58,17 @@ function CustomerPasswordAuth({ mode }: { mode: "login" | "register" }) {
         <form onSubmit={handleSubmit(submit)} className="space-y-4" noValidate>
           {mode === "register" && (
             <Field label="Full name" required error={(errors as any).name?.message}>
-              <input className="input" autoComplete="name" {...register("name")} />
+              <input className="input" autoComplete="name" enterKeyHint="next" {...register("name")} />
             </Field>
           )}
           {mode === "login" ? (
             <Field label="Mobile number or username" required error={(errors as any).identifier?.message}>
-              <input className="input" autoComplete="username" {...register("identifier")} />
+              <input className="input" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next" {...register("identifier")} />
             </Field>
           ) : (
             <>
               <Field label="Mobile number" required error={(errors as any).mobile?.message}>
-                <input className="input" inputMode="tel" autoComplete="tel" {...register("mobile")} />
+                <input className="input" type="tel" inputMode="numeric" autoComplete="tel-national" enterKeyHint="next" {...register("mobile")} />
               </Field>
               <Field label="Username (optional)" hint="Lets you log in with a name instead of your mobile number" error={(errors as any).username?.message}>
                 <input className="input" autoComplete="off" autoCapitalize="none" {...register("username")} />
@@ -140,8 +140,8 @@ function CustomerOtpAuth({ mode }: { mode: "login" | "register" }) {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-10">
-      <div className="card p-6">
+    <div className="mx-auto max-w-md px-3 py-5 sm:px-4 sm:py-10">
+      <div className="card p-4 sm:p-6">
         <div className="mb-5 flex justify-center"><Logo /></div>
         <h1 className="text-center text-xl font-bold">{mode === "login" ? "Customer login" : "Create your account"}</h1>
         <p className="mb-5 text-center text-sm text-slate-500">{mode === "login" ? "Log in with your mobile number - no password needed." : "Registration is optional. You can always order as a guest."}</p>
@@ -154,7 +154,7 @@ function CustomerOtpAuth({ mode }: { mode: "login" | "register" }) {
               </Field>
             )}
             <Field label="Mobile number" required error={(detailsForm.formState.errors as any).mobile?.message}>
-              <input className="input" inputMode="tel" autoComplete="tel" {...detailsForm.register("mobile")} />
+              <input className="input" type="tel" inputMode="numeric" autoComplete="tel-national" enterKeyHint="next" {...detailsForm.register("mobile")} />
             </Field>
             {mode === "register" && (
               <Field label="Email (optional)" error={(detailsForm.formState.errors as any).email?.message}>
@@ -210,18 +210,18 @@ export function StaffLogin() {
     }
   }
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-brand-700 to-aqua-600 px-4">
-      <div className="card w-full max-w-sm p-6">
+    <div className="flex min-h-[100dvh] items-center justify-center bg-gradient-to-br from-brand-700 to-aqua-600 px-4">
+      <div className="card w-full max-w-sm p-4 sm:p-6">
         <div className="mb-5 flex justify-center"><Logo /></div>
         <h1 className="text-center text-xl font-bold">Staff login</h1>
         <p className="mb-5 text-center text-sm text-slate-500">Administrators and delivery employees - one password, several ways to sign in</p>
         {error && <div className="mb-4"><ErrorBox message={error} /></div>}
         <form onSubmit={handleSubmit(submit)} className="space-y-4" noValidate>
           <Field label="Mobile, username, email or employee code" required error={(errors as any).identifier?.message}>
-            <input className="input" autoComplete="username" {...register("identifier")} />
+            <input className="input" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next" {...register("identifier")} />
           </Field>
           <Field label="Password" required error={(errors as any).password?.message}>
-            <input type="password" className="input" autoComplete="current-password" {...register("password")} />
+            <input type="password" className="input" autoComplete="current-password" enterKeyHint="go" {...register("password")} />
           </Field>
           <button className="btn-primary w-full" disabled={isSubmitting}>{isSubmitting ? "Signing in..." : "Sign in"}</button>
         </form>

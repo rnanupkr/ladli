@@ -49,9 +49,9 @@ export default function NotificationBell({ role }: { role: "admin" | "employee" 
 
   return (
     <>
-      <button onClick={openPanel} className="relative rounded-xl p-2 text-slate-600 hover:bg-slate-100" aria-label={`Notifications (${unread} unread)`}>
+      <button onClick={openPanel} className="icon-btn relative" aria-label={`Notifications (${unread} unread)`}>
         <Bell size={20} />
-        {unread > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-600 px-1 text-[11px] font-bold text-white">{unread > 99 ? "99+" : unread}</span>}
+        {unread > 0 && <span className="absolute right-0 top-0 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-600 px-1 text-xs font-bold text-white">{unread > 99 ? "99+" : unread}</span>}
       </button>
       <Modal open={open} title="Notifications" onClose={() => { setOpen(false); poll(); }}>
         {items === null ? (

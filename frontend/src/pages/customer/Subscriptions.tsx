@@ -52,7 +52,7 @@ export function SubscriptionDetails() {
   return (
     <div className="space-y-5">
       <PageHeader title={`Subscription ${s.sub_ref}`} actions={<StatusBadge status={s.status} />} />
-      <div className="card space-y-3 p-5">
+      <div className="card space-y-3 p-4 sm:p-5">
         <KeyValue items={[
           ["Daily quantity", s.items.map((i: any) => `${i.quantity} x ${i.name}`).join(", ")],
           ["Estimated per day", inr(s.indicative_daily_amount)],
@@ -71,7 +71,7 @@ export function SubscriptionDetails() {
         <h2 className="px-5 pt-4 font-semibold">Daily deliveries</h2>
         {s.deliveries.length === 0 ? <EmptyState title="No deliveries scheduled yet" /> : (
           <div className="overflow-x-auto p-2">
-            <table className="w-full min-w-[560px]"><thead><tr><th className="th">Date</th><th className="th">Qty</th><th className="th text-right">Amount</th><th className="th">Payment</th><th className="th">Delivery</th><th className="th"></th></tr></thead>
+            <table className="stack w-full min-w-[560px]"><thead><tr><th className="th">Date</th><th className="th">Qty</th><th className="th text-right">Amount</th><th className="th">Payment</th><th className="th">Delivery</th><th className="th">Actions</th></tr></thead>
               <tbody className="divide-y divide-slate-50">
                 {s.deliveries.map((d: any) => (
                   <tr key={d.id}><td className="td">{fmtDate(d.delivery_date)} <span className="text-slate-400">{fmtTime(d.delivery_time)}</span></td><td className="td">{d.total_cans}</td><td className="td text-right">{inr(d.total_amount)}</td>

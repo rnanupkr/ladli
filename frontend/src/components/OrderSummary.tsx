@@ -4,7 +4,7 @@ import { KeyValue, StatusBadge } from "./ui";
 export function ItemsTable({ items, total }: { items: any[]; total?: number }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-slate-100">
-      <table className="w-full min-w-[420px] text-sm">
+      <table className="w-full text-sm">
         <thead><tr><th className="th">Product</th><th className="th text-right">Qty</th><th className="th text-right">Price / can</th><th className="th text-right">Amount</th></tr></thead>
         <tbody className="divide-y divide-slate-50">
           {items.map((i) => (
@@ -64,7 +64,7 @@ export function OrderTimeline({ order }: { order: any }) {
       {STEPS.map((s, i) => (
         <li key={s} className="text-center">
           <div className={`mx-auto mb-1 flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${i <= step ? "bg-aqua-500 text-white" : "bg-slate-200 text-slate-500"}`}>{i + 1}</div>
-          <p className={`text-[11px] font-medium sm:text-xs ${i <= step ? "text-slate-800" : "text-slate-400"}`}>{s}</p>
+          <p className={`text-xs font-medium ${i <= step ? "text-slate-800" : "text-slate-400"}`}>{s}</p>
         </li>
       ))}
     </ol>

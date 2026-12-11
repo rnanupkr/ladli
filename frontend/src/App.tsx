@@ -5,6 +5,7 @@ import { ErrorBox, Spinner } from "./components/ui";
 import AppShell, { NavItem } from "./layouts/AppShell";
 import PublicLayout from "./layouts/PublicLayout";
 import { RequireRole } from "./routes/guards";
+import { useStackTables } from "./hooks/useStackTables";
 import ContactPage from "./pages/public/Contact";
 import HomePage from "./pages/public/Home";
 import PlaceOrder from "./pages/public/PlaceOrder";
@@ -38,17 +39,17 @@ const EmployeeProfile = E("EmployeeProfile");
 
 const sz = 18;
 const adminNav: NavItem[] = [
-  { to: "/admin/today", label: "Today's deliveries", icon: <Truck size={sz} /> },
+  { to: "/admin/today", label: "Today's deliveries", short: "Today", primary: true, icon: <Truck size={sz} /> },
   { to: "/admin/dashboard", label: "Dashboard", icon: <LayoutDashboard size={sz} /> },
-  { to: "/admin/approvals", label: "Pending approvals", icon: <ClipboardCheck size={sz} /> },
-  { to: "/admin/orders", label: "Orders", icon: <ShoppingBag size={sz} /> },
-  { to: "/admin/future", label: "Future deliveries", icon: <CalendarClock size={sz} /> },
-  { to: "/admin/assignment", label: "Delivery assignment", icon: <UserCheck size={sz} /> },
+  { to: "/admin/approvals", label: "Pending approvals", short: "Approvals", primary: true, icon: <ClipboardCheck size={sz} /> },
+  { to: "/admin/orders", label: "Orders", primary: true, icon: <ShoppingBag size={sz} /> },
+  { to: "/admin/future", label: "Future deliveries", short: "Future", icon: <CalendarClock size={sz} /> },
+  { to: "/admin/assignment", label: "Delivery assignment", short: "Assign", icon: <UserCheck size={sz} /> },
   { to: "/admin/subscriptions", label: "Subscriptions", icon: <Repeat size={sz} /> },
-  { to: "/admin/payments", label: "Payments", icon: <CreditCard size={sz} /> },
+  { to: "/admin/payments", label: "Payments", primary: true, icon: <CreditCard size={sz} /> },
   { to: "/admin/employees", label: "Employees", icon: <Users size={sz} /> },
   { to: "/admin/customers", label: "Customers", icon: <User size={sz} /> },
-  { to: "/admin/products", label: "Products & pricing", icon: <Droplets size={sz} /> },
+  { to: "/admin/products", label: "Products & pricing", short: "Products", icon: <Droplets size={sz} /> },
   { to: "/admin/reports", label: "Reports", icon: <BarChart3 size={sz} /> },
   { to: "/admin/settings", label: "Settings", icon: <Settings size={sz} /> },
   { to: "/admin/audit", label: "Audit log", icon: <ShieldCheck size={sz} /> },
@@ -62,8 +63,8 @@ const employeeNav: NavItem[] = [
 ];
 const customerNav: NavItem[] = [
   { to: "/account", label: "Overview", icon: <Home size={sz} />, end: true },
-  { to: "/account/orders", label: "My orders", icon: <ShoppingBag size={sz} /> },
-  { to: "/account/subscriptions", label: "Subscriptions", icon: <Repeat size={sz} /> },
+  { to: "/account/orders", label: "My orders", short: "Orders", icon: <ShoppingBag size={sz} /> },
+  { to: "/account/subscriptions", label: "Subscriptions", short: "Plans", icon: <Repeat size={sz} /> },
   { to: "/account/addresses", label: "Addresses", icon: <MapPin size={sz} /> },
   { to: "/account/profile", label: "Profile", icon: <User size={sz} /> },
 ];
@@ -79,6 +80,7 @@ function NotFound() {
 }
 
 export default function App() {
+  useStackTables();
   return (
     <Boundary>
       <Suspense fallback={<Spinner />}>

@@ -5,7 +5,7 @@ const b = await chromium.launch(); const problems = [];
 const a = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
 a.on("pageerror", (e) => problems.push(e.message)); a.on("response", (r) => { if (r.status() >= 400 && r.status() !== 401) problems.push(`${r.status()} ${r.url()}`); });
 await a.goto(BASE + "/staff");
-await a.getByLabel(/mobile, email or employee code/i).fill("9000000001");
+await a.getByLabel(/mobile, .*code/i).fill("9000000001");
 await a.getByLabel(/^password/i).fill("Laadli@Dev123");
 await a.getByRole("button", { name: /sign in/i }).click(); await a.waitForURL(/admin\/today/);
 await a.goto(BASE + "/admin/reports"); await a.getByRole("button", { name: /run report/i }).click(); await a.waitForTimeout(1000);
@@ -17,7 +17,7 @@ await a.goto(BASE + "/admin/today"); await a.getByRole("button", { name: /card v
 await a.screenshot({ path: `${shots}/16-cards.png`, fullPage: true });
 await a.goto(BASE + "/admin/dashboard"); await a.waitForTimeout(800); await a.screenshot({ path: `${shots}/17-dash.png`, fullPage: true });
 await a.goto(BASE + "/admin/orders"); await a.locator("tbody tr").first().click(); await a.waitForTimeout(600); await a.screenshot({ path: `${shots}/18-order-modal.png` });
-await a.goto(BASE + "/admin/settings"); await a.waitForTimeout(600); await a.getByLabel(/booking horizon/i).fill("40"); await a.getByRole("button", { name: /save settings/i }).click(); await a.getByText(/settings saved/i).waitFor();
+await a.goto(BASE + "/admin/settings"); await a.waitForTimeout(600); await a.getByLabel(/booking horizon/i).fill("41"); await a.getByRole("button", { name: /save settings/i }).click(); await a.getByText(/settings saved/i).waitFor();
 await a.waitForTimeout(1000); await a.getByLabel(/booking horizon/i).fill("30"); await a.getByRole("button", { name: /save settings/i }).click(); await a.getByText(/settings saved/i).waitFor();
 console.log("settings saved ok");
 await a.goto(BASE + "/admin/employees"); await a.getByRole("button", { name: /add employee/i }).click();

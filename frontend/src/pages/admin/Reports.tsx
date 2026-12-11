@@ -18,8 +18,8 @@ export default function Reports() {
   return (
     <div>
       <PageHeader title="Reports" subtitle="Pick a report, choose the period and download as CSV." />
-      <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Reports">
-        {data?.map((r) => <button key={r.key} role="tab" aria-selected={name === r.key} onClick={() => setName(r.key)} className={`rounded-full px-3 py-1.5 text-sm font-medium ${name === r.key ? "bg-brand-600 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"}`}>{r.title}</button>)}
+      <div className="snap-row mb-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0" role="tablist" aria-label="Reports">
+        {data?.map((r) => <button key={r.key} role="tab" aria-selected={name === r.key} onClick={() => setName(r.key)} className={`inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium sm:min-h-0 sm:px-3 ${name === r.key ? "bg-brand-600 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"}`}>{r.title}</button>)}
       </div>
       <ReportTable key={name} endpoint={`/reports/admin/${name}`} csvName={name} extraParams={f} extra={
         <>

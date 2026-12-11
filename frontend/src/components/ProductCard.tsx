@@ -8,15 +8,15 @@ export default function ProductCard({ product }: { product: Product }) {
   const img = fileUrl(product.image_file_id);
   return (
     <article className="card overflow-hidden">
-      <div className="flex h-40 items-center justify-center bg-gradient-to-br from-brand-50 to-aqua-50">
+      <div className="flex h-32 items-center sm:h-40 justify-center bg-gradient-to-br from-brand-50 to-aqua-50">
         {img ? <img src={img} alt={product.name} className="h-full w-full object-cover" loading="lazy" /> : <Droplets size={64} className="text-brand-400" aria-hidden />}
       </div>
-      <div className="p-5">
+      <div className="p-4 sm:p-5">
         <h3 className="text-lg font-bold">{product.name}</h3>
-        <p className="mt-1 min-h-[2.5rem] text-sm text-slate-500">{product.description}</p>
-        <div className="mt-4 flex items-center justify-between">
+        <p className="mt-1 sm:min-h-[2.5rem] text-sm text-slate-500">{product.description}</p>
+        <div className="mt-3 flex items-center justify-between gap-3 sm:mt-4">
           <p><span className="text-2xl font-extrabold text-brand-700">{inr(product.price)}</span> <span className="text-sm text-slate-500">/ {product.unit}</span></p>
-          {product.available ? <Link to="/order" className="btn-primary btn-sm">Order</Link> : <span className="text-sm font-semibold text-rose-600">Unavailable</span>}
+          {product.available ? <Link to="/order" className="btn-primary">Order</Link> : <span className="text-sm font-semibold text-rose-600">Unavailable</span>}
         </div>
       </div>
     </article>

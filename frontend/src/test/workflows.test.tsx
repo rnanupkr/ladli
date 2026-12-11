@@ -83,6 +83,6 @@ describe("guest order form", () => {
     await userEvent.click(screen.getByRole("button", { name: /increase normal water/i }));
     await userEvent.click(screen.getByRole("button", { name: /increase normal water/i }));
     await userEvent.click(screen.getByRole("button", { name: /increase mineral water/i }));
-    expect(screen.getByText(/₹100\.00/)).toBeInTheDocument(); // 2x30 + 1x40
+    expect(screen.getAllByText(/₹100\.00/).length).toBeGreaterThan(0); // 2x30 + 1x40
   });
 });

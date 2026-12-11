@@ -7,7 +7,7 @@ p.on("response", r => { if (r.status() >= 500) bad.push(r.status() + " " + r.url
 await p.goto(BASE + "/"); await p.waitForLoadState("networkidle");
 console.log("home title:", await p.title());
 await p.goto(BASE + "/staff");
-await p.getByLabel(/mobile|email|code/i).first().fill(ID);
+await p.getByLabel(/mobile, .*code/i).first().fill(ID);
 await p.getByLabel(/password/i).first().fill(PW);
 await p.getByRole("button", { name: /sign in|log in/i }).click();
 await p.waitForURL(/\/admin\//, { timeout: 15000 });

@@ -40,8 +40,8 @@ export function EmptyState({ title, hint, action }: { title: string; hint?: stri
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-      <div>
+    <div className="mb-4 flex flex-wrap items-end justify-between gap-3 sm:mb-5">
+      <div className="min-w-0">
         <h1 className="text-xl font-bold sm:text-2xl">{title}</h1>
         {subtitle && <p className="mt-0.5 text-sm text-slate-500">{subtitle}</p>}
       </div>
@@ -118,15 +118,19 @@ export function Modal({ open, title, onClose, children, wide }: { open: boolean;
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={title}>
-      <div className={clsx("max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white shadow-xl sm:rounded-2xl", wide ? "sm:max-w-3xl" : "sm:max-w-lg")}>
-        <div className="sticky top-0 flex items-center justify-between border-b border-slate-100 bg-white px-5 py-3">
-          <h2 className="text-base font-semibold">{title}</h2>
-          <button onClick={onClose} aria-label="Close" className="rounded-lg p-1 text-slate-500 hover:bg-slate-100">
-            <X size={20} />
-          </button>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.target === e.currentTarget && onClose()}>
+      {/* bottom sheet on phones, centred dialog from `sm` up */}
+      <div className={clsx("max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-3xl bg-white shadow-xl sm:rounded-2xl", wide ? "sm:max-w-3xl" : "sm:max-w-lg")}>
+        <div className="sticky top-0 z-10 border-b border-slate-100 bg-white px-4 pb-1 pt-2 sm:px-5 sm:py-3">
+          <div className="mx-auto mb-1 h-1.5 w-10 rounded-full bg-slate-200 sm:hidden" aria-hidden />
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-semibold">{title}</h2>
+            <button onClick={onClose} aria-label="Close" className="icon-btn -mr-2 text-slate-500">
+              <X size={22} />
+            </button>
+          </div>
         </div>
-        <div className="p-5">{children}</div>
+        <div className="px-4 pb-6 pt-4 sm:p-5" style={{ paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))" }}>{children}</div>
       </div>
     </div>
   );
@@ -135,9 +139,9 @@ export function Modal({ open, title, onClose, children, wide }: { open: boolean;
 export function Pagination({ meta, onPage }: { meta?: { page: number; pages: number; total: number }; onPage: (p: number) => void }) {
   if (!meta || meta.pages <= 1) return meta ? <p className="px-1 pt-2 text-xs text-slate-500">{meta.total} record(s)</p> : null;
   return (
-    <div className="flex items-center justify-between px-1 pt-3 text-sm text-slate-600">
+    <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-3 text-sm text-slate-600">
       <span>
-        Page {meta.page} of {meta.pages} ({meta.total} records)
+        Page {meta.page} of {meta.pages} <span className="hidden sm:inline">({meta.total} records)</span>
       </span>
       <div className="flex gap-2">
         <button className="btn-secondary btn-sm" disabled={meta.page <= 1} onClick={() => onPage(meta.page - 1)}>
@@ -209,3 +213,18 @@ export function Stamp({ value }: { value?: string | null }) {
   return <span title={value || ""}>{fmtDateTime(value)}</span>;
 }
 export { fmtDate };
+
+/**
+ * Primary action pinned to the bottom of the screen on phones (thumb reach), inline from `md`.
+ * `summary` is a short running total shown beside the button.  Give the page `pb-24` so nothing hides behind it.
+ */
+export function StickyCta({ summary, children }: { summary?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-3 pt-2 shadow-[0_-4px_12px_rgba(15,23,42,0.06)] backdrop-blur safe-bottom md:static md:z-auto md:border-0 md:bg-transparent md:p-0 md:shadow-none">
+      <div className="mx-auto flex max-w-3xl items-center gap-3 pb-2 md:pb-0">
+        {summary && <div className="shrink-0 leading-tight md:hidden">{summary}</div>}
+        <div className="min-w-0 flex-1">{children}</div>
+      </div>
+    </div>
+  );
+}
