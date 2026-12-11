@@ -24,7 +24,7 @@ console.log("settings saved ok");
 const n = Date.now().toString().slice(-5);
 await a.goto(BASE + "/admin/employees"); await a.getByRole("button", { name: /add person/i }).click();
 const form = a.locator("[role=dialog]");
-await form.getByLabel(/full name/i).fill("Test Emp " + n); await form.getByLabel(/^mobile/i).fill("95555" + n); await form.getByLabel(/staff code/i).fill("EMP" + n); await form.getByLabel(/^password/i).fill("Passw0rd!x");
+await form.getByLabel(/full name/i).fill("Test Emp " + n); await form.getByLabel(/login id/i).fill("emp" + n); await form.getByLabel(/can carry/i).fill("20"); await form.getByLabel(/duty starts/i).fill("08:00"); await form.getByLabel(/duty ends/i).fill("20:00"); await form.getByLabel(/^password/i).fill("Passw0rd!x");
 await form.getByRole("button", { name: /add person/i }).click(); await a.getByText(/delivery person added/i).waitFor();
 console.log("employee created");
 await a.goto(BASE + "/admin/products"); await a.waitForTimeout(500); await a.screenshot({ path: `${shots}/19-products.png`, fullPage: true });

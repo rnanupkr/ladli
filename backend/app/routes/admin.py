@@ -4,14 +4,14 @@ from flask import Blueprint, g, request, send_file
 from ..db import db
 from ..middleware.auth import _load_user
 from ..services import admin as admin_svc
-from ..services import catalog, deliveries as delivery_svc, orders as order_svc
+from ..services import catalog, deliveries as delivery_svc, dispatch, orders as order_svc
 from ..services import payments as payment_svc
 from ..services import subscriptions as sub_svc
 from ..services.core import get_settings
 from ..utils.http import ApiError, not_found, oid, ok, paginate, parse_body, regex_contains, sort_param
 from ..utils.timeutils import parse_date
 from ..validators.schemas import (AssignIn, OptionalReasonIn, OrderConfirmIn, OrderScheduleIn, PaymentRecordIn,
-                                  PaymentVerifyIn, ReasonIn)
+                                  PaymentVerifyIn, ReasonIn, SuggestIn)
 
 bp = Blueprint("admin", __name__, url_prefix="/api/admin")
 
@@ -123,8 +123,25 @@ def get_order(order_id):
 @bp.post("/orders/<order_id>/confirm")
 def confirm_order(order_id):
     data = parse_body(OrderConfirmIn)
+    if data.employee_id:
+        delivery_svc.get_assignable_employee(data.employee_id)  # refuse before anything is changed
     order = order_svc.confirm_order(order_id, g.user, data.authorization, data.reason)
+    if data.employee_id:
+        delivery = db().deliveries.find_one({"order_id": order["_id"]})
+        if delivery:
+            delivery_svc.assign_deliveries([str(delivery["_id"])], data.employee_id, g.user)
     return ok(order_svc.admin_view(order))
+
+
+@bp.get("/orders/<order_id>/suggest-employees")
+def suggest_for_order(order_id):
+    return ok(dispatch.suggest_for_order(order_svc.get_order(order_id)))
+
+
+@bp.post("/deliveries/suggest-employees")
+def suggest_for_deliveries():
+    data = parse_body(SuggestIn)
+    return ok(dispatch.suggest_for_deliveries(data.delivery_ids))
 
 
 @bp.post("/orders/<order_id>/reject")

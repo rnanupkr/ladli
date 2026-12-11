@@ -32,11 +32,18 @@ def hash_password(password):
 
 # --------------------------------------------------------------------- staff
 
+def code_variants(text):
+    """Login IDs are matched ignoring capital letters and spaces (older codes like EMP001 are stored in capitals)."""
+    t = "".join(str(text).split())
+    return list({t, t.lower(), t.upper()})
+
+
 def staff_login(identifier, password):
     ident = identifier.strip()
     users = db().users
     query = {"role": {"$in": ["admin", "employee"]},
-             "$or": [{"mobile": ident}, {"username": ident.lower()}, {"email": ident.lower()}, {"employee_code": ident.upper()}]}
+             "$or": [{"mobile": ident}, {"username": ident.lower()}, {"email": ident.lower()},
+                     {"employee_code": {"$in": code_variants(ident)}}]}
     user = users.find_one(query)
     if not user:
         check_password_hash(_DUMMY_HASH, password)
@@ -55,7 +62,7 @@ def ensure_username_available(username, exclude_user_id=None):
     query = {"username": username}
     if exclude_user_id is not None:
         query["_id"] = {"$ne": exclude_user_id}
-    if db().users.find_one(query) or db().employees.find_one({"employee_code": username.upper()}):
+    if db().users.find_one(query) or db().employees.find_one({"employee_code": {"$in": code_variants(username)}}):
         raise ApiError("USERNAME_TAKEN", "That username is already taken. Please choose another.", 409)
 
 
@@ -306,10 +313,13 @@ def password_auth_enabled():
 
 
 STAFF_MIN_PASSWORD = 8
+EMPLOYEE_MIN_PASSWORD = 4
 
 
 def min_password_length(role):
-    return current_app.config["CUSTOMER_PASSWORD_MIN_LENGTH"] if role == "customer" else STAFF_MIN_PASSWORD
+    if role == "customer":
+        return current_app.config["CUSTOMER_PASSWORD_MIN_LENGTH"]
+    return EMPLOYEE_MIN_PASSWORD if role == "employee" else STAFF_MIN_PASSWORD
 
 
 def check_password_length(password, role):

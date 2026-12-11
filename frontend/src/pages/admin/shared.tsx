@@ -33,18 +33,62 @@ export function ContactLinks({ mobile, name }: { mobile: string; name?: string }
   );
 }
 
+/**
+ * "Who should deliver this?" dropdown.  Loads the server's ranking (order size vs vehicle, time vs duty hours,
+ * what they already carry) and pre-selects the best person.  The admin can pick anyone else.
+ */
+export function useSuggestions(active: boolean, load: () => Promise<any>, key: string, allowNone: boolean) {
+  const [info, setInfo] = useState<any>(null);
+  const [value, setValue] = useState("");
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (!active) return;
+    let live = true;
+    setInfo(null); setValue(""); setFailed(false);
+    load().then((r) => { if (live) { setInfo(r.data); setValue(r.data.recommended_id || ""); } }).catch(() => { if (live) setFailed(true); });
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, key]);
+  return { info, value, setValue, failed, allowNone };
+}
+
+export function EmployeePicker({ s, label = "Who will deliver?" }: { s: ReturnType<typeof useSuggestions>; label?: string }) {
+  const { t } = useT();
+  const { info, value, setValue, failed, allowNone } = s;
+  const chosen = info?.employees.find((e: any) => e.id === value);
+  const optionText = (e: any) => {
+    const veh = e.vehicle ? `${t(e.vehicle)}${e.capacity ? ` ${e.capacity}` : ""}` : "";
+    const tag = e.recommended ? t("BEST CHOICE") : !e.on_duty ? t("not on duty then") : !e.fits ? t("too big for the vehicle") : "";
+    return [e.name, veh, tag].filter(Boolean).join(" - ");
+  };
+  return (
+    <Field label={label} hint={allowNone ? "You can also choose later from the delivery list." : undefined}>
+      {failed ? <p className="text-sm text-rose-600">{t("Could not load the list.")}</p> : !info ? <Spinner /> : (
+        <>
+          <select className="input" value={value} onChange={(e) => setValue(e.target.value)}>
+            {allowNone && <option value="">{t("Choose later")}</option>}
+            {!allowNone && !value && <option value="">{t("Choose delivery person...")}</option>}
+            {info.employees.map((e: any) => <option key={e.id} value={e.id}>{optionText(e)}</option>)}
+          </select>
+          <p className="mt-1 text-sm text-slate-500">{t("This order: {n} cans.", { n: info.cans })} {info.recommended_id ? t("The best choice is already selected.") : t("Nobody is free for this order. Choose carefully.")}</p>
+          {chosen && !chosen.on_duty && <p className="mt-1 rounded-lg bg-amber-50 p-2 text-sm text-amber-800">{t("{name} is not on duty at this time.", { name: chosen.name })}</p>}
+          {chosen && chosen.on_duty && !chosen.fits && <p className="mt-1 rounded-lg bg-amber-50 p-2 text-sm text-amber-800">{t("{name} can carry only {n} more cans then.", { name: chosen.name, n: chosen.free ?? 0 })}</p>}
+        </>
+      )}
+    </Field>
+  );
+}
+
 export function AssignDialog({ open, ids, onClose, onDone }: { open: boolean; ids: string[]; onClose: () => void; onDone: () => void }) {
   const { t } = useT();
-  const employees = useEmployees(true);
   const toast = useToast();
-  const [emp, setEmp] = useState("");
+  const s = useSuggestions(open && ids.length > 0, () => post("/admin/deliveries/suggest-employees", { delivery_ids: ids }), ids.join(","), false);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (open) setEmp(""); }, [open]);
   async function submit() {
-    if (!emp) return toast.error("Choose a delivery person");
+    if (!s.value) return toast.error("Choose a delivery person");
     setBusy(true);
     try {
-      const r = await post("/admin/deliveries/assign", { delivery_ids: ids, employee_id: emp });
+      const r = await post("/admin/deliveries/assign", { delivery_ids: ids, employee_id: s.value });
       toast.success(t("{n} delivery(ies) given", { n: r.data.assigned.length }));
       if (r.data.failed.length) toast.error(t("{n} could not be given: {reason}", { n: r.data.failed.length, reason: t(r.data.failed[0].reason) }));
       onDone(); onClose();
@@ -56,16 +100,11 @@ export function AssignDialog({ open, ids, onClose, onDone }: { open: boolean; id
     <Modal open={open} onClose={onClose} title="Give to delivery person">
       <div className="space-y-4">
         <p className="rounded-xl bg-brand-50 p-3 text-base font-semibold text-brand-800">{t("Deliveries selected: {n}", { n: ids.length })}</p>
-        <Field label="Delivery person" required>
-          <select className="input" value={emp} onChange={(e) => setEmp(e.target.value)}>
-            <option value="">{t("Choose delivery person...")}</option>
-            {employees.map((e) => <option key={e.id} value={e.id}>{t("{name} ({code}) - {n} in hand", { name: e.full_name, code: e.employee_code, n: e.open_assignments })}</option>)}
-          </select>
-        </Field>
+        <EmployeePicker s={s} label="Delivery person" />
         <p className="text-sm text-slate-500">{t("If someone else already has it, it will move to this person.")}</p>
         <div className="flex justify-end gap-2">
           <button className="btn-secondary" onClick={onClose}>{t("Cancel")}</button>
-          <button className="btn-primary" disabled={busy} onClick={submit}><UserCheck size={16} /> {busy ? t("Please wait...") : t("Give to this person")}</button>
+          <button className="btn-primary" disabled={busy || !s.value} onClick={submit}><UserCheck size={16} /> {busy ? t("Please wait...") : t("Give to this person")}</button>
         </div>
       </div>
     </Modal>

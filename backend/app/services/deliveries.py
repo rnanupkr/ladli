@@ -148,12 +148,17 @@ def admin_view(d):
 
 # ---------------------------------------------------------------- assignment
 
-def assign_deliveries(delivery_ids, employee_id, admin):
+def get_assignable_employee(employee_id):
     emp = db().employees.find_one({"_id": oid(employee_id, "Employee")})
     if not emp:
         raise not_found("Employee")
     if not emp.get("active", True) or emp.get("employment_status") != "ACTIVE":
         raise ApiError("EMPLOYEE_INACTIVE", "Employee is not active and cannot receive deliveries", 409)
+    return emp
+
+
+def assign_deliveries(delivery_ids, employee_id, admin):
+    emp = get_assignable_employee(employee_id)
     results = {"assigned": [], "failed": []}
     now = utcnow()
     for did in delivery_ids:

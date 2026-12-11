@@ -9,7 +9,7 @@ import { useDebounced, useFetch } from "../../hooks/useFetch";
 import { useT } from "../../i18n";
 import { get, parseError, post, put } from "../../services/api";
 import { fmtAddress, fmtDate, fmtDateTime, fmtTime, inr } from "../../utils/format";
-import { BigChoice, ContactLinks, FilterBar, PaymentRow, RecordPaymentDialog } from "./shared";
+import { BigChoice, ContactLinks, EmployeePicker, FilterBar, PaymentRow, RecordPaymentDialog, useSuggestions } from "./shared";
 
 const AUTH_LABELS: Record<string, string> = { CREDIT: "Pay later", PAY_ON_DELIVERY: "Cash at delivery" };
 
@@ -20,24 +20,32 @@ const AUTH_LABELS: Record<string, string> = { CREDIT: "Pay later", PAY_ON_DELIVE
 function useApproval(o: any, onDone: () => void) {
   const { t } = useT();
   const toast = useToast();
-  const [dlg, setDlg] = useState<null | "reject" | "credit">(null);
+  const [dlg, setDlg] = useState<null | "reject" | "credit" | "approve">(null);
   const [auth, setAuth] = useState<"CREDIT" | "PAY_ON_DELIVERY">("CREDIT");
   const [busy, setBusy] = useState(false);
   const verified = o?.payment_status === "VERIFIED";
-  async function approve() {
-    if (!verified) return setDlg("credit");
-    if (!window.confirm(t("Approve this order? Water will go on {date}.", { date: `${fmtDate(o.delivery_date)} ${fmtTime(o.delivery_time)}` }))) return;
+  const pick = useSuggestions(!!o && (dlg === "approve" || dlg === "credit"), () => get(`/admin/orders/${o.id}/suggest-employees`), o?.id || "", true);
+  const who = pick.value ? { employee_id: pick.value } : {};
+  function approve() { setDlg(verified ? "approve" : "credit"); }
+  async function approveNow() {
     setBusy(true);
-    try { await post(`/admin/orders/${o.id}/confirm`, {}); toast.success("Order approved"); onDone(); } catch (e) { toast.error(parseError(e).message); } finally { setBusy(false); }
+    try { await post(`/admin/orders/${o.id}/confirm`, who); toast.success(pick.value ? "Order approved and given" : "Order approved"); setDlg(null); onDone(); } catch (e) { toast.error(parseError(e).message); } finally { setBusy(false); }
   }
   const dialogs = o && (
     <>
+      <Modal open={dlg === "approve"} onClose={() => setDlg(null)} title="Approve this order?">
+        <div className="space-y-4">
+          <p className="rounded-xl bg-brand-50 p-3 text-base font-semibold text-brand-800">{t("Water will go on {date}.", { date: `${fmtDate(o.delivery_date)} ${fmtTime(o.delivery_time)}` })}</p>
+          <EmployeePicker s={pick} />
+          <div className="flex justify-end gap-2"><button className="btn-secondary" onClick={() => setDlg(null)}>{t("Cancel")}</button><button className="btn-primary" disabled={busy} onClick={approveNow}>{busy ? t("Please wait...") : t("Yes, approve")}</button></div>
+        </div>
+      </Modal>
       <ReasonDialog open={dlg === "reject"} onClose={() => setDlg(null)} title="Reject this order?" label="Why? (reason)" confirmLabel="Yes, reject" danger
         onSubmit={async (reason) => { await post(`/admin/orders/${o.id}/reject`, { reason }); toast.success("Order rejected"); onDone(); }}>
         <p className="text-sm text-slate-600">{o.customer?.name} - {inr(o.total_amount)}</p>
       </ReasonDialog>
       <ReasonDialog open={dlg === "credit"} onClose={() => setDlg(null)} title="Approve without money" label="Why? (reason)" confirmLabel="Yes, approve"
-        onSubmit={async (reason) => { await post(`/admin/orders/${o.id}/confirm`, { authorization: auth, reason }); toast.success("Order approved - money is still due"); onDone(); }}>
+        onSubmit={async (reason) => { await post(`/admin/orders/${o.id}/confirm`, { authorization: auth, reason, ...who }); toast.success("Order approved - money is still due"); onDone(); }}>
         <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{t("Money for this order has not been received yet.")}</p>
         <Field label="How will the customer pay?">
           <select className="input" value={auth} onChange={(e) => setAuth(e.target.value as any)}>
@@ -46,6 +54,7 @@ function useApproval(o: any, onDone: () => void) {
           </select>
         </Field>
         <p className="text-sm text-slate-500">{t("The order will show as not paid until you get the money.")}</p>
+        <EmployeePicker s={pick} />
       </ReasonDialog>
     </>
   );

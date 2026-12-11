@@ -201,7 +201,7 @@ export const public_: Record<string, string> = {
   fill: "भरें",
   "Change number": "नंबर बदलें",
   "For the owner and delivery staff": "मालिक और डिलीवरी वालों के लिए",
-  "Mobile number or staff code": "मोबाइल नंबर या स्टाफ़ कोड",
+  "Login ID or mobile number": "लॉग इन आईडी या मोबाइल नंबर",
   "Username or email also works": "यूज़रनेम या ईमेल भी चलेगा",
   "Customer?": "ग्राहक हैं?",
   "Customer login": "ग्राहक लॉग इन",

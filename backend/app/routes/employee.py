@@ -63,6 +63,34 @@ def dashboard():
         "overdue": overdue,
         "rejected_total": rejected_today,
         "pending_cans_today": sum(d["total_cans"] for d in pending),
+        "delivered_amount_today": round(sum(d["total_amount"] for d in todays if d["delivery_status"] == "DELIVERED"), 2),
+        "pending_amount_today": round(sum(d["total_amount"] for d in pending), 2),
+    })
+
+
+def _money(deliveries):
+    return {"count": len(deliveries), "cans": sum(d["total_cans"] for d in deliveries),
+            "amount": round(sum(d["total_amount"] for d in deliveries), 2)}
+
+
+@bp.get("/amounts")
+def amounts():
+    """Money value of the orders of one day (default today): delivered, still pending, and everything delivered so far."""
+    e = emp()
+    day = parse_date(request.args["date"]).isoformat() if request.args.get("date") else today_local(get_settings()["timezone"]).isoformat()
+    mine = list(db().deliveries.find({"employee_id": e["_id"], "delivery_date": day,
+                                      "delivery_status": {"$in": ["ASSIGNED", "ACCEPTED", "DELIVERED"]}}).sort("delivery_time", 1))
+    delivered = [d for d in mine if d["delivery_status"] == "DELIVERED"]
+    pending = [d for d in mine if d["delivery_status"] != "DELIVERED"]
+    all_done = list(db().deliveries.find({"employee_id": e["_id"], "delivery_status": "DELIVERED"},
+                                         {"total_cans": 1, "total_amount": 1}))
+    return ok({
+        "date": day,
+        "delivered": _money(delivered),
+        "pending": _money(pending),
+        "total_so_far": _money(all_done),
+        "deliveries": [delivery_svc.employee_view(d) for d in mine],
+        "note": "This is the value of the orders. It is not salary or commission.",
     })
 
 
@@ -167,6 +195,9 @@ def rejected():
 @bp.get("/profile")
 def profile():
     e = emp()
-    return ok({"full_name": e["full_name"], "employee_code": e["employee_code"], "mobile": e["mobile"],
+    return ok({"full_name": e["full_name"], "employee_code": e["employee_code"],
+               "contact_number": e.get("contact_number") or get_settings().get("contact_number"),
+               "vehicle": e.get("vehicle"), "capacity": e.get("capacity"),
+               "duty_start": e.get("duty_start"), "duty_end": e.get("duty_end"),
                "joining_date": e.get("joining_date"), "employment_status": e["employment_status"],
                "address": e.get("address")})

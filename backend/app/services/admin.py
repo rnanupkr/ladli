@@ -138,30 +138,37 @@ def dashboard():
 
 def employee_view(emp):
     open_n = db().deliveries.count_documents({"employee_id": emp["_id"], "delivery_status": {"$in": ["ASSIGNED", "ACCEPTED"]}})
-    return {**emp, "open_assignments": open_n}
+    # Everyone sees the shared contact number; the person's own mobile is only for the admin.
+    contact = emp.get("contact_number") or get_settings().get("contact_number")
+    return {**emp, "open_assignments": open_n, "contact_number": contact}
 
 
 def create_employee(data, admin):
-    code = data.employee_code.upper()
-    if db().employees.find_one({"employee_code": code}):
-        raise ApiError("DUPLICATE", "Employee code already exists", 409)
-    if db().users.find_one({"username": code.lower()}):
-        raise ApiError("DUPLICATE", "That code is already used as a username", 409)
-    _check_staff_mobile(data.mobile)
+    from .auth import code_variants
+
+    code = data.employee_code  # already small letters, no spaces
+    if db().employees.find_one({"employee_code": {"$in": code_variants(code)}}):
+        raise ApiError("DUPLICATE", "That login ID is already used", 409)
+    if db().users.find_one({"username": code}):
+        raise ApiError("DUPLICATE", "That login ID is already used", 409)
+    if data.mobile:
+        _check_staff_mobile(data.mobile)
     now = utcnow()
-    user_id = db().users.insert_one(
-        {"role": "employee", "name": data.full_name, "mobile": data.mobile, "employee_code": code, "email": None,
-         "password_hash": hash_password(data.password), "active": data.employment_status != "INACTIVE",
-         "created_at": now}
-    ).inserted_id
-    emp_id = db().employees.insert_one(
-        {"user_id": user_id, "full_name": data.full_name, "mobile": data.mobile, "employee_code": code,
-         "address": data.address, "joining_date": data.joining_date.isoformat() if data.joining_date else None,
-         "employment_status": data.employment_status, "active": data.employment_status != "INACTIVE",
-         "created_at": now}
-    ).inserted_id
+    user_doc = {"role": "employee", "name": data.full_name, "employee_code": code, "email": None,
+                "password_hash": hash_password(data.password), "active": data.employment_status != "INACTIVE",
+                "created_at": now}
+    if data.mobile:
+        user_doc["mobile"] = data.mobile
+    user_id = db().users.insert_one(user_doc).inserted_id
+    emp_doc = {"user_id": user_id, "full_name": data.full_name, "mobile": data.mobile, "employee_code": code,
+               "contact_number": data.contact_number, "duty_start": data.duty_start, "duty_end": data.duty_end,
+               "vehicle": data.vehicle, "capacity": data.capacity,
+               "address": data.address, "joining_date": data.joining_date.isoformat() if data.joining_date else None,
+               "employment_status": data.employment_status, "active": data.employment_status != "INACTIVE",
+               "created_at": now}
+    emp_id = db().employees.insert_one(emp_doc).inserted_id
     audit(admin, "EMPLOYEE_CREATED", "employee", emp_id, {"code": code})
-    return db().employees.find_one({"_id": emp_id})
+    return employee_view(db().employees.find_one({"_id": emp_id}))
 
 
 def _check_staff_mobile(mobile, exclude_user=None):
@@ -184,17 +191,25 @@ def update_employee(emp_id, data, admin):
     if "joining_date" in changes and changes["joining_date"]:
         changes["joining_date"] = changes["joining_date"].isoformat()
     db().employees.update_one({"_id": emp["_id"]}, {"$set": changes})
-    user_changes = {}
+    user_changes, user_unset = {}, {}
     if "full_name" in changes:
         user_changes["name"] = changes["full_name"]
     if "mobile" in changes:
-        user_changes["mobile"] = changes["mobile"]
-    if user_changes:
-        db().users.update_one({"_id": emp["user_id"]}, {"$set": user_changes})
+        if changes["mobile"]:
+            user_changes["mobile"] = changes["mobile"]
+        else:
+            user_unset["mobile"] = ""
+    if user_changes or user_unset:
+        op = {}
+        if user_changes:
+            op["$set"] = user_changes
+        if user_unset:
+            op["$unset"] = user_unset
+        db().users.update_one({"_id": emp["user_id"]}, op)
     if "employment_status" in changes:
         set_employee_active(emp["_id"], changes["employment_status"] != "INACTIVE", admin, sync_status=False)
     audit(admin, "EMPLOYEE_UPDATED", "employee", emp["_id"], {"fields": list(changes)})
-    return db().employees.find_one({"_id": emp["_id"]})
+    return employee_view(db().employees.find_one({"_id": emp["_id"]}))
 
 
 def set_employee_active(emp_id, active, admin, sync_status=True):

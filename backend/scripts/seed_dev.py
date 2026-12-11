@@ -36,7 +36,8 @@ def main():
                                          "password_hash": hash_password(DEV_PASSWORD), "active": True, "created_at": now}).inserted_id
             db().employees.insert_one({"user_id": uid, "full_name": name, "mobile": mobile, "employee_code": code,
                                        "employment_status": "ACTIVE", "active": True, "joining_date": "2025-04-01",
-                                       "created_at": now})
+                                       "vehicle": "Scooty" if i == 2 else "Auto", "capacity": 4 if i == 2 else 35,
+                                       "duty_start": "07:00", "duty_end": "23:00", "created_at": now})
         if db().products.count_documents({}) == 0:
             for order, (name, desc, price) in enumerate([
                 ("Quality 1 - Standard", "Filtered drinking water, 20 litre can", 40.0),

@@ -134,7 +134,7 @@ export const help: Record<string, string> = {
   "Tap {button} to see all customers.": "सारे ग्राहक देखने के लिए {button} दबाएँ।",
   "You can turn the login of a customer off or on.": "आप किसी ग्राहक का लॉग इन बंद या चालू कर सकते हैं।",
   "To add a new person, tap {button}.": "नया व्यक्ति जोड़ने के लिए {button} दबाएँ।",
-  "Write the name, mobile number, a staff code like EMP005, and a password.": "नाम, मोबाइल नंबर, स्टाफ़ कोड (जैसे EMP005) और पासवर्ड लिखें।",
+  "Write the name, a small-letter login ID like raju, and a password (at least 4).": "नाम, छोटे अक्षरों वाली लॉग इन आईडी (जैसे raju) और पासवर्ड (कम से कम 4) लिखें।",
   "You can change the details or give a new password.": "आप जानकारी बदल सकते हैं या नया पासवर्ड दे सकते हैं।",
   "To stop a person from logging in, turn the login off.": "किसी को लॉग इन करने से रोकना हो तो उसका लॉग इन बंद करें।",
 
@@ -159,7 +159,7 @@ export const help: Record<string, string> = {
   "{button} shows who changed what, and when.": "{button} में दिखता है कि किसने क्या बदला, और कब।",
 
   // employee
-  "Write your mobile number or your staff code (like EMP001), and your password.": "अपना मोबाइल नंबर या स्टाफ़ कोड (जैसे EMP001) और पासवर्ड लिखें।",
+  "Write your login ID (small letters, like raju) and your password.": "अपनी लॉग इन आईडी (छोटे अक्षरों में, जैसे raju) और पासवर्ड लिखें।",
   "Forgot your password? Ask the owner.": "पासवर्ड भूल गए? मालिक से पूछें।",
   "{button} shows today's numbers: still to deliver, delivered today, and cans.": "{button} पर आज के नंबर दिखते हैं: अभी देनी हैं, आज दे दीं, और कैन।",
   "The bell shows the new deliveries given to you.": "घंटी पर आपको दी गई नई डिलीवरी दिखती हैं।",
@@ -178,7 +178,11 @@ export const help: Record<string, string> = {
   "Finished work": "पूरा किया हुआ काम",
   "{button}: the deliveries you have finished.": "{button}: जो डिलीवरी आपने पूरी कर दीं।",
   "{button}: the deliveries you said no to.": "{button}: जिन डिलीवरी के लिए आपने मना किया।",
-  "{button}: your deliveries and cans for today, 7 days and 30 days.": "{button}: आज, 7 दिन और 30 दिन की आपकी डिलीवरी और कैन।",
+  "{button}: money of the orders you delivered and the ones still pending, for any day. Also your cans for 7 and 30 days.": "{button}: किसी भी दिन की दी हुई और बाकी डिलीवरी की रकम। साथ में 7 और 30 दिन की कैन।",
   "Your profile and password": "आपकी प्रोफ़ाइल और पासवर्ड",
   "To change your password, write your old password, then the new password, then the new password again.": "पासवर्ड बदलने के लिए पहले पुराना पासवर्ड लिखें, फिर नया पासवर्ड, फिर नया पासवर्ड दोबारा।",
+  "Also write the vehicle (Auto or Scooty), how many cans it can carry, and the duty time.": "गाड़ी (ऑटो या स्कूटी), कितनी कैन ले जा सकती है और ड्यूटी का समय भी लिखें।",
+  "Customers see the owner's number, not the delivery person's own number.": "ग्राहक को मालिक का नंबर दिखता है, डिलीवरी वाले का अपना नंबर नहीं।",
+  "The best person is already chosen for you. It looks at the number of cans, the time and the vehicle.": "सबसे अच्छा व्यक्ति पहले से चुना हुआ है। यह कैन की गिनती, समय और गाड़ी देखकर चुनता है।",
+  "A list shows who should deliver. The best person is chosen already. You can change it.": "एक सूची दिखती है कि कौन डिलीवरी करे। सबसे अच्छा व्यक्ति पहले से चुना है। आप बदल सकते हैं।",
 };

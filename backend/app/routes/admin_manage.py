@@ -119,7 +119,7 @@ def list_employees():
         q["active"] = a["active"] == "true"
     if a.get("q"):
         pat = regex_contains(a["q"])
-        q["$or"] = [{"full_name": pat}, {"mobile": pat}, {"employee_code": pat}]
+        q["$or"] = [{"full_name": pat}, {"contact_number": pat}, {"employee_code": pat}]
     items, meta = paginate(db().employees, q, [("full_name", 1)], default_per_page=100)
     return ok([admin_svc.employee_view(e) for e in items], meta=meta)
 

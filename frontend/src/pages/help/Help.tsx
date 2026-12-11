@@ -204,6 +204,7 @@ function useAdminTopics(): TopicData[] {
         t("Tap {button}.", { button: q("New orders to approve") }),
         t("Each card shows the name, amount, cans, time and address."),
         t("To say yes, tap the green {button}.", { button: q("Approve order") }),
+        t("A list shows who should deliver. The best person is chosen already. You can change it."),
         t("To say no, tap the red {button}. Write the reason.", { button: q("Reject order") }),
         t("Money not received yet? It asks {ask}. Choose {later} or {cash}.", { ask: q("Approve without money"), later: q("Customer will pay later"), cash: q("Customer pays cash at delivery") }),
         t("The customer says he has paid? The card shows {button}. First go to {payments}.", { button: q("Check money first"), payments: q("Check payments") }),
@@ -235,6 +236,7 @@ function useAdminTopics(): TopicData[] {
         t("Tap {button}.", { button: q("Give deliveries to staff") }),
         t("Tick the deliveries you want to give."),
         t("Tap {button}.", { button: q("Give to delivery person") }),
+        t("The best person is already chosen for you. It looks at the number of cans, the time and the vehicle."),
         t("Choose the person. Then tap {button}.", { button: q("Give to this person") }),
         t("To give it to someone else, tap {button}.", { button: q("Change person") }),
         t("If the person refuses, you get a message. Give it to another person."),
@@ -271,7 +273,9 @@ function useAdminTopics(): TopicData[] {
       steps: [
         t("Tap {button}.", { button: q("Delivery staff") }),
         t("To add a new person, tap {button}.", { button: q("Add person") }),
-        t("Write the name, mobile number, a staff code like EMP005, and a password."),
+        t("Write the name, a small-letter login ID like raju, and a password (at least 4)."),
+        t("Also write the vehicle (Auto or Scooty), how many cans it can carry, and the duty time."),
+        t("Customers see the owner's number, not the delivery person's own number."),
         t("You can change the details or give a new password."),
         t("To stop a person from logging in, turn the login off."),
       ],
@@ -326,7 +330,7 @@ function useEmployeeTopics(): TopicData[] {
       icon: <LogIn size={IC} />, title: t("Log in"),
       steps: [
         t("Tap {button}.", { button: q("Staff login") }),
-        t("Write your mobile number or your staff code (like EMP001), and your password."),
+        t("Write your login ID (small letters, like raju) and your password."),
         t("Forgot your password? Ask the owner."),
       ],
     },
@@ -368,7 +372,7 @@ function useEmployeeTopics(): TopicData[] {
       steps: [
         t("{button}: the deliveries you have finished.", { button: q("Completed") }),
         t("{button}: the deliveries you said no to.", { button: q("Ones I refused") }),
-        t("{button}: your deliveries and cans for today, 7 days and 30 days.", { button: q("My work") }),
+        t("{button}: money of the orders you delivered and the ones still pending, for any day. Also your cans for 7 and 30 days.", { button: q("My work") }),
       ],
     },
     {

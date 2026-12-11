@@ -63,10 +63,10 @@ def test_concurrent_assignment_is_atomic(client, admin, seed):
 def test_employee_management(client, admin, seed):
     r = admin.post("/api/admin/employees", json={"full_name": "New Boy", "mobile": "9777777771", "employee_code": "e77",
                                                  "password": "Password#123", "address": "Jaipur", "joining_date": "2026-01-05"})
-    assert r.status_code == 201 and r.get_json()["data"]["employee_code"] == "E77"
+    assert r.status_code == 201 and r.get_json()["data"]["employee_code"] == "e77"
     dup = admin.post("/api/admin/employees", json={"full_name": "Dup", "mobile": "9777777772", "employee_code": "E77", "password": "Password#123"})
     assert dup.status_code == 409
-    weak = admin.post("/api/admin/employees", json={"full_name": "Weak", "mobile": "9777777773", "employee_code": "E78", "password": "short"})
+    weak = admin.post("/api/admin/employees", json={"full_name": "Weak", "mobile": "9777777773", "employee_code": "e78", "password": "abc"})
     assert weak.status_code == 422
     same_mobile = admin.post("/api/admin/employees", json={"full_name": "Same", "mobile": "9777777771", "employee_code": "E79", "password": "Password#123"})
     assert same_mobile.status_code == 409

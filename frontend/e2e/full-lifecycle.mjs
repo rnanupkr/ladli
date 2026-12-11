@@ -48,13 +48,16 @@ await a.getByText(/marked: money received/i).first().waitFor({ timeout: 5000 });
 step("payment checked");
 await a.goto(BASE + "/admin/approvals");
 await a.locator(".card", { hasText: NAME }).first().getByRole("button", { name: /^approve order$/i }).click();
+await a.locator("[role=dialog] select").selectOption({ label: "Choose later" });   // the next steps give it by hand
+await a.locator("[role=dialog]").getByRole("button", { name: /^yes, approve$/i }).click();
 await a.getByText(/order approved/i).first().waitFor({ timeout: 5000 });
 step("order approved");
 await a.goto(BASE + "/admin/today");
 const row = a.locator("tr", { hasText: NAME });
 await row.getByRole("button", { name: /^give to$/i }).click();
 const dlg = a.locator("[role=dialog]");
-const emp001 = (await dlg.locator("option").allTextContents()).find((o) => o.includes("EMP001"));
+await dlg.locator("option", { hasText: "Ramesh Kumar" }).waitFor({ state: "attached" });
+const emp001 = (await dlg.locator("option").allTextContents()).find((o) => o.includes("Ramesh Kumar"));
 await dlg.locator("select").selectOption({ label: emp001 });
 await dlg.getByRole("button", { name: /give to this person/i }).click();
 await a.getByText(/delivery\(ies\) given/i).first().waitFor({ timeout: 5000 });

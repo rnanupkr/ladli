@@ -22,7 +22,8 @@ def db():
 
 INDEXES = {
     "users": [
-        ([("role", ASCENDING), ("mobile", ASCENDING)], {"unique": True}),
+        # Delivery staff may have no mobile of their own (the owner's number is shown instead).
+        ([("role", ASCENDING), ("mobile", ASCENDING)], {"unique": True, "partialFilterExpression": {"mobile": {"$type": "string"}}}),
         ([("email", ASCENDING)], {}),
         ([("employee_code", ASCENDING)], {}),
         # Optional login name; only documents that actually have one take part in the uniqueness check.
@@ -101,5 +102,11 @@ def ensure_indexes(database):
                 name = database[coll].create_index(keys, **opts)
                 created.append(f"{coll}.{name}")
             except OperationFailure as exc:  # index exists with different options
+                if exc.code in (85, 86):  # IndexOptionsConflict / IndexKeySpecsConflict: replace the old index
+                    old = next((n for n, i in database[coll].index_information().items() if [tuple(k) for k in i["key"]] == [tuple(k) for k in keys]), None)
+                    if old:
+                        database[coll].drop_index(old)
+                        created.append(f"{coll}.{database[coll].create_index(keys, **opts)} (replaced)")
+                        continue
                 raise RuntimeError(f"Index creation failed for {coll} {keys}: {exc}") from exc
     return created

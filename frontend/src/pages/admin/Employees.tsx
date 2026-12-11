@@ -9,12 +9,14 @@ import { EmptyState, ErrorBox, Field, KeyValue, Modal, PageHeader, Spinner, Stat
 import { useDebounced, useFetch } from "../../hooks/useFetch";
 import { useT } from "../../i18n";
 import { get, parseError, post, put } from "../../services/api";
-import { fmtDate, fmtDateTime, inr } from "../../utils/format";
-import { employeeSchema, mobileSchema } from "../../utils/schemas";
+import { fmtDate, fmtDateTime, fmtTime, inr } from "../../utils/format";
+import { employeeSchema, mobileSchema, VEHICLES } from "../../utils/schemas";
 import { ActionsTh, FilterBar } from "./shared";
 
 const editSchema = employeeSchema.omit({ password: true, employee_code: true }).extend({ employment_status: z.enum(["ACTIVE", "ON_LEAVE", "INACTIVE"]) });
 const createSchema = employeeSchema.extend({ employment_status: z.enum(["ACTIVE", "ON_LEAVE", "INACTIVE"]) });
+
+const dutyText = (e: any) => (e.duty_start && e.duty_end ? `${fmtTime(e.duty_start)} - ${fmtTime(e.duty_end)}` : "-");
 
 function StatusOptions() {
   const { t } = useT();
@@ -31,10 +33,13 @@ function EmployeeFormBody({ emp, onClose, onDone }: { emp?: any; onClose: () => 
   const toast = useToast();
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<any>({
     resolver: zodResolver(emp ? editSchema : createSchema) as any,
-    defaultValues: emp ? { full_name: emp.full_name, mobile: emp.mobile, address: emp.address || "", joining_date: emp.joining_date || "", employment_status: emp.employment_status } : { full_name: "", mobile: "", employee_code: "", password: "", address: "", joining_date: "", employment_status: "ACTIVE" },
+    defaultValues: emp
+      ? { full_name: emp.full_name, contact_number: emp.contact_number || "", mobile: emp.mobile || "", duty_start: emp.duty_start || "", duty_end: emp.duty_end || "", vehicle: emp.vehicle || "", capacity: emp.capacity ? String(emp.capacity) : "", address: emp.address || "", joining_date: emp.joining_date || "", employment_status: emp.employment_status }
+      : { full_name: "", employee_code: "", password: "", contact_number: "", mobile: "", duty_start: "", duty_end: "", vehicle: "Auto", capacity: "35", address: "", joining_date: "", employment_status: "ACTIVE" },
   });
   async function submit(v: any) {
-    const body = { ...v, address: v.address || null, joining_date: v.joining_date || null };
+    const body = { ...v, address: v.address || null, joining_date: v.joining_date || null, contact_number: v.contact_number || null, mobile: v.mobile || null,
+      duty_start: v.duty_start || null, duty_end: v.duty_end || null, vehicle: v.vehicle || null, capacity: v.capacity ? Number(v.capacity) : null };
     try {
       if (emp) await put(`/admin/employees/${emp.id}`, body); else await post("/admin/employees", body);
       toast.success(emp ? "Details saved" : "Delivery person added"); onDone(); onClose();
@@ -44,11 +49,22 @@ function EmployeeFormBody({ emp, onClose, onDone }: { emp?: any; onClose: () => 
   return (
     <form className="space-y-3" onSubmit={handleSubmit(submit)} noValidate>
       <Field label="Full name" required error={err("full_name")}><input className="input" {...register("full_name")} /></Field>
+      {!emp && (
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Login ID" required error={err("employee_code")} hint="Small letters, like raju"><input className="input lowercase" autoCapitalize="none" autoCorrect="off" data-raw {...register("employee_code")} /></Field>
+          <Field label="Password" required error={err("password")} hint="At least 4. They can change it later."><input type="password" autoComplete="new-password" className="input" {...register("password")} /></Field>
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Mobile number (for login)" required error={err("mobile")}><PhoneInput {...register("mobile")} /></Field>
-        {!emp && <Field label="Staff code" required error={err("employee_code")} hint="Like EMP005"><input className="input uppercase" {...register("employee_code")} /></Field>}
+        <Field label="Vehicle" error={err("vehicle")}><select className="input" {...register("vehicle")}><option value="">{t("Not set")}</option>{VEHICLES.map((v) => <option key={v} value={v}>{t(v)}</option>)}</select></Field>
+        <Field label="Can carry (cans)" error={err("capacity")} hint="Auto 35, Scooty 4"><input inputMode="numeric" className="input" {...register("capacity")} /></Field>
       </div>
-      {!emp && <Field label="Password" required error={err("password")} hint="Tell this to the person. They can change it later."><input type="password" autoComplete="new-password" className="input" {...register("password")} /></Field>}
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Duty starts" error={err("duty_start")}><input type="time" className="input" {...register("duty_start")} /></Field>
+        <Field label="Duty ends" error={err("duty_end")}><input type="time" className="input" {...register("duty_end")} /></Field>
+      </div>
+      <Field label="Contact number shown to customers" error={err("contact_number")} hint="Leave empty to show the owner's number. The person's own number stays hidden."><PhoneInput {...register("contact_number")} /></Field>
+      <Field label="Person's own mobile (only you see this)" error={err("mobile")}><PhoneInput {...register("mobile")} /></Field>
       <Field label="Address" error={err("address")}><input className="input" {...register("address")} /></Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Joining date"><input type="date" className="input" {...register("joining_date")} /></Field>
@@ -62,12 +78,12 @@ function EmployeeFormBody({ emp, onClose, onDone }: { emp?: any; onClose: () => 
 function ResetPassword({ emp, onClose }: { emp: any | null; onClose: () => void }) {
   const { t } = useT();
   const toast = useToast();
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<any>({ resolver: zodResolver(z.object({ new_password: z.string().min(8, "At least 8 characters") })) as any });
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<any>({ resolver: zodResolver(z.object({ new_password: z.string().min(4, "At least 4 characters") })) as any });
   useEffect(() => { if (!emp) reset({ new_password: "" }); }, [emp, reset]);
   return (
     <Modal open={!!emp} onClose={onClose} title={t("New password - {name}", { name: emp?.full_name || "" })}>
       <form className="space-y-4" noValidate onSubmit={handleSubmit(async (v: any) => { try { await post(`/admin/employees/${emp.id}/reset-password`, v); toast.success("New password set. They must log in again."); onClose(); } catch (e) { toast.error(parseError(e).message); } })}>
-        <Field label="New password" required error={errors.new_password?.message as string} hint="At least 8 letters or numbers. Tell it to the person."><input type="password" autoComplete="new-password" className="input" {...register("new_password")} /></Field>
+        <Field label="New password" required error={errors.new_password?.message as string} hint="At least 4 letters or numbers. Tell it to the person."><input type="password" autoComplete="new-password" className="input" {...register("new_password")} /></Field>
         <div className="flex justify-end gap-2"><button type="button" className="btn-secondary" onClick={onClose}>{t("Cancel")}</button><button className="btn-primary" disabled={isSubmitting}><KeyRound size={16} /> {t("Set new password")}</button></div>
       </form>
     </Modal>
@@ -81,7 +97,7 @@ function EmployeeDetail({ id, onClose }: { id: string | null; onClose: () => voi
     <Modal open={!!id} onClose={onClose} title={data ? data.employee.full_name : "Delivery person"} wide>
       {loading || !data ? <Spinner /> : (
         <div className="space-y-4">
-          <KeyValue items={[["Mobile", data.employee.mobile], ["Status", <StatusBadge key="s" status={data.employee.employment_status} />], ["Joined", data.employee.joining_date ? fmtDate(data.employee.joining_date) : "-"], ["Address", data.employee.address || "-"], ["Staff code", data.employee.employee_code]]} />
+          <KeyValue items={[["Login ID", data.employee.employee_code], ["Vehicle", data.employee.vehicle ? `${data.employee.vehicle}${data.employee.capacity ? ` - ${data.employee.capacity}` : ""}` : "-"], ["Duty time", dutyText(data.employee)], ["Contact shown", data.employee.contact_number || "-"], ["Own mobile", data.employee.mobile || "-"], ["Status", <StatusBadge key="s" status={data.employee.employment_status} />], ["Joined", data.employee.joining_date ? fmtDate(data.employee.joining_date) : "-"], ["Address", data.employee.address || "-"]]} />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <StatCard label="Deliveries in hand" value={data.open_assignments} tone="amber" />
             <StatCard label="Cans today" value={data.workload_today.total_cans} tone="aqua" />
@@ -115,15 +131,15 @@ export default function Employees() {
     <div>
       <PageHeader title="Delivery staff" subtitle="People who deliver water. Add them or change their details here." actions={<button className="btn-primary btn-sm" onClick={() => setForm({ open: true })}><UserPlus size={14} /> {t("Add person")}</button>} />
       <FilterBar>
-        <label><span className="label">{t("Search")}</span><input className="input" placeholder={t("Name, mobile or code")} value={q} onChange={(e) => setQ(e.target.value)} /></label>
+        <label><span className="label">{t("Search")}</span><input className="input" placeholder={t("Name or login ID")} value={q} onChange={(e) => setQ(e.target.value)} /></label>
         <label><span className="label">{t("Status")}</span><select className="input" value={status} onChange={(e) => setStatus(e.target.value)}><option value="">{t("All")}</option><StatusOptions /></select></label>
       </FilterBar>
       {error ? <ErrorBox message={error} onRetry={reload} /> : loading && !data ? <Spinner /> : !data?.length ? <div className="card"><EmptyState title="No delivery staff yet" hint="Add the people who deliver water." /></div> : (
         <div className="card overflow-x-auto">
-          <table className="stack w-full min-w-[760px]"><thead><tr><th className="th">{t("Name")}</th><th className="th">{t("Mobile")}</th><th className="th">{t("Status")}</th><th className="th text-center">{t("In hand")}</th><th className="th">{t("Can log in?")}</th><th className="th">{t("Staff code")}</th><ActionsTh /></tr></thead>
+          <table className="stack w-full min-w-[900px]"><thead><tr><th className="th">{t("Name")}</th><th className="th">{t("Vehicle")}</th><th className="th">{t("Duty time")}</th><th className="th">{t("Status")}</th><th className="th text-center">{t("In hand")}</th><th className="th">{t("Can log in?")}</th><th className="th">{t("Login ID")}</th><ActionsTh /></tr></thead>
             <tbody className="divide-y divide-slate-50">{data.map((e) => (
               <tr key={e.id} className="hover:bg-slate-50">
-                <td className="td"><button className="text-left font-semibold text-brand-700 hover:underline" onClick={() => setDetail(e.id)}>{e.full_name}</button></td><td className="td">{e.mobile}</td>
+                <td className="td"><button className="text-left font-semibold text-brand-700 hover:underline" onClick={() => setDetail(e.id)}>{e.full_name}</button></td><td className="td">{e.vehicle ? `${t(e.vehicle)}${e.capacity ? ` · ${e.capacity}` : ""}` : "-"}</td><td className="td whitespace-nowrap">{dutyText(e)}</td>
                 <td className="td"><StatusBadge status={e.employment_status} /></td><td className="td text-center">{e.open_assignments}</td><td className="td">{e.active ? <span className="text-emerald-700">{t("Yes")}</span> : <span className="text-rose-600">{t("No")}</span>}</td>
                 <td className="td text-xs text-slate-500">{e.employee_code}</td>
                 <td className="td whitespace-nowrap">

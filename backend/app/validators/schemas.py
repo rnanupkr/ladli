@@ -283,11 +283,34 @@ class AreaUpdateIn(Base):
         return _clean(v) if isinstance(v, str) else v
 
 
+VEHICLES = ("Auto", "Scooty", "Bike", "Cycle", "Other")
+Vehicle = Literal["Auto", "Scooty", "Bike", "Cycle", "Other"]
+EMPLOYEE_MIN_PASSWORD = 4
+
+
+def _login_id(value: str) -> str:
+    """Login IDs are all small letters, without spaces."""
+    v = re.sub(r"\s+", "", str(value)).lower()
+    if not re.match(r"^[a-z0-9_\-]{2,20}$", v):
+        raise ValueError("Login ID: 2 to 20 letters or digits")
+    return v
+
+
+LoginId = Annotated[str, AfterValidator(_login_id)]
+
+
 class EmployeeCreateIn(Base):
     full_name: str = Field(min_length=2, max_length=100)
-    mobile: Mobile
-    employee_code: str = Field(min_length=2, max_length=20, pattern=r"^[A-Za-z0-9\-_]+$")
-    password: str = Field(min_length=8, max_length=128)
+    employee_code: LoginId
+    password: str = Field(min_length=EMPLOYEE_MIN_PASSWORD, max_length=128)
+    # Shown to others instead of the person's own number. Empty = the owner's number from Settings.
+    contact_number: Optional[Mobile] = None
+    # The person's private number is optional and only the admin ever sees it.
+    mobile: Optional[Mobile] = None
+    duty_start: Optional[TimeStr] = None
+    duty_end: Optional[TimeStr] = None
+    vehicle: Optional[Vehicle] = None
+    capacity: Optional[int] = Field(default=None, ge=1, le=500)
     address: Optional[str] = Field(default=None, max_length=300)
     joining_date: Optional[date] = None
     employment_status: Literal["ACTIVE", "ON_LEAVE", "INACTIVE"] = "ACTIVE"
@@ -295,17 +318,24 @@ class EmployeeCreateIn(Base):
 
 class EmployeeUpdateIn(Base):
     full_name: Optional[str] = Field(default=None, min_length=2, max_length=100)
+    contact_number: Optional[Mobile] = None
     mobile: Optional[Mobile] = None
+    duty_start: Optional[TimeStr] = None
+    duty_end: Optional[TimeStr] = None
+    vehicle: Optional[Vehicle] = None
+    capacity: Optional[int] = Field(default=None, ge=1, le=500)
     address: Optional[str] = Field(default=None, max_length=300)
     joining_date: Optional[date] = None
     employment_status: Optional[Literal["ACTIVE", "ON_LEAVE", "INACTIVE"]] = None
 
 
 class PasswordResetIn(Base):
-    new_password: str = Field(min_length=8, max_length=128)
+    new_password: str = Field(min_length=EMPLOYEE_MIN_PASSWORD, max_length=128)
 
 
 class OrderConfirmIn(Base):
+    # Optional: give the delivery to this person right when approving.
+    employee_id: Optional[ObjId] = None
     # Without verified payment the admin must explicitly authorise credit / COD.
     authorization: Optional[Literal["CREDIT", "PAY_ON_DELIVERY"]] = None
     reason: Optional[str] = Field(default=None, max_length=500)
@@ -329,6 +359,10 @@ class PaymentRecordIn(Base):
     method: Literal["UPI", "CASH", "BANK", "OTHER"] = "CASH"
     transaction_ref: Optional[str] = Field(default=None, max_length=40)
     note: Optional[str] = Field(default=None, max_length=300)
+
+
+class SuggestIn(Base):
+    delivery_ids: List[ObjId] = Field(min_length=1, max_length=200)
 
 
 class AssignIn(Base):

@@ -22,3 +22,6 @@ backend/uploads/
 uploads/
 *.log
 .DS_Store
+
+# private data files (never commit)
+*.private.json

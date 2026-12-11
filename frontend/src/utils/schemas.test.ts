@@ -62,3 +62,18 @@ describe("other schemas", () => {
     expect(staffLoginSchema.safeParse({ identifier: "EMP001", password: "x" }).success).toBe(true);
   });
 });
+
+describe("employeeSchema", () => {
+  const base = { full_name: "Abhsihek 2", employee_code: " Abhsihek 2 ", password: "7393", contact_number: "98258 78913", mobile: "", vehicle: "Auto", capacity: "35", duty_start: "07:00", duty_end: "21:30" };
+  it("turns the login ID into small letters without spaces and accepts a 4 character password", async () => {
+    const { employeeSchema } = await import("./schemas");
+    const r = employeeSchema.safeParse(base);
+    expect(r.success).toBe(true);
+    if (r.success) { expect(r.data.employee_code).toBe("abhsihek2"); expect(r.data.contact_number).toBe("9825878913"); }
+  });
+  it("rejects a 3 character password and a bad capacity", async () => {
+    const { employeeSchema } = await import("./schemas");
+    expect(employeeSchema.safeParse({ ...base, password: "123" }).success).toBe(false);
+    expect(employeeSchema.safeParse({ ...base, capacity: "900" }).success).toBe(false);
+  });
+});

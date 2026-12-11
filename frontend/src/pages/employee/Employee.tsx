@@ -102,6 +102,10 @@ export function EmployeeDashboard() {
         <StatCard label="Total today" value={d.assigned_today} />
         <StatCard label="Cans today" value={d.total_cans_today} tone="aqua" />
       </div>
+      <Link to="/employee/reports" className="grid grid-cols-2 gap-3" aria-label={t("See money by day")}>
+        <StatCard label="Order value delivered today" value={inr(d.delivered_amount_today || 0)} tone="emerald" />
+        <StatCard label="Order value still to deliver today" value={inr(d.pending_amount_today || 0)} tone="amber" />
+      </Link>
       {d.awaiting_acceptance > 0 && <p className="rounded-xl bg-sky-50 p-3 text-base font-semibold text-sky-900">{t("{n} new delivery(ies). Press Accept or Reject.", { n: d.awaiting_acceptance })}</p>}
       {d.overdue > 0 && <Link to="/employee/deliveries" className="block rounded-xl bg-rose-50 p-3 text-base font-semibold text-rose-800">{t("{n} old delivery(ies) not done yet - tap to see", { n: d.overdue })}</Link>}
       <section>
@@ -194,6 +198,45 @@ const PERIODS = [
   { key: "month", label: "Last 30 days", days: 29 },
 ];
 
+/** Money value of the orders on one day: what is delivered, what is still pending, and the list behind it. */
+function DayMoney() {
+  const { t } = useT();
+  const today = todayIST();
+  const [date, setDate] = useState(today);
+  const { data, loading, error, reload } = useFetch<any>(() => get("/employee/amounts", { date }), [date]);
+  return (
+    <section className="card space-y-3 p-4 sm:p-5">
+      <h2 className="font-semibold">{date === today ? t("Today's money") : t("Money on {date}", { date: fmtDate(date) })}</h2>
+      <div className="grid grid-cols-[auto_1fr_auto] items-end gap-2">
+        <button className="btn-secondary btn-lg" aria-label={t("Day before")} onClick={() => setDate(addDays(date, -1))}>&lt;</button>
+        <Field label="Choose a day"><input type="date" className="input" value={date} max={addDays(today, 30)} onChange={(e) => e.target.value && setDate(e.target.value)} /></Field>
+        <button className="btn-secondary btn-lg" aria-label={t("Day after")} onClick={() => setDate(addDays(date, 1))}>&gt;</button>
+      </div>
+      {error ? <ErrorBox message={error} onRetry={reload} /> : loading && !data ? <Spinner /> : data && (
+        <>
+          <div className="grid grid-cols-2 gap-3">
+            <StatCard label="Delivered" value={inr(data.delivered.amount)} tone="emerald" hint={t("{n} deliveries, {c} cans", { n: data.delivered.count, c: data.delivered.cans })} />
+            <StatCard label="Still to deliver" value={inr(data.pending.amount)} tone="amber" hint={t("{n} deliveries, {c} cans", { n: data.pending.count, c: data.pending.cans })} />
+          </div>
+          {data.deliveries.length === 0 ? <p className="text-base text-slate-500">{t("No deliveries on this day.")}</p> : (
+            <ul className="divide-y divide-slate-100">
+              {data.deliveries.map((d: any) => (
+                <li key={d.id}>
+                  <Link to={`/employee/deliveries/${d.id}`} className="tap flex items-center justify-between gap-2 py-2">
+                    <span className="min-w-0"><b className="block truncate text-base">{d.customer.name}</b><span className="text-sm text-slate-500">{fmtTime(d.delivery_time)} - {t("{n} cans", { n: d.total_cans })} - {inr(d.total_amount)}</span></span>
+                    <StatusBadge status={d.delivery_status} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="text-sm text-slate-500">{t("Delivered so far: {n} deliveries, {amount}.", { n: data.total_so_far.count, amount: inr(data.total_so_far.amount) })} {t(data.note)}</p>
+        </>
+      )}
+    </section>
+  );
+}
+
 export function EmployeeReports() {
   const { t } = useT();
   const [period, setPeriod] = useState(PERIODS[0]);
@@ -204,6 +247,7 @@ export function EmployeeReports() {
   return (
     <div className="space-y-4">
       <PageHeader title="My work" subtitle="How much water you delivered." />
+      <DayMoney />
       <div className="grid grid-cols-3 gap-2" role="group" aria-label={t("Choose days")}>
         {PERIODS.map((p) => <button key={p.key} className={p.key === period.key ? "btn-primary" : "btn-secondary"} aria-pressed={p.key === period.key} onClick={() => setPeriod(p)}>{t(p.label)}</button>)}
       </div>
@@ -230,7 +274,7 @@ export function EmployeeReports() {
   );
 }
 
-const pwSchema = z.object({ current_password: z.string().min(1, "Enter your current password"), new_password: z.string().min(8, "At least 8 characters"), confirm: z.string() }).refine((v) => v.new_password === v.confirm, { path: ["confirm"], message: "Passwords do not match" });
+const pwSchema = z.object({ current_password: z.string().min(1, "Enter your current password"), new_password: z.string().min(4, "At least 4 characters"), confirm: z.string() }).refine((v) => v.new_password === v.confirm, { path: ["confirm"], message: "Passwords do not match" });
 
 export function ChangePassword() {
   const { t } = useT();
@@ -240,7 +284,7 @@ export function ChangePassword() {
     <form className="card space-y-3 p-4 sm:p-5" noValidate onSubmit={handleSubmit(async (v: any) => { try { await post("/auth/change-password", { current_password: v.current_password, new_password: v.new_password }); toast.success("Password changed"); reset(); } catch (e) { toast.error(parseError(e).message); } })}>
       <h2 className="font-semibold">{t("Change password")}</h2>
       <Field label="Old password" error={errors.current_password?.message as string}><input type="password" autoComplete="current-password" className="input" {...register("current_password")} /></Field>
-      <Field label="New password" hint="At least 8 characters" error={errors.new_password?.message as string}><input type="password" autoComplete="new-password" className="input" {...register("new_password")} /></Field>
+      <Field label="New password" hint="At least 4 letters or numbers. Do not tell anyone." error={errors.new_password?.message as string}><input type="password" autoComplete="new-password" className="input" {...register("new_password")} /></Field>
       <Field label="New password again" error={errors.confirm?.message as string}><input type="password" autoComplete="new-password" className="input" {...register("confirm")} /></Field>
       <button className="btn-primary" disabled={isSubmitting}>{t("Change password")}</button>
     </form>
@@ -248,13 +292,14 @@ export function ChangePassword() {
 }
 
 export function EmployeeProfile() {
+  const { t } = useT();
   const { data, loading, error } = useFetch<any>(() => get("/employee/profile"), []);
   if (loading) return <Spinner />;
   if (error || !data) return <ErrorBox message={error || "Unable to load"} />;
   return (
     <div className="space-y-4">
       <PageHeader title="My details" />
-      <div className="card p-4 sm:p-5"><KeyValue items={[["Name", data.full_name], ["Your code", data.employee_code], ["Mobile", data.mobile], ["Status", <StatusBadge key="s" status={data.employment_status} />], ["Working since", data.joining_date ? fmtDate(data.joining_date) : "-"], ["Address", data.address || "-"]]} /></div>
+      <div className="card p-4 sm:p-5"><KeyValue items={[["Name", data.full_name], ["Login ID", data.employee_code], ["Vehicle", data.vehicle ? `${t(data.vehicle)}${data.capacity ? ` - ${t("{n} cans", { n: data.capacity })}` : ""}` : "-"], ["Duty time", data.duty_start && data.duty_end ? `${fmtTime(data.duty_start)} - ${fmtTime(data.duty_end)}` : "-"], ["Contact number", data.contact_number || "-"], ["Status", <StatusBadge key="s" status={data.employment_status} />], ["Working since", data.joining_date ? fmtDate(data.joining_date) : "-"], ["Address", data.address || "-"]]} /></div>
       <ChangePassword />
     </div>
   );

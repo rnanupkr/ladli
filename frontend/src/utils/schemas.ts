@@ -61,7 +61,7 @@ export const subscriptionSchema = z.object({
 });
 
 export const staffLoginSchema = z.object({
-  identifier: z.string().trim().min(3, "Enter your mobile, username, email or employee code"),
+  identifier: z.string().trim().min(2, "Enter your mobile, username, email or employee code"),
   password: z.string().min(1, "Password is required"),
 });
 
@@ -94,11 +94,24 @@ export const changePasswordSchema = (min = 8) => z
 
 export const reasonSchema = z.object({ reason: z.string().trim().min(3, "Please give a reason (at least 3 characters)").max(500) });
 
+export const VEHICLES = ["Auto", "Scooty", "Bike", "Cycle", "Other"] as const;
+const timeOrEmpty = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Choose a time").optional().or(z.literal(""));
+const optionalMobile = z.string().optional().or(z.literal("")).transform((v) => (v ? normalizeMobile(v) : "")).refine((v) => !v || MOBILE_RE.test(v), "Enter a valid 10-digit mobile number");
+
+/** Login IDs are small letters and digits; capitals and spaces typed by mistake are cleaned up. */
+export const loginIdSchema = z.string().transform((v) => v.replace(/\s+/g, "").toLowerCase())
+  .refine((v) => /^[a-z0-9_-]{2,20}$/.test(v), "Login ID: 2 to 20 letters or digits");
+
 export const employeeSchema = z.object({
   full_name: z.string().trim().min(2, "Name is required"),
-  mobile: mobileSchema,
-  employee_code: z.string().trim().min(2, "Employee code is required").regex(/^[A-Za-z0-9\-_]+$/, "Letters, digits, - and _ only"),
-  password: z.string().min(8, "At least 8 characters"),
+  employee_code: loginIdSchema,
+  password: z.string().min(4, "At least 4 characters"),
+  contact_number: optionalMobile,
+  mobile: optionalMobile,
+  duty_start: timeOrEmpty,
+  duty_end: timeOrEmpty,
+  vehicle: z.enum(VEHICLES).optional().or(z.literal("")),
+  capacity: z.string().regex(/^[1-9]\d{0,2}$/, "Capacity: 1 to 500 cans").refine((v) => Number(v) <= 500, "Capacity: 1 to 500 cans").optional().or(z.literal("")),
   address: optionalText(300),
   joining_date: z.string().optional(),
 });

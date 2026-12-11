@@ -230,7 +230,7 @@ export function StaffLogin() {
         <p className="mb-5 text-center text-base text-slate-600">{t("For the owner and delivery staff")}</p>
         {error && <div className="mb-4"><ErrorBox message={error} /></div>}
         <form onSubmit={handleSubmit(submit)} className="space-y-4" noValidate>
-          <Field label="Mobile number or staff code" hint="Username or email also works" required error={(errors as any).identifier?.message}>
+          <Field label="Login ID or mobile number" hint="Username or email also works" required error={(errors as any).identifier?.message}>
             <input className="input" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next" {...register("identifier")} />
           </Field>
           <Field label="Password" required error={(errors as any).password?.message}>
