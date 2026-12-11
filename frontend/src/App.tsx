@@ -100,6 +100,7 @@ export default function App() {
             <Route path="/products" element={<ProductsPage />} />
             <Route path="/order" element={<PlaceOrder />} />
             <Route path="/track" element={<TrackPage />} />
+            <Route path="/track/order/:ref" element={<TrackPage />} />
             <Route path="/track/:token" element={<TrackPage />} />
             <Route path="/login" element={<CustomerAuth mode="login" />} />
             <Route path="/register" element={<CustomerAuth mode="register" />} />

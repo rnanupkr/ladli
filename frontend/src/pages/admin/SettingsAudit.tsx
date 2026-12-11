@@ -3,6 +3,7 @@ import { Ban, Clock, CreditCard, Save, Store } from "lucide-react";
 import { ReactNode, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { PhoneInput } from "../../components/PhoneInput";
 import { useToast } from "../../components/Toast";
 import { EmptyState, ErrorBox, Field, PageHeader, Pagination, Spinner } from "../../components/ui";
 import { useConfig } from "../../context/ConfigContext";
@@ -66,8 +67,8 @@ export function SettingsPage() {
           <Field label="Business name" required error={err("business_name")} hint="Customers see this name."><input className="input" {...register("business_name")} /></Field>
           <Field label="Shop address" error={err("business_address")} hint="Shown to customers on the contact page."><input className="input" {...register("business_address")} /></Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Phone number for customers" error={err("contact_number")} hint="Customers call this number."><input className="input" inputMode="tel" {...register("contact_number")} /></Field>
-            <Field label="WhatsApp number" error={err("whatsapp_number")} hint="10 digits. Customers send messages and payment photos here."><input className="input" inputMode="tel" {...register("whatsapp_number")} /></Field>
+            <Field label="Phone number for customers" error={err("contact_number")} hint="Customers call this number."><PhoneInput digits={13} {...register("contact_number")} /></Field>
+            <Field label="WhatsApp number" error={err("whatsapp_number")} hint="10 digits. Customers send messages and payment photos here."><PhoneInput digits={13} {...register("whatsapp_number")} /></Field>
           </div>
         </SettingsGroup>
         <SettingsGroup icon={<CreditCard size={20} />} title="Getting paid (UPI)">

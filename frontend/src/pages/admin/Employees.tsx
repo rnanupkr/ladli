@@ -3,6 +3,7 @@ import { KeyRound, Lock, Pencil, Unlock, UserPlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { PhoneInput } from "../../components/PhoneInput";
 import { useToast } from "../../components/Toast";
 import { EmptyState, ErrorBox, Field, KeyValue, Modal, PageHeader, Spinner, StatCard, StatusBadge } from "../../components/ui";
 import { useDebounced, useFetch } from "../../hooks/useFetch";
@@ -44,7 +45,7 @@ function EmployeeFormBody({ emp, onClose, onDone }: { emp?: any; onClose: () => 
     <form className="space-y-3" onSubmit={handleSubmit(submit)} noValidate>
       <Field label="Full name" required error={err("full_name")}><input className="input" {...register("full_name")} /></Field>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Mobile number (for login)" required error={err("mobile")}><input className="input" inputMode="numeric" {...register("mobile")} /></Field>
+        <Field label="Mobile number (for login)" required error={err("mobile")}><PhoneInput {...register("mobile")} /></Field>
         {!emp && <Field label="Staff code" required error={err("employee_code")} hint="Like EMP005"><input className="input uppercase" {...register("employee_code")} /></Field>}
       </div>
       {!emp && <Field label="Password" required error={err("password")} hint="Tell this to the person. They can change it later."><input type="password" autoComplete="new-password" className="input" {...register("password")} /></Field>}

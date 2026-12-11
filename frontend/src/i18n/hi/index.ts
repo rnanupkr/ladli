@@ -8,6 +8,7 @@ import { public_ as publicHi, publicPatterns } from "./public";
 import { notificationPatterns, notifications } from "./notifications";
 import { reports } from "./reports";
 import { server, serverPatterns } from "./server";
+import { track } from "./track";
 
-export const hi: Record<string, string> = { ...server, ...notifications, ...reports, ...common, ...publicHi, ...customer, ...admin, ...employee, ...areas, ...help };
+export const hi: Record<string, string> = { ...server, ...notifications, ...reports, ...common, ...publicHi, ...customer, ...admin, ...employee, ...areas, ...track, ...help };
 export const hiPatterns: [RegExp, string][] = [...serverPatterns, ...notificationPatterns, ...publicPatterns];

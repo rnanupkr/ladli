@@ -56,6 +56,20 @@ def place_order():
 
 # ---------------------------------------------------------- guest tracking
 
+@bp.get("/orders/search")
+@limiter.limit("60 per hour; 10 per minute")
+def search_orders():
+    found, more = order_svc.search_by_reference(request.args.get("q", ""))
+    return ok([{k: o.get(k) for k in ("_id", "order_ref", "status", "delivery_status", "delivery_date", "total_cans", "created_at")}
+               for o in found], meta={"more": more})
+
+
+@bp.get("/orders/by-number/<ref>")
+@limiter.limit("120 per hour; 20 per minute")
+def order_by_number(ref):
+    return ok(order_svc.reference_view(order_svc.get_order_by_reference(ref)))
+
+
 @bp.get("/track/<token>")
 def track(token):
     order = order_svc.get_order_by_token(token)

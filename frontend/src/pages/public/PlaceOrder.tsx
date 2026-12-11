@@ -6,6 +6,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { AddressFields, AreaPicker, PaymentPanel, QuantityPicker } from "../../components/forms";
 import { ItemsTable, OrderSummary, OrderTimeline } from "../../components/OrderSummary";
 import SubscriptionForm from "../../components/SubscriptionForm";
+import { PhoneInput } from "../../components/PhoneInput";
 import { useToast } from "../../components/Toast";
 import { ErrorBox, Field, Spinner, StickyCta } from "../../components/ui";
 import { useAuth } from "../../context/AuthContext";
@@ -229,7 +230,7 @@ function OneTimeOrder() {
               <input className={`input ${err.customer?.name ? "input-error" : ""}`} autoComplete="name" enterKeyHint="next" {...register("customer.name")} />
             </Field>
             <Field label="Mobile number" required error={err.customer?.mobile?.message} hint="10 digits. We will call on this number.">
-              <input className={`input text-lg tracking-wider ${err.customer?.mobile ? "input-error" : ""}`} type="tel" inputMode="numeric" pattern="[0-9]*" autoComplete="tel-national" enterKeyHint="next" {...register("customer.mobile")} />
+              <PhoneInput className={`input text-lg tracking-wider ${err.customer?.mobile ? "input-error" : ""}`} enterKeyHint="next" {...register("customer.mobile")} />
             </Field>
           </>
         )}

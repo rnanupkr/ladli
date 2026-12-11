@@ -1,5 +1,6 @@
 """One-time order lifecycle."""
 import hashlib
+import re
 import secrets
 
 from bson import ObjectId
@@ -160,6 +161,46 @@ def tracking_view(order, settings=None):
     view["address_text"] = f"{addr.get('colony')}, {addr.get('city')}"
     view.pop("customer_id", None)
     return view
+
+
+def reference_view(order, settings=None):
+    """Read-only view opened by order number (not by the private link).
+
+    Order numbers can be guessed, so this shows less than the private link: first name only, no street,
+    no payment details, and no buttons to pay or cancel.
+    """
+    view = tracking_view(order, settings)
+    view["customer"] = {"name": (order["customer"]["name"] or "").split(" ")[0], "mobile": None}
+    city = order["address"].get("city")
+    view["address"] = {"city": city}
+    view["address_text"] = city
+    view["show_payment"] = False
+    view["payment"] = None
+    view["payment_submission"] = None
+    view["cancellable"] = False
+    view["cancellation"] = None
+    view["read_only"] = True
+    return view
+
+
+def search_by_reference(text, limit=20):
+    """Orders whose number contains ``text`` (at least 3 letters/digits).  Returns (orders, has_more)."""
+    q = re.sub(r"[^A-Za-z0-9]", "", text or "").upper()[:30]
+    if len(q) < 3:
+        raise ApiError("SEARCH_TOO_SHORT", "Write at least 3 letters or digits of the order number", 422)
+    # Order numbers look like LE-20261211-000001; ignore the dashes the customer may or may not type.
+    pattern = "".join(re.escape(c) + "-?" for c in q[:-1]) + re.escape(q[-1])
+    found = list(db().orders.find({"order_ref": {"$regex": pattern, "$options": "i"}},
+                                  {"order_ref": 1, "status": 1, "delivery_status": 1, "delivery_date": 1,
+                                   "total_cans": 1, "created_at": 1}).sort("created_at", -1).limit(limit + 1))
+    return found[:limit], len(found) > limit
+
+
+def get_order_by_reference(ref):
+    order = db().orders.find_one({"order_ref": (ref or "").strip().upper()})
+    if not order:
+        raise not_found("Order")
+    return order
 
 
 def admin_view(order):

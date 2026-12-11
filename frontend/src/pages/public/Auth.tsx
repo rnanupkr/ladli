@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Logo } from "../../components/Logo";
+import { PhoneInput } from "../../components/PhoneInput";
 import { ErrorBox, Field } from "../../components/ui";
 import { useAuth } from "../../context/AuthContext";
 import { useConfig } from "../../context/ConfigContext";
@@ -71,7 +72,7 @@ function CustomerPasswordAuth({ mode }: { mode: "login" | "register" }) {
           ) : (
             <>
               <Field label="Mobile number" required error={(errors as any).mobile?.message}>
-                <input className="input" type="tel" inputMode="numeric" autoComplete="tel-national" enterKeyHint="next" {...register("mobile")} />
+                <PhoneInput enterKeyHint="next" {...register("mobile")} />
               </Field>
               <details className="rounded-xl border border-slate-200 px-3 py-1" open={!!((errors as any).username || (errors as any).email)}>
                 <summary className="flex min-h-[44px] cursor-pointer items-center text-base font-semibold text-brand-700">{t("More (optional)")}</summary>
@@ -170,7 +171,7 @@ function CustomerOtpAuth({ mode }: { mode: "login" | "register" }) {
               </Field>
             )}
             <Field label="Mobile number" required error={(detailsForm.formState.errors as any).mobile?.message}>
-              <input className="input" type="tel" inputMode="numeric" autoComplete="tel-national" enterKeyHint="next" {...detailsForm.register("mobile")} />
+              <PhoneInput enterKeyHint="next" {...detailsForm.register("mobile")} />
             </Field>
             {mode === "register" && (
               <Field label="Email (optional)" error={(detailsForm.formState.errors as any).email?.message}>

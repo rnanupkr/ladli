@@ -55,20 +55,24 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   );
 }
 
+/** Plain form controls (and our PhoneInput) get the label linked to them. */
+const isControl = (type: unknown) =>
+  (typeof type === "string" && ["input", "select", "textarea"].includes(type)) || (type as any)?.displayName === "PhoneInput" || (type as any)?.render?.name === "PhoneInput";
+
 export function Field({ label, error, hint, required, children }: { label: string; error?: string; hint?: string; required?: boolean; children: ReactNode }) {
   const { t } = useT();
   const id = useId();
   const noteId = `${id}-note`;
   // Associate the label (and hint / error text) with the single form control inside.
   const control =
-    isValidElement(children) && typeof children.type === "string" && ["input", "select", "textarea"].includes(children.type)
+    isValidElement(children) && isControl(children.type)
       ? cloneElement(children as ReactElement<any>, {
           id: (children.props as any).id || id,
           "aria-invalid": error ? true : undefined,
           "aria-describedby": error || hint ? noteId : undefined,
         })
       : children;
-  const forId = isValidElement(children) && typeof children.type === "string" ? ((children.props as any).id || id) : undefined;
+  const forId = isValidElement(children) && isControl(children.type) ? ((children.props as any).id || id) : undefined;
   return (
     <div>
       <label className="label" htmlFor={forId}>

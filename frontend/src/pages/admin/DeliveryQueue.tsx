@@ -1,6 +1,7 @@
 import { Banknote, Info, LayoutGrid, MapPin, RefreshCw, Rows3, UserCheck, XCircle } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ReasonDialog } from "../../components/forms";
+import { PhoneInput } from "../../components/PhoneInput";
 import { useToast } from "../../components/Toast";
 import { EmptyState, ErrorBox, Modal, PageHeader, Pagination, Spinner, StatCard, StatusBadge, KeyValue, statusLabel } from "../../components/ui";
 import { useConfig } from "../../context/ConfigContext";
@@ -112,7 +113,7 @@ export default function DeliveryQueue({ mode }: { mode: Mode }) {
           </>
         )}
         <label><span className="label">{t("Customer")}</span><input className="input" value={f.customer} onChange={(e) => set("customer", e.target.value)} placeholder={t("Name")} /></label>
-        <label><span className="label">{t("Mobile")}</span><input className="input" value={f.mobile} onChange={(e) => set("mobile", e.target.value)} inputMode="numeric" /></label>
+        <label><span className="label">{t("Mobile")}</span><PhoneInput value={f.mobile} onChange={(e) => set("mobile", e.target.value)} /></label>
         <label><span className="label">{t("Colony / area")}</span><input className="input" value={f.colony} onChange={(e) => set("colony", e.target.value)} /></label>
         <label><span className="label">{t("Delivery person")}</span><select className="input" value={f.employee_id} onChange={(e) => set("employee_id", e.target.value)}><option value="">{t("All")}</option>{employees.map((e) => <option key={e.id} value={e.id}>{e.full_name}</option>)}</select></label>
         <label><span className="label">{t("Water type")}</span><select className="input" value={f.product_id} onChange={(e) => set("product_id", e.target.value)}><option value="">{t("All")}</option>{products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
