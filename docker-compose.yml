@@ -1,0 +1,81 @@
+# Laadli Enterprises - runs anywhere Docker runs (EC2, another cloud, a laptop).
+#
+#   cp docker.env.example .env   # then edit, or run ./deployment/docker/first-run.sh which does it for you
+#   docker compose up -d --build
+#
+# Only the "web" container publishes a port (HOST_PORT, default 5173).  The API and the scheduler are
+# reachable only from inside the Docker network.  All containers restart automatically (also after a reboot).
+name: laadli
+
+x-backend: &backend
+  build: ./backend
+  image: laadli-backend:latest
+  env_file: .env
+  environment:
+    APP_ENV: production
+    UPLOAD_DIR: /data/uploads
+    GUNICORN_BIND: 0.0.0.0:8000
+    TRUSTED_PROXY_COUNT: "1"
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" }
+
+services:
+  # One-shot: verifies the database connection, creates indexes and default settings (idempotent).
+  init:
+    <<: *backend
+    command: ["sh", "-c", "python -m scripts.check_db && python -m scripts.init_db"]
+    restart: "no"
+
+  api:
+    <<: *backend
+    command: ["gunicorn", "-c", "gunicorn.conf.py", "wsgi:app"]
+    environment:
+      APP_ENV: production
+      UPLOAD_DIR: /data/uploads
+      GUNICORN_BIND: 0.0.0.0:8000
+      GUNICORN_WORKERS: ${GUNICORN_WORKERS:-2}
+      TRUSTED_PROXY_COUNT: "1"
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+  scheduler:
+    <<: *backend
+    command: ["python", "-m", "app.scheduler.runner"]
+    healthcheck:
+      disable: true
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+  web:
+    build: ./frontend
+    image: laadli-web:latest
+    restart: unless-stopped
+    ports:
+      - "${HOST_PORT:-5173}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  # Optional self-hosted database (use instead of Atlas):  docker compose --profile localdb up -d
+  # then set MONGO_URI=mongodb://mongo:27017 in .env.
+  mongo:
+    image: mongo:7
+    profiles: ["localdb"]
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+
+volumes:
+  uploads:
+  mongo-data:

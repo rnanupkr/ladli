@@ -1,0 +1,62 @@
+import { Download } from "lucide-react";
+import { ReactNode, useState } from "react";
+import { useToast } from "./Toast";
+import { EmptyState, ErrorBox, Spinner } from "./ui";
+import { downloadCsv, get, parseError } from "../services/api";
+import { addDays, fmtDate, inr, todayIST } from "../utils/format";
+
+export interface ReportResult {
+  title: string;
+  columns: { key: string; label: string; type: string }[];
+  rows: Record<string, any>[];
+  totals: Record<string, any>;
+  filters: { start_date: string; end_date: string };
+}
+
+function cell(v: any, type: string, key: string) {
+  if (v === null || v === undefined || v === "") return "-";
+  if (type === "money") return inr(v);
+  if (type === "int") return String(v);
+  if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) return fmtDate(v);
+  return String(v).replace(/_/g, " ");
+}
+
+/** Date-range report runner with table output and CSV export. */
+export default function ReportTable({ endpoint, csvName, extra, extraParams }: { endpoint: string; csvName: string; extra?: ReactNode; extraParams?: Record<string, string> }) {
+  const toast = useToast();
+  const [range, setRange] = useState({ start_date: addDays(todayIST(), -29), end_date: todayIST() });
+  const [result, setResult] = useState<ReportResult | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const params = { ...range, ...(extraParams || {}) };
+
+  async function run() {
+    setLoading(true); setError(null);
+    try { setResult((await get<ReportResult>(endpoint, params)).data); } catch (e) { setError(parseError(e).message); setResult(null); } finally { setLoading(false); }
+  }
+  async function csv() {
+    try { await downloadCsv(endpoint, params, `${csvName}_${range.start_date}_${range.end_date}.csv`); } catch (e) { toast.error(parseError(e).message); }
+  }
+  return (
+    <div>
+      <div className="card mb-4 grid gap-3 p-3 sm:grid-cols-2 lg:grid-cols-4">
+        <label><span className="label">From</span><input type="date" className="input" value={range.start_date} onChange={(e) => setRange({ ...range, start_date: e.target.value })} /></label>
+        <label><span className="label">To</span><input type="date" className="input" value={range.end_date} onChange={(e) => setRange({ ...range, end_date: e.target.value })} /></label>
+        {extra}
+        <div className="flex items-end gap-2"><button className="btn-primary" onClick={run} disabled={loading}>Run report</button><button className="btn-secondary" onClick={csv} disabled={loading}><Download size={14} /> CSV</button></div>
+      </div>
+      {error ? <ErrorBox message={error} /> : loading ? <Spinner /> : !result ? <div className="card"><EmptyState title="Choose a period and run the report" /></div> : result.rows.length === 0 ? <div className="card"><EmptyState title="No data for this period" /></div> : (
+        <div className="card overflow-x-auto">
+          <div className="border-b border-slate-100 px-4 py-3"><h2 className="font-semibold">{result.title}</h2><p className="text-xs text-slate-500">{fmtDate(result.filters.start_date)} to {fmtDate(result.filters.end_date)} - {result.rows.length} row(s)</p></div>
+          <table className="w-full">
+            <thead><tr>{result.columns.map((c) => <th key={c.key} className={`th ${c.type !== "text" ? "text-right" : ""}`}>{c.label}</th>)}</tr></thead>
+            <tbody className="divide-y divide-slate-50">{result.rows.map((r, i) => <tr key={i}>{result.columns.map((c) => <td key={c.key} className={`td ${c.type !== "text" ? "text-right" : ""}`}>{cell(r[c.key], c.type, c.key)}</td>)}</tr>)}</tbody>
+            {result.totals && Object.keys(result.totals).length > 0 && (
+              <tfoot><tr className="bg-slate-50 font-semibold">{result.columns.map((c, i) => <td key={c.key} className={`td ${c.type !== "text" ? "text-right" : ""}`}>{i === 0 ? "Total" : result.totals[c.key] !== undefined ? cell(result.totals[c.key], c.type, c.key) : ""}</td>)}</tr></tfoot>
+            )}
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}

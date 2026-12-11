@@ -1,0 +1,19 @@
+# systemd unit: (re)creates the Docker Compose stack at boot.  Docker's own restart policy
+# (restart: unless-stopped) already brings containers back; this unit also covers a missing container
+# and gives you:  systemctl status laadli   /   sudo systemctl restart laadli
+[Unit]
+Description=Laadli Enterprises (Docker Compose)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=@APP_DIR@
+ExecStart=/bin/bash -c 'P=""; grep -q "^MONGO_URI=\\"\\?mongodb://mongo:" .env && P="--profile localdb"; exec /usr/bin/docker compose $P up -d --no-build'
+ExecStop=/usr/bin/docker compose stop
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

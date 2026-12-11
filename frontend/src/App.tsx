@@ -1,0 +1,147 @@
+import { BarChart3, CalendarClock, CheckCircle2, ClipboardCheck, CreditCard, Droplets, FileText, Home, LayoutDashboard, ListChecks, MapPin, Repeat, Settings, ShieldCheck, ShoppingBag, Truck, User, UserCheck, Users, XCircle } from "lucide-react";
+import { Component, lazy, ReactNode, Suspense } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
+import { ErrorBox, Spinner } from "./components/ui";
+import AppShell, { NavItem } from "./layouts/AppShell";
+import PublicLayout from "./layouts/PublicLayout";
+import { RequireRole } from "./routes/guards";
+import ContactPage from "./pages/public/Contact";
+import HomePage from "./pages/public/Home";
+import PlaceOrder from "./pages/public/PlaceOrder";
+import ProductsPage from "./pages/public/Products";
+import TrackPage from "./pages/public/Track";
+import { CustomerAuth, StaffLogin } from "./pages/public/Auth";
+import { CustomerDashboard, MyAddresses, MyOrders, MyProfile, OrderDetails } from "./pages/customer/Account";
+import { MySubscriptions, NewSubscription, SubscriptionDetails } from "./pages/customer/Subscriptions";
+
+// Admin and employee portals are only needed by staff, so they load on demand.
+const DeliveryQueue = lazy(() => import("./pages/admin/DeliveryQueue"));
+const AdminDashboard = lazy(() => import("./pages/admin/Dashboard"));
+const OrdersPage = lazy(() => import("./pages/admin/Orders").then((m) => ({ default: m.OrdersPage })));
+const PendingApprovals = lazy(() => import("./pages/admin/Orders").then((m) => ({ default: m.PendingApprovals })));
+const AdminSubscriptions = lazy(() => import("./pages/admin/Subscriptions"));
+const Employees = lazy(() => import("./pages/admin/Employees"));
+const Customers = lazy(() => import("./pages/admin/Customers"));
+const AdminProducts = lazy(() => import("./pages/admin/Products"));
+const Payments = lazy(() => import("./pages/admin/Payments"));
+const Reports = lazy(() => import("./pages/admin/Reports"));
+const SettingsPage = lazy(() => import("./pages/admin/SettingsAudit").then((m) => ({ default: m.SettingsPage })));
+const AuditLogs = lazy(() => import("./pages/admin/SettingsAudit").then((m) => ({ default: m.AuditLogs })));
+const E = (name: string) => lazy(() => import("./pages/employee/Employee").then((m: any) => ({ default: m[name] })));
+const EmployeeDashboard = E("EmployeeDashboard");
+const MyDeliveries = E("MyDeliveries");
+const EmployeeDeliveryDetails = E("EmployeeDeliveryDetails");
+const CompletedDeliveries = E("CompletedDeliveries");
+const RejectedAssignments = E("RejectedAssignments");
+const EmployeeReports = E("EmployeeReports");
+const EmployeeProfile = E("EmployeeProfile");
+
+const sz = 18;
+const adminNav: NavItem[] = [
+  { to: "/admin/today", label: "Today's deliveries", icon: <Truck size={sz} /> },
+  { to: "/admin/dashboard", label: "Dashboard", icon: <LayoutDashboard size={sz} /> },
+  { to: "/admin/approvals", label: "Pending approvals", icon: <ClipboardCheck size={sz} /> },
+  { to: "/admin/orders", label: "Orders", icon: <ShoppingBag size={sz} /> },
+  { to: "/admin/future", label: "Future deliveries", icon: <CalendarClock size={sz} /> },
+  { to: "/admin/assignment", label: "Delivery assignment", icon: <UserCheck size={sz} /> },
+  { to: "/admin/subscriptions", label: "Subscriptions", icon: <Repeat size={sz} /> },
+  { to: "/admin/payments", label: "Payments", icon: <CreditCard size={sz} /> },
+  { to: "/admin/employees", label: "Employees", icon: <Users size={sz} /> },
+  { to: "/admin/customers", label: "Customers", icon: <User size={sz} /> },
+  { to: "/admin/products", label: "Products & pricing", icon: <Droplets size={sz} /> },
+  { to: "/admin/reports", label: "Reports", icon: <BarChart3 size={sz} /> },
+  { to: "/admin/settings", label: "Settings", icon: <Settings size={sz} /> },
+  { to: "/admin/audit", label: "Audit log", icon: <ShieldCheck size={sz} /> },
+];
+const employeeNav: NavItem[] = [
+  { to: "/employee", label: "Home", icon: <Home size={20} />, end: true },
+  { to: "/employee/deliveries", label: "Assigned", icon: <ListChecks size={20} /> },
+  { to: "/employee/completed", label: "Completed", icon: <CheckCircle2 size={20} /> },
+  { to: "/employee/reports", label: "Reports", icon: <FileText size={20} /> },
+  { to: "/employee/profile", label: "Profile", icon: <User size={20} /> },
+];
+const customerNav: NavItem[] = [
+  { to: "/account", label: "Overview", icon: <Home size={sz} />, end: true },
+  { to: "/account/orders", label: "My orders", icon: <ShoppingBag size={sz} /> },
+  { to: "/account/subscriptions", label: "Subscriptions", icon: <Repeat size={sz} /> },
+  { to: "/account/addresses", label: "Addresses", icon: <MapPin size={sz} /> },
+  { to: "/account/profile", label: "Profile", icon: <User size={sz} /> },
+];
+
+class Boundary extends Component<{ children: ReactNode }, { err: Error | null }> {
+  state = { err: null as Error | null };
+  static getDerivedStateFromError(err: Error) { return { err }; }
+  render() { return this.state.err ? <div className="p-6"><ErrorBox message="Something went wrong loading this page. Please refresh." /></div> : this.props.children; }
+}
+
+function NotFound() {
+  return <div className="mx-auto max-w-md p-10 text-center"><h1 className="text-3xl font-bold">Page not found</h1><p className="mt-2 text-slate-500">The page you are looking for does not exist.</p><a href="/" className="btn-primary mt-5 inline-flex">Go to home</a></div>;
+}
+
+export default function App() {
+  return (
+    <Boundary>
+      <Suspense fallback={<Spinner />}>
+        <Routes>
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/products" element={<ProductsPage />} />
+            <Route path="/order" element={<PlaceOrder />} />
+            <Route path="/track" element={<TrackPage />} />
+            <Route path="/track/:token" element={<TrackPage />} />
+            <Route path="/login" element={<CustomerAuth mode="login" />} />
+            <Route path="/register" element={<CustomerAuth mode="register" />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/staff" element={<StaffLogin />} />
+          </Route>
+
+          <Route element={<RequireRole role="customer" />}>
+            <Route path="/account" element={<AppShell items={customerNav} area="customer" />}>
+              <Route index element={<CustomerDashboard />} />
+              <Route path="orders" element={<MyOrders />} />
+              <Route path="orders/:id" element={<OrderDetails />} />
+              <Route path="addresses" element={<MyAddresses />} />
+              <Route path="subscriptions" element={<MySubscriptions />} />
+              <Route path="subscriptions/new" element={<NewSubscription />} />
+              <Route path="subscriptions/:id" element={<SubscriptionDetails />} />
+              <Route path="profile" element={<MyProfile />} />
+            </Route>
+          </Route>
+
+          <Route element={<RequireRole role="admin" />}>
+            <Route path="/admin" element={<AppShell items={adminNav} area="admin" bell />}>
+              <Route index element={<Navigate to="today" replace />} />
+              <Route path="today" element={<DeliveryQueue mode="today" />} />
+              <Route path="future" element={<DeliveryQueue mode="future" />} />
+              <Route path="assignment" element={<DeliveryQueue mode="assignment" />} />
+              <Route path="dashboard" element={<AdminDashboard />} />
+              <Route path="orders" element={<OrdersPage />} />
+              <Route path="approvals" element={<PendingApprovals />} />
+              <Route path="subscriptions" element={<AdminSubscriptions />} />
+              <Route path="employees" element={<Employees />} />
+              <Route path="customers" element={<Customers />} />
+              <Route path="products" element={<AdminProducts />} />
+              <Route path="payments" element={<Payments />} />
+              <Route path="reports" element={<Reports />} />
+              <Route path="settings" element={<SettingsPage />} />
+              <Route path="audit" element={<AuditLogs />} />
+            </Route>
+          </Route>
+
+          <Route element={<RequireRole role="employee" />}>
+            <Route path="/employee" element={<AppShell items={employeeNav} area="employee" bell />}>
+              <Route index element={<EmployeeDashboard />} />
+              <Route path="deliveries" element={<MyDeliveries />} />
+              <Route path="deliveries/:id" element={<EmployeeDeliveryDetails />} />
+              <Route path="completed" element={<CompletedDeliveries />} />
+              <Route path="rejected" element={<RejectedAssignments />} />
+              <Route path="reports" element={<EmployeeReports />} />
+              <Route path="profile" element={<EmployeeProfile />} />
+            </Route>
+          </Route>
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
+    </Boundary>
+  );
+}

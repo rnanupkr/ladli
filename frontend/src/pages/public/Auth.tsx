@@ -1,0 +1,143 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { Logo } from "../../components/Logo";
+import { ErrorBox, Field } from "../../components/ui";
+import { useAuth } from "../../context/AuthContext";
+import { homeFor } from "../../routes/guards";
+import { parseError, post } from "../../services/api";
+import { otpVerifySchema, registerSchema, staffLoginSchema, otpRequestSchema } from "../../utils/schemas";
+
+function safeNext(next: string | null, fallback: string) {
+  return next && next.startsWith("/") && !next.startsWith("//") ? next : fallback;
+}
+
+/** Customer login / registration with mobile OTP. */
+export function CustomerAuth({ mode }: { mode: "login" | "register" }) {
+  const [params] = useSearchParams();
+  const next = safeNext(params.get("next"), "/account");
+  const { user, completeSession } = useAuth();
+  const nav = useNavigate();
+  const [stage, setStage] = useState<"details" | "otp">("details");
+  const [info, setInfo] = useState<any>(null);
+  const [mobile, setMobile] = useState("");
+  const [profile, setProfile] = useState<{ name?: string; email?: string }>({});
+  const [error, setError] = useState<string | null>(null);
+
+  const detailsForm = useForm<any>({ resolver: zodResolver(mode === "register" ? registerSchema : otpRequestSchema) as any });
+  const otpForm = useForm<any>({ resolver: zodResolver(otpVerifySchema) as any });
+
+  if (user) return <Navigate to={user.role === "customer" ? next : homeFor(user.role)} replace />;
+
+  async function sendOtp(v: any) {
+    setError(null);
+    try {
+      const { data } = await post("/auth/customer/otp/request", { mobile: v.mobile, purpose: mode });
+      setMobile(v.mobile);
+      setProfile({ name: v.name, email: v.email || undefined });
+      setInfo(data);
+      setStage("otp");
+    } catch (e) {
+      setError(parseError(e).message);
+    }
+  }
+  async function verify(v: any) {
+    setError(null);
+    try {
+      const { data } = await post("/auth/customer/otp/verify", { mobile, otp: v.otp, purpose: mode, ...(mode === "register" ? { name: profile.name, email: profile.email || null } : {}) });
+      completeSession(data);
+      nav(next, { replace: true });
+    } catch (e) {
+      setError(parseError(e).message);
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-md px-4 py-10">
+      <div className="card p-6">
+        <div className="mb-5 flex justify-center"><Logo /></div>
+        <h1 className="text-center text-xl font-bold">{mode === "login" ? "Customer login" : "Create your account"}</h1>
+        <p className="mb-5 text-center text-sm text-slate-500">{mode === "login" ? "Log in with your mobile number - no password needed." : "Registration is optional. You can always order as a guest."}</p>
+        {error && <div className="mb-4"><ErrorBox message={error} /></div>}
+        {stage === "details" ? (
+          <form onSubmit={detailsForm.handleSubmit(sendOtp)} className="space-y-4" noValidate>
+            {mode === "register" && (
+              <Field label="Full name" required error={(detailsForm.formState.errors as any).name?.message}>
+                <input className="input" autoComplete="name" {...detailsForm.register("name")} />
+              </Field>
+            )}
+            <Field label="Mobile number" required error={(detailsForm.formState.errors as any).mobile?.message}>
+              <input className="input" inputMode="tel" autoComplete="tel" {...detailsForm.register("mobile")} />
+            </Field>
+            {mode === "register" && (
+              <Field label="Email (optional)" error={(detailsForm.formState.errors as any).email?.message}>
+                <input className="input" type="email" autoComplete="email" {...detailsForm.register("email")} />
+              </Field>
+            )}
+            <button className="btn-primary w-full" disabled={detailsForm.formState.isSubmitting}>{detailsForm.formState.isSubmitting ? "Sending..." : "Send OTP"}</button>
+          </form>
+        ) : (
+          <form onSubmit={otpForm.handleSubmit(verify)} className="space-y-4" noValidate>
+            <p className="text-sm text-slate-600">Enter the 6-digit OTP sent to <b>{mobile}</b>.</p>
+            {info?.dev_otp && (
+              <div className="rounded-xl border border-dashed border-amber-400 bg-amber-50 p-3 text-sm text-amber-900">
+                <p className="font-bold">DEVELOPMENT MODE</p>
+                <p>{info.dev_notice}</p>
+                <p className="mt-1">OTP: <b className="font-mono text-base">{info.dev_otp}</b> <button type="button" className="ml-2 underline" onClick={() => otpForm.setValue("otp", info.dev_otp)}>fill</button></p>
+              </div>
+            )}
+            <Field label="OTP" required error={(otpForm.formState.errors as any).otp?.message}>
+              <input className="input text-center text-lg tracking-[0.5em]" inputMode="numeric" maxLength={6} autoComplete="one-time-code" {...otpForm.register("otp")} />
+            </Field>
+            <button className="btn-primary w-full" disabled={otpForm.formState.isSubmitting}>{otpForm.formState.isSubmitting ? "Verifying..." : mode === "login" ? "Log in" : "Verify and register"}</button>
+            <button type="button" className="btn-ghost w-full" onClick={() => { setStage("details"); setError(null); }}>Change number</button>
+          </form>
+        )}
+        <p className="mt-5 text-center text-sm text-slate-500">
+          {mode === "login" ? <>New here? <Link className="font-semibold text-brand-700" to="/register">Create an account</Link></> : <>Already registered? <Link className="font-semibold text-brand-700" to="/login">Log in</Link></>}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** Admin / delivery employee login (password). */
+export function StaffLogin() {
+  const { user, loginStaff } = useAuth();
+  const loc = useLocation();
+  const nav = useNavigate();
+  const [error, setError] = useState<string | null>(null);
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<any>({ resolver: zodResolver(staffLoginSchema) as any });
+  if (user && user.role !== "customer") return <Navigate to={homeFor(user.role)} replace />;
+  async function submit(v: any) {
+    setError(null);
+    try {
+      const u = await loginStaff(v.identifier, v.password);
+      const from = (loc.state as any)?.from;
+      nav(from && from.startsWith(`/${u.role}`) ? from : homeFor(u.role), { replace: true });
+    } catch (e) {
+      setError(parseError(e).message);
+    }
+  }
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-brand-700 to-aqua-600 px-4">
+      <div className="card w-full max-w-sm p-6">
+        <div className="mb-5 flex justify-center"><Logo /></div>
+        <h1 className="text-center text-xl font-bold">Staff login</h1>
+        <p className="mb-5 text-center text-sm text-slate-500">Administrators and delivery employees</p>
+        {error && <div className="mb-4"><ErrorBox message={error} /></div>}
+        <form onSubmit={handleSubmit(submit)} className="space-y-4" noValidate>
+          <Field label="Mobile, email or employee code" required error={(errors as any).identifier?.message}>
+            <input className="input" autoComplete="username" {...register("identifier")} />
+          </Field>
+          <Field label="Password" required error={(errors as any).password?.message}>
+            <input type="password" className="input" autoComplete="current-password" {...register("password")} />
+          </Field>
+          <button className="btn-primary w-full" disabled={isSubmitting}>{isSubmitting ? "Signing in..." : "Sign in"}</button>
+        </form>
+        <p className="mt-4 text-center text-sm"><Link to="/" className="text-slate-500 hover:text-brand-700">Back to website</Link></p>
+      </div>
+    </div>
+  );
+}

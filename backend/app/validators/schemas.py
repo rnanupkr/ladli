@@ -1,0 +1,344 @@
+"""Pydantic request schemas.  All API input passes through these."""
+import re
+from datetime import date
+from typing import Annotated, List, Literal, Optional
+
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator
+
+# ---------------------------------------------------------------- primitives
+
+MOBILE_RE = re.compile(r"^[6-9]\d{9}$")
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+
+
+def normalize_mobile(value: str) -> str:
+    digits = re.sub(r"[\s\-()]", "", str(value))
+    if digits.startswith("+91"):
+        digits = digits[3:]
+    elif digits.startswith("91") and len(digits) == 12:
+        digits = digits[2:]
+    elif digits.startswith("0") and len(digits) == 11:
+        digits = digits[1:]
+    if not MOBILE_RE.match(digits):
+        raise ValueError("Enter a valid 10-digit Indian mobile number")
+    return digits
+
+
+def _clean(value: str) -> str:
+    return re.sub(r"\s+", " ", value).strip()
+
+
+def _email(value: Optional[str]) -> Optional[str]:
+    if value is None or str(value).strip() == "":
+        return None
+    value = str(value).strip().lower()
+    if not EMAIL_RE.match(value) or len(value) > 120:
+        raise ValueError("Enter a valid email address")
+    return value
+
+
+def _time(value: str) -> str:
+    if not TIME_RE.match(str(value)):
+        raise ValueError("Time must be in HH:MM (24-hour) format")
+    return str(value)
+
+
+Mobile = Annotated[str, AfterValidator(normalize_mobile)]
+Email = Annotated[Optional[str], AfterValidator(_email)]
+TimeStr = Annotated[str, AfterValidator(_time)]
+ObjId = Annotated[str, Field(min_length=24, max_length=24, pattern=r"^[0-9a-fA-F]{24}$")]
+
+
+class Base(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+# ---------------------------------------------------------------- shared
+
+class AddressIn(Base):
+    house_no: str = Field(min_length=1, max_length=50)
+    colony: str = Field(min_length=2, max_length=120)
+    floor: str = Field(min_length=1, max_length=20)
+    building: Optional[str] = Field(default=None, max_length=120)
+    landmark: Optional[str] = Field(default=None, max_length=160)
+    city: str = Field(default="Jaipur", min_length=2, max_length=60)
+    pincode: Optional[str] = Field(default=None)
+
+    @field_validator("house_no", "colony", "floor", "building", "landmark", "city", mode="before")
+    @classmethod
+    def clean(cls, v):
+        return _clean(v) if isinstance(v, str) else v
+
+    @field_validator("pincode")
+    @classmethod
+    def pin(cls, v):
+        if v in (None, ""):
+            return None
+        if not re.match(r"^\d{6}$", v):
+            raise ValueError("PIN code must be 6 digits")
+        return v
+
+    @field_validator("building", "landmark")
+    @classmethod
+    def empty_to_none(cls, v):
+        return v or None
+
+
+class SavedAddressIn(AddressIn):
+    label: str = Field(default="Home", min_length=1, max_length=40)
+    is_default: bool = False
+
+
+class CustomerIn(Base):
+    name: str = Field(min_length=2, max_length=100)
+    mobile: Mobile
+    email: Email = None
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def clean_name(cls, v):
+        return _clean(v) if isinstance(v, str) else v
+
+
+class ItemIn(Base):
+    product_id: ObjId
+    quantity: int = Field(ge=1, le=500)
+
+
+# ---------------------------------------------------------------- orders
+
+class OrderCreateIn(Base):
+    customer: CustomerIn
+    address: AddressIn
+    items: List[ItemIn] = Field(min_length=1, max_length=20)
+    delivery_date: date
+    delivery_time: TimeStr
+    instructions: Optional[str] = Field(default=None, max_length=500)
+
+    @field_validator("items")
+    @classmethod
+    def unique_products(cls, items):
+        ids = [i.product_id for i in items]
+        if len(ids) != len(set(ids)):
+            raise ValueError("Each product may appear only once")
+        return items
+
+
+class SubscriptionItemIn(Base):
+    product_id: ObjId
+    quantity: int = Field(ge=0, le=200)
+
+
+class SubscriptionCreateIn(Base):
+    customer: Optional[CustomerIn] = None
+    address: AddressIn
+    items: List[SubscriptionItemIn] = Field(min_length=1, max_length=20)
+    start_date: date
+    preferred_time: TimeStr
+    instructions: Optional[str] = Field(default=None, max_length=500)
+
+    @field_validator("items")
+    @classmethod
+    def at_least_one(cls, items):
+        if not any(i.quantity > 0 for i in items):
+            raise ValueError("Select a quantity for at least one product")
+        ids = [i.product_id for i in items]
+        if len(ids) != len(set(ids)):
+            raise ValueError("Each product may appear only once")
+        return items
+
+
+class SubscriptionUpdateIn(Base):
+    address: Optional[AddressIn] = None
+    items: Optional[List[SubscriptionItemIn]] = None
+    preferred_time: Optional[TimeStr] = None
+    end_date: Optional[date] = None
+    instructions: Optional[str] = Field(default=None, max_length=500)
+
+
+class ReasonIn(Base):
+    reason: str = Field(min_length=3, max_length=500)
+
+
+class OptionalReasonIn(Base):
+    reason: Optional[str] = Field(default=None, max_length=500)
+
+
+class TrackPaymentIn(Base):
+    transaction_ref: Optional[str] = Field(default=None, max_length=40)
+
+    @field_validator("transaction_ref")
+    @classmethod
+    def utr(cls, v):
+        if v in (None, ""):
+            return None
+        v = v.strip().upper()
+        if not re.match(r"^[A-Z0-9\-_/]{6,40}$", v):
+            raise ValueError("Transaction reference must be 6-40 letters/digits")
+        return v
+
+
+# ---------------------------------------------------------------- auth
+
+class StaffLoginIn(Base):
+    identifier: str = Field(min_length=3, max_length=120)
+    password: str = Field(min_length=1, max_length=200)
+
+
+class OtpRequestIn(Base):
+    mobile: Mobile
+    purpose: Literal["login", "register"] = "login"
+
+
+class OtpVerifyIn(Base):
+    mobile: Mobile
+    otp: str = Field(pattern=r"^\d{6}$")
+    purpose: Literal["login", "register"] = "login"
+    name: Optional[str] = Field(default=None, min_length=2, max_length=100)
+    email: Email = None
+
+
+class ChangePasswordIn(Base):
+    current_password: str = Field(min_length=1, max_length=200)
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+class ProfileUpdateIn(Base):
+    name: str = Field(min_length=2, max_length=100)
+    email: Email = None
+
+
+# ---------------------------------------------------------------- admin
+
+class ProductIn(Base):
+    name: str = Field(min_length=2, max_length=80)
+    description: str = Field(default="", max_length=400)
+    price: float = Field(gt=0, le=100000)
+    available: bool = True
+    display_order: int = Field(default=1, ge=0, le=999)
+    image_file_id: Optional[ObjId] = None
+    unit: str = Field(default="can", max_length=20)
+
+
+class ProductUpdateIn(Base):
+    name: Optional[str] = Field(default=None, min_length=2, max_length=80)
+    description: Optional[str] = Field(default=None, max_length=400)
+    price: Optional[float] = Field(default=None, gt=0, le=100000)
+    available: Optional[bool] = None
+    display_order: Optional[int] = Field(default=None, ge=0, le=999)
+    image_file_id: Optional[ObjId] = None
+    unit: Optional[str] = Field(default=None, max_length=20)
+
+
+class EmployeeCreateIn(Base):
+    full_name: str = Field(min_length=2, max_length=100)
+    mobile: Mobile
+    employee_code: str = Field(min_length=2, max_length=20, pattern=r"^[A-Za-z0-9\-_]+$")
+    password: str = Field(min_length=8, max_length=128)
+    address: Optional[str] = Field(default=None, max_length=300)
+    joining_date: Optional[date] = None
+    employment_status: Literal["ACTIVE", "ON_LEAVE", "INACTIVE"] = "ACTIVE"
+
+
+class EmployeeUpdateIn(Base):
+    full_name: Optional[str] = Field(default=None, min_length=2, max_length=100)
+    mobile: Optional[Mobile] = None
+    address: Optional[str] = Field(default=None, max_length=300)
+    joining_date: Optional[date] = None
+    employment_status: Optional[Literal["ACTIVE", "ON_LEAVE", "INACTIVE"]] = None
+
+
+class PasswordResetIn(Base):
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+class OrderConfirmIn(Base):
+    # Without verified payment the admin must explicitly authorise credit / COD.
+    authorization: Optional[Literal["CREDIT", "PAY_ON_DELIVERY"]] = None
+    reason: Optional[str] = Field(default=None, max_length=500)
+
+
+class OrderScheduleIn(Base):
+    delivery_date: date
+    delivery_time: TimeStr
+
+
+class PaymentVerifyIn(Base):
+    verified_amount: float = Field(gt=0)
+    transaction_ref: Optional[str] = Field(default=None, max_length=40)
+    note: Optional[str] = Field(default=None, max_length=300)
+
+
+class PaymentRecordIn(Base):
+    ref_type: Literal["ORDER", "DELIVERY"]
+    ref_id: ObjId
+    amount: float = Field(gt=0)
+    method: Literal["UPI", "CASH", "BANK", "OTHER"] = "CASH"
+    transaction_ref: Optional[str] = Field(default=None, max_length=40)
+    note: Optional[str] = Field(default=None, max_length=300)
+
+
+class AssignIn(Base):
+    delivery_ids: List[ObjId] = Field(min_length=1, max_length=200)
+    employee_id: ObjId
+
+
+class AdminSubscriptionApproveIn(Base):
+    start_date: Optional[date] = None
+    end_date: Optional[date] = None
+
+
+class SubscriptionCancelIn(Base):
+    reason: str = Field(min_length=3, max_length=500)
+    effective: Optional[Literal["IMMEDIATE", "NEXT_DAY"]] = None
+
+
+class SettingsIn(Base):
+    business_name: Optional[str] = Field(default=None, min_length=2, max_length=100)
+    business_address: Optional[str] = Field(default=None, max_length=300)
+    contact_number: Optional[str] = Field(default=None, max_length=20)
+    whatsapp_number: Optional[str] = Field(default=None, max_length=20)
+    upi_id: Optional[str] = Field(default=None, max_length=80)
+    upi_payee_name: Optional[str] = Field(default=None, max_length=80)
+    payment_instructions: Optional[str] = Field(default=None, max_length=600)
+    logo_file_id: Optional[ObjId] = None
+    timezone: Optional[str] = Field(default=None, max_length=60)
+    lead_time_minutes: Optional[int] = Field(default=None, ge=0, le=7 * 24 * 60)
+    booking_horizon_days: Optional[int] = Field(default=None, ge=1, le=365)
+    max_quantity_per_item: Optional[int] = Field(default=None, ge=1, le=1000)
+    customer_cancel_cutoff_minutes: Optional[int] = Field(default=None, ge=0, le=7 * 24 * 60)
+    allow_customer_cancel_pending: Optional[bool] = None
+    subscription_cancel_effective: Optional[Literal["IMMEDIATE", "NEXT_DAY"]] = None
+
+    @field_validator("upi_id")
+    @classmethod
+    def upi(cls, v):
+        if v in (None, ""):
+            return v
+        if not re.match(r"^[A-Za-z0-9.\-_]{2,256}@[A-Za-z]{2,64}$", v):
+            raise ValueError("Enter a valid UPI ID, e.g. name@bank")
+        return v
+
+    @field_validator("whatsapp_number", "contact_number")
+    @classmethod
+    def phone(cls, v):
+        if v in (None, ""):
+            return v
+        digits = re.sub(r"\D", "", v)
+        if not 10 <= len(digits) <= 13:
+            raise ValueError("Enter a valid phone number")
+        return v
+
+    @field_validator("timezone")
+    @classmethod
+    def tz(cls, v):
+        if v is None:
+            return v
+        from zoneinfo import ZoneInfo
+
+        try:
+            ZoneInfo(v)
+        except Exception:
+            raise ValueError("Unknown timezone")
+        return v

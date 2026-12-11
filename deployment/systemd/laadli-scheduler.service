@@ -1,0 +1,26 @@
+[Unit]
+Description=Laadli Enterprises subscription scheduler
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=laadli
+Group=laadli
+WorkingDirectory=/opt/laadli/backend
+EnvironmentFile=/etc/laadli/laadli.env
+Environment=APP_ENV=production
+# Runs a cycle at start-up (catch-up after downtime) and then every SCHEDULER_INTERVAL_SECONDS.
+# It is idempotent and uses a database lease, so an accidental second copy is harmless.
+ExecStart=/opt/laadli/backend/.venv/bin/python -m app.scheduler.runner
+Restart=always
+RestartSec=10
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/laadli
+
+[Install]
+WantedBy=multi-user.target
