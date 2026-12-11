@@ -1,0 +1,19 @@
+frontend/src/pages/public/Auth.tsx
+  s_8aaa5fed62917e::t_943771cfdba181 93-95,184-186,226
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6ea475b0225a3f313d0c2e63581cae7937e1f451",
+  "prompts": {},
+  "sessions": {
+    "s_8aaa5fed62917e": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "7e2d9ba3-43c3-45fd-b739-a2c620d31358",
+        "model": "auto-smart"
+      },
+      "human_author": "rnanupkr <rnanupkr@users.noreply.github.com>"
+    }
+  }
+}
