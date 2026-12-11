@@ -1,0 +1,49 @@
+backend/app/routes/public.py
+  s_8aaa5fed62917e::t_572b6824d03da0 59-72
+backend/app/services/orders.py
+  s_8aaa5fed62917e::t_68b5bec56a5b1a 3,166-205
+backend/tests/test_order_lookup.py
+  s_8aaa5fed62917e::t_62b3c8503b7ea2 1-53
+frontend/e2e/track-phone.mjs
+  s_8aaa5fed62917e::t_53e4dac25246ba 1-69
+frontend/src/App.tsx
+  s_8aaa5fed62917e::t_962c7de7b859db 103
+frontend/src/components/PhoneInput.tsx
+  s_8aaa5fed62917e::t_4f9eedc85ae878 1-39
+frontend/src/components/ui.tsx
+  s_8aaa5fed62917e::t_5e8912b3f2d0fd 58-61,68,75
+frontend/src/i18n/hi/index.ts
+  s_8aaa5fed62917e::t_0398fcfa8bf390 11,13
+frontend/src/i18n/hi/track.ts
+  s_8aaa5fed62917e::t_08285dc67b1b29 1-14
+frontend/src/pages/admin/DeliveryQueue.tsx
+  s_8aaa5fed62917e::t_d427c9c055c2b4 4,116
+frontend/src/pages/admin/Employees.tsx
+  s_8aaa5fed62917e::t_ed353eeb5e1cbe 6,48
+frontend/src/pages/admin/SettingsAudit.tsx
+  s_8aaa5fed62917e::t_ee87d01af025f6 6,70-71
+frontend/src/pages/public/Auth.tsx
+  s_8aaa5fed62917e::t_367e67577390c3 6,75,174
+frontend/src/pages/public/PlaceOrder.tsx
+  s_8aaa5fed62917e::t_a8db93e36e6aa8 9,233
+frontend/src/pages/public/Track.tsx
+  s_8aaa5fed62917e::t_9a73036453e938 7,11-12,15-16,21-27,33-34,36,38-49,59-61,63,65-89,99-117
+frontend/src/test/lookup.test.tsx
+  s_8aaa5fed62917e::t_ef8e063d2ee83a 1-79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cd82a74084134ba82076c79e4b8e03a9cccd38b5",
+  "prompts": {},
+  "sessions": {
+    "s_8aaa5fed62917e": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "7e2d9ba3-43c3-45fd-b739-a2c620d31358",
+        "model": "auto-smart"
+      },
+      "human_author": "rnanupkr <rnanupkr@users.noreply.github.com>"
+    }
+  }
+}
