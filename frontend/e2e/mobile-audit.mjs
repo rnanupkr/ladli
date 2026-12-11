@@ -2,11 +2,12 @@ import { mkdirSync } from "fs"; mkdirSync("/tmp/laadli-shots/m", { recursive: tr
 // Phone-size audit: horizontal overflow, small tap targets, <16px inputs (iOS zoom), clipped elements.
 // Usage: BASE=http://127.0.0.1:5173 node e2e/mobile-audit.mjs [width]
 import { chromium } from "playwright";
+import { staffLogin } from "./helpers.mjs";
 const BASE = process.env.BASE || "http://127.0.0.1:5173";
 const W = Number(process.argv[2] || 390), H = 844;
 const b = await chromium.launch();
-const ctx = async () => b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
-  userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1" });
+const ctx = async () => { const c = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
+  userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1" }); await c.addInitScript((l) => localStorage.setItem("le_lang", l), process.env.LANG_UI || "hi"); return c; };
 const results = [];
 
 async function audit(p, name) {
@@ -33,7 +34,7 @@ async function audit(p, name) {
   await p.screenshot({ path: `/tmp/laadli-shots/m/${name.replace(/[^a-z0-9]+/gi, "_")}.png`, fullPage: true });
   results.push({ name, ...r });
 }
-const login = async (p, id, pw) => { await p.goto(BASE + "/staff"); await p.getByLabel(/mobile, .*code/i).fill(id); await p.getByLabel(/^password/i).fill(pw); await p.getByRole("button", { name: /sign in/i }).click(); await p.waitForURL(/\/(admin|employee)/); };
+const login = (p, id, pw) => staffLogin(p, BASE, id, pw);
 const visit = async (p, path) => { await p.goto(BASE + path); await audit(p, path); };
 
 // public
@@ -42,13 +43,13 @@ for (const path of ["/", "/products", "/order", "/track", "/contact", "/login", 
 // customer (dev OTP)
 if (!process.env.SKIP_CUST) {
 const cust = await (await ctx()).newPage();
-await cust.goto(BASE + "/login"); await cust.getByLabel(/mobile number/i).fill(process.env.CUST || "9000000021"); await cust.getByRole("button", { name: /send otp/i }).click();
-await cust.getByRole("button", { name: /^fill$/i }).click(); await cust.getByRole("button", { name: /^log in$/i }).click(); await cust.waitForURL(/\/account/);
+await cust.goto(BASE + "/login"); await cust.locator("input[autocomplete=username]").fill(process.env.CUST || "9000000099"); await cust.locator("input[type=password]").fill(process.env.CUST_PW || "1234");
+await cust.locator("form button").last().click(); await cust.waitForURL(/\/account/);
 for (const path of ["/account", "/account/orders", "/account/subscriptions", "/account/subscriptions/new", "/account/addresses", "/account/profile"]) await visit(cust, path);
 }
 // admin
 const adm = await (await ctx()).newPage(); await login(adm, "9000000001", "Laadli@Dev123");
-for (const path of ["today", "dashboard", "approvals", "orders", "future", "assignment", "subscriptions", "payments", "employees", "customers", "products", "reports", "settings", "audit"]) await visit(adm, "/admin/" + path);
+for (const path of ["", "today", "dashboard", "approvals", "orders", "future", "assignment", "subscriptions", "payments", "employees", "customers", "products", "reports", "settings", "audit"]) await visit(adm, "/admin/" + path);
 // employee
 const emp = await (await ctx()).newPage(); await login(emp, "EMP001", "Laadli@Dev123");
 for (const path of ["", "/deliveries", "/completed", "/rejected", "/reports", "/profile"]) await visit(emp, "/employee" + path);

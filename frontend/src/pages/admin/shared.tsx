@@ -124,10 +124,10 @@ export function FilterBar({ children }: { children: ReactNode }) {
   );
 }
 
-/** <th> for a column of buttons.  The phone card layout (useStackTables) spots action columns by the English word "action" in the header text. */
+/** <th> for a column of buttons; data-actions lets the phone card layout (useStackTables) lay those cells out as a button row. */
 export function ActionsTh() {
   const { t } = useT();
-  return <th className="th">{t("Actions")}<span hidden>Actions</span></th>;
+  return <th className="th" data-actions>{t("Actions")}</th>;
 }
 
 /** Big green / red pair for the main decision on a screen. */

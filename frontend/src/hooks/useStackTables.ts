@@ -6,14 +6,17 @@ import { useEffect } from "react";
  */
 export function labelStackTables(root: ParentNode = document) {
   root.querySelectorAll<HTMLTableElement>("table.stack").forEach((table) => {
-    const heads = Array.from(table.querySelectorAll("thead th")).map((th) => (th.textContent || "").trim());
+    const ths = Array.from(table.querySelectorAll("thead th"));
+    const heads = ths.map((th) => (th.textContent || "").trim());
+    // Button columns are marked with data-actions (header text may be Hindi); "Actions" still works for older tables.
+    const actionCols = ths.map((th) => th.hasAttribute("data-actions") || /action/i.test(th.textContent || ""));
     table.querySelectorAll("tbody tr, tfoot tr").forEach((tr) => {
       Array.from(tr.children).forEach((cell, i) => {
         if (!(cell instanceof HTMLElement) || cell.tagName !== "TD") return;
         const label = heads[i] ?? "";
         if (cell.getAttribute("data-label") !== label) cell.setAttribute("data-label", label);
         // a cell that only holds buttons / links is an action row
-        const onlyActions = !!cell.querySelector("button, a") && !(cell.textContent || "").replace(/\s+/g, "").match(/[0-9]/) && /action/i.test(label);
+        const onlyActions = !!cell.querySelector("button, a") && !(cell.textContent || "").replace(/\s+/g, "").match(/[0-9]/) && !!actionCols[i];
         cell.classList.toggle("stack-actions", onlyActions);
       });
     });

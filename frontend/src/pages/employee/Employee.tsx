@@ -13,7 +13,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useDebounced, useFetch } from "../../hooks/useFetch";
 import { useT } from "../../i18n";
 import { get, parseError, post } from "../../services/api";
-import { addDays, fmtDate, fmtDateTime, fmtTime, inr, telLink, todayIST } from "../../utils/format";
+import { addDays, fmtAddress, fmtDate, fmtDateTime, fmtTime, inr, telLink, todayIST } from "../../utils/format";
 import { FilterBar } from "../admin/shared";
 
 function Items({ items }: { items: any[] }) {
@@ -42,7 +42,7 @@ export function DeliveryCard({ d, onChanged, detail }: { d: any; onChanged: () =
       </div>
       <div>
         <p className="text-xl font-bold text-slate-900">{d.customer.name}</p>
-        <p className="mt-1 text-lg leading-snug text-slate-800">{[a.house_no, a.building, a.colony].filter(Boolean).join(", ") || d.address_text}</p>
+        <p className="mt-1 text-lg leading-snug text-slate-800">{[a.house_no, a.building, a.colony].filter(Boolean).join(", ") || fmtAddress(d.address_text)}</p>
         {(a.floor || a.landmark) && <p className="text-base text-slate-600">{a.floor && t("Floor {f}", { f: a.floor })}{a.floor && a.landmark && " - "}{a.landmark && t("Near {place}", { place: a.landmark })}</p>}
       </div>
       <div className="flex flex-wrap items-center gap-2">

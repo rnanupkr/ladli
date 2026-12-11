@@ -1,5 +1,5 @@
 import { useT } from "../i18n";
-import { fmtDate, fmtTime, inr } from "../utils/format";
+import { fmtAddress, fmtDate, fmtTime, inr } from "../utils/format";
 import { KeyValue, StatusBadge } from "./ui";
 
 export function ItemsTable({ items, total }: { items: any[]; total?: number }) {
@@ -42,7 +42,7 @@ export function OrderSummary({ order, masked }: { order: any; masked?: boolean }
           ["Delivery time", fmtTime(order.delivery_time)],
           ["Name", order.customer.name],
           ["Mobile", order.customer.mobile],
-          ["Address", order.address_text],
+          ["Address", fmtAddress(order.address_text)],
           ["Floor", order.address.floor],
           ...(order.instructions ? [["Note for delivery", order.instructions] as [string, string]] : []),
         ]}

@@ -8,7 +8,7 @@ import { useDebounced, useFetch } from "../../hooks/useFetch";
 import { useIsDesktop } from "../../hooks/useMediaQuery";
 import { useT } from "../../i18n";
 import { get, post } from "../../services/api";
-import { addDays, fmtDate, fmtDateTime, fmtTime, inr, todayIST } from "../../utils/format";
+import { addDays, fmtAddress, fmtDate, fmtDateTime, fmtTime, inr, todayIST } from "../../utils/format";
 import { AssignDialog, ContactLinks, FilterBar, ProductQty, RecordPaymentDialog, useEmployees } from "./shared";
 
 type Mode = "today" | "future" | "assignment";
@@ -34,7 +34,7 @@ function DeliveryCard({ d, selected, onToggle, onAssign, onDetail }: { d: any; s
         <StatusBadge status={d.delivery_status} />
       </div>
       <ContactLinks mobile={d.customer.mobile} name={d.customer.name} />
-      <p className="text-sm text-slate-600">{d.address_text}</p>
+      <p className="text-sm text-slate-600">{fmtAddress(d.address_text)}</p>
       <div className="flex flex-wrap gap-1.5 text-sm">{products.map((p) => { const q = d.items.find((i: any) => String(i.product_id) === p.id)?.quantity; return q ? <span key={p.id} className="rounded bg-brand-50 px-2 py-0.5 font-medium text-brand-800">{q} x {p.name}</span> : null; })}</div>
       <div className="flex items-center justify-between text-sm"><span>{fmtDate(d.delivery_date)} {fmtTime(d.delivery_time)}</span><b className="text-base">{inr(d.total_amount)}</b></div>
       <div className="flex items-center justify-between gap-2"><StatusBadge status={d.payment_status} /><span className={`text-sm ${d.employee_name ? "text-slate-600" : "font-semibold text-rose-600"}`}>{d.employee_name || t("Not given yet")}</span></div>
@@ -155,7 +155,7 @@ export default function DeliveryQueue({ mode }: { mode: Mode }) {
               <th className="th">{t("Customer")}</th><th className="th">{t("Mobile")}</th><th className="th">{t("Address")}</th><th className="th">{t("Floor")}</th><th className="th">{t("Colony / area")}</th>
               {mode !== "today" && <th className="th">{t("Date")}</th>}<th className="th">{t("Time")}</th>
               {products.map((p) => <th key={p.id} className="th text-center">{p.name}</th>)}
-              <th className="th text-center">{t("Cans")}</th><th className="th text-right">{t("Amount")}</th><th className="th">{t("Payment")}</th><th className="th">{t("Delivery person")}</th><th className="th">{t("Status")}</th><th className="th">{t("Type")}</th><th className="th">{t("Order no.")}</th><th className="th">{t("Actions")}</th>
+              <th className="th text-center">{t("Cans")}</th><th className="th text-right">{t("Amount")}</th><th className="th">{t("Payment")}</th><th className="th">{t("Delivery person")}</th><th className="th">{t("Status")}</th><th className="th">{t("Type")}</th><th className="th">{t("Order no.")}</th><th className="th" data-actions>{t("Actions")}</th>
             </tr></thead>
             <tbody className="divide-y divide-slate-50">
               {rows.map((d) => (
@@ -211,7 +211,7 @@ export function DeliveryDetail({ id, onClose, onChanged }: { id: string | null; 
           </div>
           <KeyValue items={[
             ["Customer", d.customer.name], ["Mobile", <ContactLinks key="m" mobile={d.customer.mobile} name={d.customer.name} />],
-            ["Address", d.address_text], ["Date / time", `${fmtDate(d.delivery_date)} ${fmtTime(d.delivery_time)}`],
+            ["Address", fmtAddress(d.address_text)], ["Date / time", `${fmtDate(d.delivery_date)} ${fmtTime(d.delivery_time)}`],
             ["Water", d.items.map((i: any) => `${i.quantity} x ${i.name} @ ${inr(i.unit_price)}`).join(", ")], ["Total", `${inr(d.total_amount)} (${t("{n} cans", { n: d.total_cans })})`],
             ["Given to", d.employee_name || t("Not given yet")], ["Delivered at", d.delivered_at ? fmtDateTime(d.delivered_at) : "-"],
             ["Customer's note", d.instructions || "-"], ["Map", <a key="g" className="inline-flex items-center gap-1 text-brand-700 underline" href={d.maps_link} target="_blank" rel="noreferrer"><MapPin size={14} /> {t("Open map")}</a>],

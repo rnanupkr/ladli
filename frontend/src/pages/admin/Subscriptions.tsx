@@ -7,7 +7,7 @@ import { useConfig } from "../../context/ConfigContext";
 import { useDebounced, useFetch } from "../../hooks/useFetch";
 import { useT } from "../../i18n";
 import { get, parseError, post, put } from "../../services/api";
-import { fmtDate, fmtDateTime, fmtTime, inr } from "../../utils/format";
+import { fmtAddress, fmtDate, fmtDateTime, fmtTime, inr } from "../../utils/format";
 import { BigChoice, ContactLinks, FilterBar } from "./shared";
 
 function SubscriptionModal({ id, onClose, onChanged }: { id: string | null; onClose: () => void; onChanged: () => void }) {
@@ -53,7 +53,7 @@ function SubscriptionModal({ id, onClose, onChanged }: { id: string | null; onCl
           )}
           <KeyValue items={[
             ["Customer", s.customer.name], ["Mobile", <ContactLinks key="m" mobile={s.customer.mobile} name={s.customer.name} />],
-            ["Address", s.address_text], ["Time each day", fmtTime(s.preferred_time)],
+            ["Address", fmtAddress(s.address_text)], ["Time each day", fmtTime(s.preferred_time)],
             ["Water each day", s.items.map((i: any) => `${i.quantity} x ${i.name}`).join(", ")], ["Cost per day (about)", inr(s.indicative_daily_amount)],
             ["Start date", fmtDate(s.start_date)], ["End date", s.end_date ? fmtDate(s.end_date) : t("No end date")],
             ["Days delivered", s.stats.delivered], ["Days coming / cancelled", `${s.stats.open} / ${s.stats.cancelled}`],

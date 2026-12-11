@@ -8,7 +8,7 @@ import { EmptyState, ErrorBox, Field, KeyValue, Modal, PageHeader, Pagination, S
 import { useDebounced, useFetch } from "../../hooks/useFetch";
 import { useT } from "../../i18n";
 import { get, parseError, post, put } from "../../services/api";
-import { fmtDate, fmtDateTime, fmtTime, inr } from "../../utils/format";
+import { fmtAddress, fmtDate, fmtDateTime, fmtTime, inr } from "../../utils/format";
 import { BigChoice, ContactLinks, FilterBar, PaymentRow, RecordPaymentDialog } from "./shared";
 
 const AUTH_LABELS: Record<string, string> = { CREDIT: "Pay later", PAY_ON_DELIVERY: "Cash at delivery" };
@@ -116,7 +116,7 @@ export function OrderModal({ id, onClose, onChanged }: { id: string | null; onCl
           <ItemsTable items={o.items} total={o.total_amount} />
           <KeyValue items={[
             ["Customer", o.customer.name], ["Mobile", <ContactLinks key="c" mobile={o.customer.mobile} name={o.customer.name} />],
-            ["Address", o.address_text], ["Floor", o.address.floor],
+            ["Address", fmtAddress(o.address_text)], ["Floor", o.address.floor],
             ["Delivery on", `${fmtDate(o.delivery_date)} ${fmtTime(o.delivery_time)}`], ["Ordered on", fmtDateTime(o.created_at)],
             ["Customer's note", o.instructions || "-"], ["Map", <a key="m" href={o.maps_link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand-700 underline"><MapPin size={14} /> {t("Open map")}</a>],
             ["Customer type", t(o.source === "GUEST" ? "Ordered without account" : "Has an account")],
@@ -170,7 +170,7 @@ function ApprovalCard({ o, onOpen, onDone }: { o: any; onOpen: () => void; onDon
         </div>
         <p className="mt-2 text-base font-medium">{o.items.map((i: any) => `${i.quantity} x ${i.name}`).join(", ")}</p>
         <p className="text-sm text-slate-600">{fmtDate(o.delivery_date)} {fmtTime(o.delivery_time)}</p>
-        <p className="text-sm text-slate-500">{o.address_text}</p>
+        <p className="text-sm text-slate-500">{fmtAddress(o.address_text)}</p>
         <div className="mt-2 flex flex-wrap items-center gap-2"><StatusBadge status={o.payment_status} /><span className="text-xs text-slate-400">{o.order_ref}</span></div>
       </button>
       {submitted ? (

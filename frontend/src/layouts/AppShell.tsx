@@ -60,7 +60,7 @@ export default function AppShell({ items, area, bell }: { items: NavItem[]; area
         <aside className="hidden w-64 shrink-0 border-r border-slate-100 bg-white p-4 lg:block">
           <Link to="/" className="mb-6 block px-2"><Logo /></Link>
           <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">{t(title)}</p>
-          <nav className="space-y-1" aria-label="Sidebar">
+          <nav className="space-y-1" aria-label={t("Menu")}>
             {items.map((i) => <NavLink key={i.to} to={i.to} end={i.end} className={side}>{i.icon}<span>{t(i.label)}</span></NavLink>)}
           </nav>
         </aside>

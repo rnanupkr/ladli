@@ -18,6 +18,7 @@ export const common: Record<string, string> = {
   "Please wait...": "रुकिए...",
   Retry: "फिर से कोशिश करें",
   Close: "बंद करें",
+  Menu: "मेनू",
   Dismiss: "हटाएँ",
   Cancel: "वापस",
   Save: "सेव करें",

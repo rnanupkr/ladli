@@ -8,9 +8,10 @@ export async function englishPage(browser, options = {}) {
 
 export async function staffLogin(page, base, id, password) {
   await page.goto(base + "/staff");
-  await page.getByLabel(/mobile number or staff code/i).fill(id);
-  await page.getByLabel(/^password/i).fill(password);
-  await page.getByRole("button", { name: /^log in$/i }).click();
+  // Works in either language: picks the fields by type, not by their (translated) labels.
+  await page.locator("form input[autocomplete=username]").fill(id);
+  await page.locator("form input[type=password]").fill(password);
+  await page.locator("form button:not([type=button])").last().click();
   await page.waitForURL(/\/(admin|employee)/, { timeout: 10000 });
 }
 

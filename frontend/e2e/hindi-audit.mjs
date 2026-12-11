@@ -5,7 +5,7 @@ import { chromium } from "playwright";
 const BASE = process.env.BASE || "http://127.0.0.1:5173";
 const areas = process.argv.slice(2).length ? process.argv.slice(2) : ["public", "customer", "admin", "employee"];
 // Brand names, codes and data typed in by people (names, product names) are fine in English.
-const OK = /^(WhatsApp|UPI|GPay|PhonePe|Paytm|LAADLI|ENTERPRISES|English|OTP|PIN|CSV|QR|LE-[\w-]+|SUB-[\w-]+|EMP\d+|Jaipur|Quality.*|Laadli.*|Rajasthan|AM|PM|Rs|INR|Email|email|ID|Ground|https?:.*)$/;
+const OK = /^(WhatsApp|UPI|GPay|PhonePe|Paytm|LAADLI|ENTERPRISES|English|OTP|PIN|CSV|QR|LE-[\w-]+|SUB-[\w-]+|EMP\d+|Jaipur|Quality.*|Laadli.*|Rajasthan|AM|PM|Rs|INR|Email|email|ID|Ground|Excel|\(Excel\)|https?:.*)$/;
 const b = await chromium.launch();
 const ctx = async () => {
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });

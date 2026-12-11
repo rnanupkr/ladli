@@ -7,6 +7,16 @@ export function inr(value: number | string | null | undefined): string {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
 }
 
+/** Address line built by the server ("12, Colony, Floor 1, Near temple, Jaipur") in the chosen language. */
+export function fmtAddress(text?: string | null, lang = currentLang()): string {
+  if (!text) return "-";
+  if (lang !== "hi") return text.replace(/\bFloor Ground\b/g, "Ground floor");
+  return text
+    .replace(/\bFloor Ground\b/g, "नीचे")
+    .replace(/\bFloor ([^,]+)/g, "$1 मंज़िल")
+    .replace(/\bNear (?:near )?([^,]+)/gi, "$1 के पास");
+}
+
 /** "2026-12-11" (business date) -> "11-12-2026"; ISO datetimes are converted to IST first. */
 export function fmtDate(value?: string | null): string {
   if (!value) return "-";
