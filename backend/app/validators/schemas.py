@@ -199,6 +199,18 @@ class OtpVerifyIn(Base):
     email: Email = None
 
 
+class CustomerRegisterIn(Base):
+    name: str = Field(min_length=2, max_length=100)
+    mobile: Mobile
+    email: Email = None
+    password: str = Field(min_length=8, max_length=128)
+
+
+class CustomerLoginIn(Base):
+    mobile: Mobile
+    password: str = Field(min_length=1, max_length=200)
+
+
 class ChangePasswordIn(Base):
     current_password: str = Field(min_length=1, max_length=200)
     new_password: str = Field(min_length=8, max_length=128)

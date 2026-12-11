@@ -168,6 +168,9 @@ def order_cancel(order_id):
 @bp.post("/link-guest-orders")
 def link_guest_orders():
     """Attach guest orders placed with this (OTP-verified) mobile number to the account."""
+    if g.user.get("mobile_verified") is False:
+        raise ApiError("MOBILE_NOT_VERIFIED", "Your mobile number has not been verified, so guest orders cannot be "
+                       "linked automatically. Please contact us and we will help.", 403)
     mobile = g.user["mobile"]
     res = db().orders.update_many({"customer_id": None, "customer.mobile": mobile},
                                   {"$set": {"customer_id": cid(), "linked_at": utcnow()}})

@@ -12,6 +12,8 @@ export interface PublicSettings {
   booking_horizon_days: number;
   max_quantity_per_item: number;
   upi_configured?: boolean;
+  /** "password" while no SMS/OTP service is configured, otherwise "otp". */
+  customer_login?: "password" | "otp";
 }
 export interface Product {
   id: string;

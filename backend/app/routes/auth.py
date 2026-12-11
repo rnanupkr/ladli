@@ -6,7 +6,8 @@ from ..db import db
 from ..middleware.auth import roles_required
 from ..services import auth as auth_svc
 from ..utils.http import ApiError, ok, parse_body
-from ..validators.schemas import (ChangePasswordIn, OtpRequestIn, OtpVerifyIn, StaffLoginIn)
+from ..validators.schemas import (ChangePasswordIn, CustomerLoginIn, CustomerRegisterIn, OtpRequestIn, OtpVerifyIn,
+                                  StaffLoginIn)
 
 bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 COOKIE = "le_refresh"
@@ -27,6 +28,7 @@ def user_payload(user):
             out["employee_id"] = emp["_id"]
     if user["role"] == "customer":
         out["customer_id"] = user.get("customer_id")
+        out["mobile_verified"] = user.get("mobile_verified", True)
     return out
 
 
@@ -50,6 +52,25 @@ def _session_response(user, access, refresh):
 def staff_login():
     data = parse_body(StaffLoginIn)
     user = auth_svc.staff_login(data.identifier, data.password)
+    access, refresh = auth_svc.issue_tokens(user)
+    return _session_response(user, access, refresh)
+
+
+@bp.post("/customer/register")
+@limiter.limit("5 per minute; 20 per hour")
+def customer_register():
+    """Password registration - only available while no OTP/SMS provider is configured."""
+    data = parse_body(CustomerRegisterIn)
+    user = auth_svc.register_customer_with_password(data.name, data.mobile, data.email, data.password)
+    access, refresh = auth_svc.issue_tokens(user)
+    return _session_response(user, access, refresh)
+
+
+@bp.post("/customer/login")
+@limiter.limit("10 per minute; 60 per hour")
+def customer_login():
+    data = parse_body(CustomerLoginIn)
+    user = auth_svc.customer_password_login(data.mobile, data.password)
     access, refresh = auth_svc.issue_tokens(user)
     return _session_response(user, access, refresh)
 
@@ -99,7 +120,7 @@ def me():
 
 
 @bp.post("/change-password")
-@roles_required("admin", "employee")
+@roles_required("admin", "employee", "customer")
 @limiter.limit("10 per hour")
 def change_password():
     data = parse_body(ChangePasswordIn)

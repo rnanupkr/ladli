@@ -2,7 +2,7 @@
 import re
 from urllib.parse import quote
 
-from flask import g, has_request_context, request
+from flask import current_app, g, has_request_context, request
 
 from ..db import db
 from ..utils.timeutils import utcnow
@@ -61,6 +61,8 @@ def public_settings():
     s = get_settings()
     out = {k: s[k] for k in PUBLIC_SETTING_KEYS}
     out["upi_configured"] = bool(s.get("upi_id"))
+    # How customers sign in: "otp" (SMS provider configured) or "password" (no SMS service available).
+    out["customer_login"] = "password" if current_app.config.get("OTP_PROVIDER") == "none" else "otp"
     return out
 
 

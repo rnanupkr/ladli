@@ -12,6 +12,7 @@ from datetime import timedelta
 from flask import current_app
 from flask_jwt_extended import create_access_token
 from pymongo import ReturnDocument
+from pymongo.errors import DuplicateKeyError
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from ..db import db
@@ -239,27 +240,81 @@ def verify_otp(mobile, code, purpose):
     return True
 
 
-def login_or_register_customer(mobile, purpose, name=None, email=None):
+def _create_customer(name, mobile, email, **user_extra):
+    """Insert the customer profile + login user pair.  Raises ACCOUNT_EXISTS on a duplicate mobile."""
     customers = db().customers
     now = utcnow()
-    if purpose == "register":
-        if not name:
-            raise ApiError("VALIDATION_ERROR", "Name is required to register", 422)
-        if customers.find_one({"mobile": mobile}):
-            raise ApiError("ACCOUNT_EXISTS", "An account already exists for this mobile number.", 409)
+    if customers.find_one({"mobile": mobile}) or db().users.find_one({"role": "customer", "mobile": mobile}):
+        raise ApiError("ACCOUNT_EXISTS", "An account already exists for this mobile number.", 409)
+    try:
         customer_id = customers.insert_one(
             {"name": name, "mobile": mobile, "email": email, "active": True, "created_at": now}
         ).inserted_id
         user_id = db().users.insert_one(
             {"role": "customer", "name": name, "mobile": mobile, "email": email, "active": True,
-             "customer_id": customer_id, "created_at": now}
+             "customer_id": customer_id, "created_at": now, **user_extra}
         ).inserted_id
-        customers.update_one({"_id": customer_id}, {"$set": {"user_id": user_id}})
+    except DuplicateKeyError:
+        raise ApiError("ACCOUNT_EXISTS", "An account already exists for this mobile number.", 409)
+    customers.update_one({"_id": customer_id}, {"$set": {"user_id": user_id}})
+    return user_id
+
+
+def login_or_register_customer(mobile, purpose, name=None, email=None):
+    """Called after the OTP proved ownership of ``mobile``."""
+    customers = db().customers
+    now = utcnow()
+    if purpose == "register":
+        if not name:
+            raise ApiError("VALIDATION_ERROR", "Name is required to register", 422)
+        _create_customer(name, mobile, email, mobile_verified=True)
     customer = customers.find_one({"mobile": mobile})
     user = db().users.find_one({"role": "customer", "mobile": mobile})
     if not customer or not user:
         raise ApiError("ACCOUNT_NOT_FOUND", "No account found for this mobile number.", 404)
     if not customer.get("active", True) or not user.get("active", True):
         raise ApiError("ACCOUNT_DISABLED", "This account has been deactivated. Please contact us.", 403)
-    db().users.update_one({"_id": user["_id"]}, {"$set": {"last_login_at": now}})
+    changes = {"last_login_at": now}
+    unset = {}
+    if user.get("mobile_verified") is False:
+        # The account was created with a password while no SMS service existed, so nobody had proven they own
+        # this number.  The OTP just did: take it over for the verified owner and invalidate the old password.
+        changes["mobile_verified"] = True
+        unset["password_hash"] = ""
+        revoke_all_refresh_tokens(user["_id"])
+    update = {"$set": changes}
+    if unset:
+        update["$unset"] = unset
+    db().users.update_one({"_id": user["_id"]}, update)
+    return db().users.find_one({"_id": user["_id"]})
+
+
+# ------------------------------------------------- customer password login (used while no SMS/OTP service exists)
+
+def password_auth_enabled():
+    return current_app.config["OTP_PROVIDER"] == "none"
+
+
+def register_customer_with_password(name, mobile, email, password):
+    if not password_auth_enabled():
+        raise ApiError("PASSWORD_REGISTRATION_DISABLED", "Please register with your mobile number and OTP.", 403)
+    # mobile_verified=False: without an OTP nobody has proven they own this number, so the account
+    # must never be allowed to claim guest orders that were placed with it (see /customer/link-guest-orders).
+    user_id = _create_customer(name, mobile, email, password_hash=hash_password(password), mobile_verified=False)
+    return db().users.find_one({"_id": user_id})
+
+
+def customer_password_login(mobile, password):
+    users = db().users
+    user = users.find_one({"role": "customer", "mobile": mobile})
+    stored = user.get("password_hash") if user else None
+    matches = check_password_hash(stored or _DUMMY_HASH, password)     # constant work for unknown / password-less accounts
+    if not user or not stored or not matches:
+        if user:
+            audit(None, "LOGIN_FAILED", "user", user["_id"], {"role": "customer"})
+        raise ApiError("INVALID_CREDENTIALS", "Incorrect mobile number or password", 401)
+    customer = db().customers.find_one({"mobile": mobile})
+    if not user.get("active", True) or (customer and not customer.get("active", True)):
+        raise ApiError("ACCOUNT_DISABLED", "This account has been deactivated. Please contact us.", 403)
+    users.update_one({"_id": user["_id"]}, {"$set": {"last_login_at": utcnow()}})
     return user

@@ -11,7 +11,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useFetch } from "../../hooks/useFetch";
 import { del, get, parseError, post, put, downloadCsv } from "../../services/api";
 import { fmtDate, fmtDateTime, fmtTime, inr } from "../../utils/format";
-import { addressSchema, emailSchema } from "../../utils/schemas";
+import { addressSchema, changePasswordSchema, emailSchema } from "../../utils/schemas";
 import { z } from "zod";
 
 export function CustomerDashboard() {
@@ -159,6 +159,23 @@ export function MyAddresses() {
   );
 }
 
+function CustomerChangePassword() {
+  const toast = useToast();
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<any>({ resolver: zodResolver(changePasswordSchema) as any });
+  async function save(v: any) {
+    try { await post("/auth/change-password", { current_password: v.current_password, new_password: v.new_password }); toast.success("Password changed"); reset(); } catch (e) { toast.error(parseError(e).message); }
+  }
+  return (
+    <form className="card space-y-3 p-5" noValidate onSubmit={handleSubmit(save)}>
+      <h2 className="font-semibold">Change password</h2>
+      <Field label="Current password" error={(errors as any).current_password?.message}><input type="password" autoComplete="current-password" className="input" {...register("current_password")} /></Field>
+      <Field label="New password" hint="At least 8 characters" error={(errors as any).new_password?.message}><input type="password" autoComplete="new-password" className="input" {...register("new_password")} /></Field>
+      <Field label="Confirm new password" error={(errors as any).confirm?.message}><input type="password" autoComplete="new-password" className="input" {...register("confirm")} /></Field>
+      <button className="btn-primary" disabled={isSubmitting}>Change password</button>
+    </form>
+  );
+}
+
 export function MyProfile() {
   const { user, completeSession } = useAuth();
   const toast = useToast();
@@ -175,17 +192,19 @@ export function MyProfile() {
     <div className="max-w-xl space-y-5">
       <PageHeader title="My profile" />
       <form onSubmit={handleSubmit(save)} className="card space-y-4 p-5" noValidate>
-        <Field label="Mobile number" hint="Verified by OTP; cannot be changed here."><input className="input" disabled value={user?.mobile || ""} /></Field>
+        <Field label="Mobile number" hint={user?.mobile_verified === false ? "Cannot be changed here." : "Verified by OTP; cannot be changed here."}><input className="input" disabled value={user?.mobile || ""} /></Field>
         <Field label="Full name" required error={(errors as any).name?.message}><input className="input" {...register("name")} /></Field>
         <Field label="Email" error={(errors as any).email?.message}><input className="input" type="email" {...register("email")} /></Field>
         <button className="btn-primary" disabled={isSubmitting}>Save changes</button>
       </form>
-      <div className="card space-y-2 p-5">
-        <h2 className="font-semibold">Guest orders</h2>
-        <p className="text-sm text-slate-500">Placed orders as a guest with this mobile number? Link them to your account so they appear in My orders.</p>
-        <button className="btn-secondary" onClick={link}>Link my guest orders</button>
-        {linked !== null && <p className="text-sm text-emerald-700">{linked} order(s) linked.</p>}
-      </div>
+      {user?.mobile_verified === false ? <CustomerChangePassword /> : (
+        <div className="card space-y-2 p-5">
+          <h2 className="font-semibold">Guest orders</h2>
+          <p className="text-sm text-slate-500">Placed orders as a guest with this mobile number? Link them to your account so they appear in My orders.</p>
+          <button className="btn-secondary" onClick={link}>Link my guest orders</button>
+          {linked !== null && <p className="text-sm text-emerald-700">{linked} order(s) linked.</p>}
+        </div>
+      )}
     </div>
   );
 }

@@ -72,6 +72,15 @@ export const registerSchema = z.object({
   email: emailSchema,
 });
 
+const passwordSchema = z.string().min(8, "At least 8 characters").max(128);
+export const customerLoginSchema = z.object({ mobile: mobileSchema, password: z.string().min(1, "Password is required") });
+export const customerRegisterPasswordSchema = z
+  .object({ name: registerSchema.shape.name, mobile: mobileSchema, email: emailSchema, password: passwordSchema, confirm: z.string() })
+  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "Passwords do not match" });
+export const changePasswordSchema = z
+  .object({ current_password: z.string().min(1, "Enter your current password"), new_password: passwordSchema, confirm: z.string() })
+  .refine((v) => v.new_password === v.confirm, { path: ["confirm"], message: "Passwords do not match" });
+
 export const reasonSchema = z.object({ reason: z.string().trim().min(3, "Please give a reason (at least 3 characters)").max(500) });
 
 export const employeeSchema = z.object({

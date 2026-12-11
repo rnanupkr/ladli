@@ -5,16 +5,88 @@ import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react
 import { Logo } from "../../components/Logo";
 import { ErrorBox, Field } from "../../components/ui";
 import { useAuth } from "../../context/AuthContext";
+import { useConfig } from "../../context/ConfigContext";
 import { homeFor } from "../../routes/guards";
 import { parseError, post } from "../../services/api";
-import { otpVerifySchema, registerSchema, staffLoginSchema, otpRequestSchema } from "../../utils/schemas";
+import { customerLoginSchema, customerRegisterPasswordSchema, otpVerifySchema, registerSchema, staffLoginSchema, otpRequestSchema } from "../../utils/schemas";
 
 function safeNext(next: string | null, fallback: string) {
   return next && next.startsWith("/") && !next.startsWith("//") ? next : fallback;
 }
 
-/** Customer login / registration with mobile OTP. */
+/** Customer login / registration. Uses a password while no SMS service exists, otherwise a mobile OTP. */
 export function CustomerAuth({ mode }: { mode: "login" | "register" }) {
+  const { settings, ready } = useConfig();
+  if (!ready) return <div className="mx-auto max-w-md px-4 py-10 text-center text-slate-500">Loading...</div>;
+  return settings.customer_login === "password" ? <CustomerPasswordAuth mode={mode} /> : <CustomerOtpAuth mode={mode} />;
+}
+
+function CustomerPasswordAuth({ mode }: { mode: "login" | "register" }) {
+  const [params] = useSearchParams();
+  const next = safeNext(params.get("next"), "/account");
+  const { user, completeSession } = useAuth();
+  const nav = useNavigate();
+  const [error, setError] = useState<string | null>(null);
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<any>({
+    resolver: zodResolver(mode === "register" ? customerRegisterPasswordSchema : customerLoginSchema) as any,
+  });
+  if (user) return <Navigate to={user.role === "customer" ? next : homeFor(user.role)} replace />;
+
+  async function submit(v: any) {
+    setError(null);
+    try {
+      const body = mode === "register"
+        ? { name: v.name, mobile: v.mobile, email: v.email || null, password: v.password }
+        : { mobile: v.mobile, password: v.password };
+      const { data } = await post(mode === "register" ? "/auth/customer/register" : "/auth/customer/login", body);
+      completeSession(data);
+      nav(next, { replace: true });
+    } catch (e) {
+      setError(parseError(e).message);
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-md px-4 py-10">
+      <div className="card p-6">
+        <div className="mb-5 flex justify-center"><Logo /></div>
+        <h1 className="text-center text-xl font-bold">{mode === "login" ? "Customer login" : "Create your account"}</h1>
+        <p className="mb-5 text-center text-sm text-slate-500">{mode === "login" ? "Log in with your mobile number and password." : "Registration is optional. You can always order as a guest."}</p>
+        {error && <div className="mb-4"><ErrorBox message={error} /></div>}
+        <form onSubmit={handleSubmit(submit)} className="space-y-4" noValidate>
+          {mode === "register" && (
+            <Field label="Full name" required error={(errors as any).name?.message}>
+              <input className="input" autoComplete="name" {...register("name")} />
+            </Field>
+          )}
+          <Field label="Mobile number" required error={(errors as any).mobile?.message}>
+            <input className="input" inputMode="tel" autoComplete="username" {...register("mobile")} />
+          </Field>
+          {mode === "register" && (
+            <Field label="Email (optional)" error={(errors as any).email?.message}>
+              <input className="input" type="email" autoComplete="email" {...register("email")} />
+            </Field>
+          )}
+          <Field label="Password" required hint={mode === "register" ? "At least 8 characters" : undefined} error={(errors as any).password?.message}>
+            <input type="password" className="input" autoComplete={mode === "login" ? "current-password" : "new-password"} {...register("password")} />
+          </Field>
+          {mode === "register" && (
+            <Field label="Confirm password" required error={(errors as any).confirm?.message}>
+              <input type="password" className="input" autoComplete="new-password" {...register("confirm")} />
+            </Field>
+          )}
+          <button className="btn-primary w-full" disabled={isSubmitting}>{isSubmitting ? "Please wait..." : mode === "login" ? "Log in" : "Create account"}</button>
+        </form>
+        {mode === "login" && <p className="mt-3 text-center text-xs text-slate-500">Forgot your password? Please contact us and we will help.</p>}
+        <p className="mt-5 text-center text-sm text-slate-500">
+          {mode === "login" ? <>New here? <Link className="font-semibold text-brand-700" to="/register">Create an account</Link></> : <>Already registered? <Link className="font-semibold text-brand-700" to="/login">Log in</Link></>}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function CustomerOtpAuth({ mode }: { mode: "login" | "register" }) {
   const [params] = useSearchParams();
   const next = safeNext(params.get("next"), "/account");
   const { user, completeSession } = useAuth();

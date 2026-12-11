@@ -8,6 +8,7 @@ export interface AuthUser {
   mobile: string;
   email?: string;
   employee_code?: string;
+  mobile_verified?: boolean;
 }
 
 interface AuthState {
