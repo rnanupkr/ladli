@@ -213,7 +213,7 @@ class CustomerRegisterIn(Base):
     mobile: Mobile
     username: Optional[Username] = None
     email: Email = None
-    password: str = Field(min_length=8, max_length=128)
+    password: str = Field(min_length=1, max_length=128)       # minimum length is configurable (CUSTOMER_PASSWORD_MIN_LENGTH)
 
 
 class CustomerLoginIn(Base):
@@ -223,7 +223,7 @@ class CustomerLoginIn(Base):
 
 class ChangePasswordIn(Base):
     current_password: str = Field(min_length=1, max_length=200)
-    new_password: str = Field(min_length=8, max_length=128)
+    new_password: str = Field(min_length=1, max_length=128)   # role specific minimum enforced in the route
 
 
 class ProfileUpdateIn(Base):

@@ -305,9 +305,23 @@ def password_auth_enabled():
     return current_app.config["OTP_PROVIDER"] == "none"
 
 
+STAFF_MIN_PASSWORD = 8
+
+
+def min_password_length(role):
+    return current_app.config["CUSTOMER_PASSWORD_MIN_LENGTH"] if role == "customer" else STAFF_MIN_PASSWORD
+
+
+def check_password_length(password, role):
+    n = min_password_length(role)
+    if len(password) < n:
+        raise ApiError("VALIDATION_ERROR", f"Password must be at least {n} characters", 422)
+
+
 def register_customer_with_password(name, mobile, email, password, username=None):
     if not password_auth_enabled():
         raise ApiError("PASSWORD_REGISTRATION_DISABLED", "Please register with your mobile number and OTP.", 403)
+    check_password_length(password, "customer")
     # mobile_verified=False: without an OTP nobody has proven they own this number, so the account
     # must never be allowed to claim guest orders that were placed with it (see /customer/link-guest-orders).
     extra = {}

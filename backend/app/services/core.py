@@ -63,6 +63,7 @@ def public_settings():
     out["upi_configured"] = bool(s.get("upi_id"))
     # How customers sign in: "otp" (SMS provider configured) or "password" (no SMS service available).
     out["customer_login"] = "password" if current_app.config.get("OTP_PROVIDER") == "none" else "otp"
+    out["customer_password_min_length"] = current_app.config.get("CUSTOMER_PASSWORD_MIN_LENGTH", 8)
     return out
 
 

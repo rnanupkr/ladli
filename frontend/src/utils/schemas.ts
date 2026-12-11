@@ -72,7 +72,6 @@ export const registerSchema = z.object({
   email: emailSchema,
 });
 
-const passwordSchema = z.string().min(8, "At least 8 characters").max(128);
 export const usernameSchema = z
   .string()
   .trim()
@@ -83,11 +82,13 @@ export const customerLoginSchema = z.object({
   identifier: z.string().trim().min(3, "Enter your mobile number or username"),
   password: z.string().min(1, "Password is required"),
 });
-export const customerRegisterPasswordSchema = z
-  .object({ name: registerSchema.shape.name, mobile: mobileSchema, username: usernameSchema, email: emailSchema, password: passwordSchema, confirm: z.string() })
+/** Customer password rules; the minimum length is a server setting (default 8). */
+const customerPassword = (min: number) => z.string().min(min, `At least ${min} character${min === 1 ? "" : "s"}`).max(128);
+export const customerRegisterPasswordSchema = (min = 8) => z
+  .object({ name: registerSchema.shape.name, mobile: mobileSchema, username: usernameSchema, email: emailSchema, password: customerPassword(min), confirm: z.string() })
   .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "Passwords do not match" });
-export const changePasswordSchema = z
-  .object({ current_password: z.string().min(1, "Enter your current password"), new_password: passwordSchema, confirm: z.string() })
+export const changePasswordSchema = (min = 8) => z
+  .object({ current_password: z.string().min(1, "Enter your current password"), new_password: customerPassword(min), confirm: z.string() })
   .refine((v) => v.new_password === v.confirm, { path: ["confirm"], message: "Passwords do not match" });
 
 export const reasonSchema = z.object({ reason: z.string().trim().min(3, "Please give a reason (at least 3 characters)").max(500) });

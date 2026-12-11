@@ -22,13 +22,15 @@ export function CustomerAuth({ mode }: { mode: "login" | "register" }) {
 }
 
 function CustomerPasswordAuth({ mode }: { mode: "login" | "register" }) {
+  const { settings } = useConfig();
+  const minLen = settings.customer_password_min_length ?? 8;
   const [params] = useSearchParams();
   const next = safeNext(params.get("next"), "/account");
   const { user, completeSession } = useAuth();
   const nav = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<any>({
-    resolver: zodResolver(mode === "register" ? customerRegisterPasswordSchema : customerLoginSchema) as any,
+    resolver: zodResolver(mode === "register" ? customerRegisterPasswordSchema(minLen) : customerLoginSchema) as any,
   });
   if (user) return <Navigate to={user.role === "customer" ? next : homeFor(user.role)} replace />;
 
@@ -76,7 +78,7 @@ function CustomerPasswordAuth({ mode }: { mode: "login" | "register" }) {
               </Field>
             </>
           )}
-          <Field label="Password" required hint={mode === "register" ? "At least 8 characters" : undefined} error={(errors as any).password?.message}>
+          <Field label="Password" required hint={mode === "register" ? `At least ${minLen} character${minLen === 1 ? "" : "s"}` : undefined} error={(errors as any).password?.message}>
             <input type="password" className="input" autoComplete={mode === "login" ? "current-password" : "new-password"} {...register("password")} />
           </Field>
           {mode === "register" && (

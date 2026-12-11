@@ -133,3 +133,23 @@ def test_admin_logs_in_with_mobile_username_or_email(client, app):
     assert client.post("/api/auth/staff/login", json={"identifier": "admin", "password": "nope"}).status_code == 401
     # a customer username never opens a staff account and vice versa
     assert client.post("/api/auth/customer/login", json={"identifier": "admin", "password": "Admin#Pass12345"}).status_code == 401
+
+
+def test_customer_password_minimum_is_configurable(pw_app, client):
+    assert client.get("/api/settings").get_json()["data"]["customer_password_min_length"] == 8
+    assert register(client, password="1234").status_code == 422
+    pw_app.config["CUSTOMER_PASSWORD_MIN_LENGTH"] = 4
+    assert client.get("/api/settings").get_json()["data"]["customer_password_min_length"] == 4
+    assert register(client, password="123").status_code == 422                 # still has a floor
+    r = register(client, password="1234")
+    assert r.status_code == 200
+    assert login(client, password="1234").status_code == 200
+    token = r.get_json()["data"]["access_token"]
+    h = {"Authorization": f"Bearer {token}"}
+    assert client.post("/api/auth/change-password", json={"current_password": "1234", "new_password": "abcd"}, headers=h).status_code == 200
+
+
+def test_staff_passwords_keep_their_minimum(pw_app, admin):
+    pw_app.config["CUSTOMER_PASSWORD_MIN_LENGTH"] = 4
+    r = admin.post("/api/auth/change-password", json={"current_password": "AdminPass#2026", "new_password": "1234"})
+    assert r.status_code == 422 and "8 characters" in r.get_json()["error"]["message"]

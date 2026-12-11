@@ -8,6 +8,7 @@ import { OrderSummary, OrderTimeline } from "../../components/OrderSummary";
 import { useToast } from "../../components/Toast";
 import { EmptyState, ErrorBox, Field, Modal, PageHeader, Pagination, Spinner, StatCard, StatusBadge } from "../../components/ui";
 import { useAuth } from "../../context/AuthContext";
+import { useConfig } from "../../context/ConfigContext";
 import { useFetch } from "../../hooks/useFetch";
 import { del, get, parseError, post, put, downloadCsv } from "../../services/api";
 import { fmtDate, fmtDateTime, fmtTime, inr } from "../../utils/format";
@@ -161,7 +162,9 @@ export function MyAddresses() {
 
 function CustomerChangePassword() {
   const toast = useToast();
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<any>({ resolver: zodResolver(changePasswordSchema) as any });
+  const { settings } = useConfig();
+  const minLen = settings.customer_password_min_length ?? 8;
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<any>({ resolver: zodResolver(changePasswordSchema(minLen)) as any });
   async function save(v: any) {
     try { await post("/auth/change-password", { current_password: v.current_password, new_password: v.new_password }); toast.success("Password changed"); reset(); } catch (e) { toast.error(parseError(e).message); }
   }
@@ -169,7 +172,7 @@ function CustomerChangePassword() {
     <form className="card space-y-3 p-5" noValidate onSubmit={handleSubmit(save)}>
       <h2 className="font-semibold">Change password</h2>
       <Field label="Current password" error={(errors as any).current_password?.message}><input type="password" autoComplete="current-password" className="input" {...register("current_password")} /></Field>
-      <Field label="New password" hint="At least 8 characters" error={(errors as any).new_password?.message}><input type="password" autoComplete="new-password" className="input" {...register("new_password")} /></Field>
+      <Field label="New password" hint={`At least ${minLen} character${minLen === 1 ? "" : "s"}`} error={(errors as any).new_password?.message}><input type="password" autoComplete="new-password" className="input" {...register("new_password")} /></Field>
       <Field label="Confirm new password" error={(errors as any).confirm?.message}><input type="password" autoComplete="new-password" className="input" {...register("confirm")} /></Field>
       <button className="btn-primary" disabled={isSubmitting}>Change password</button>
     </form>

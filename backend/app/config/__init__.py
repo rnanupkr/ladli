@@ -43,6 +43,8 @@ def build_config(overrides=None):
         # Auth
         "JWT_ACCESS_TOKEN_EXPIRES": timedelta(minutes=_int(env("ACCESS_TOKEN_MINUTES"), 15)),
         "REFRESH_TOKEN_DAYS": _int(env("REFRESH_TOKEN_DAYS"), 14),
+        # Minimum length of a customer's password (staff always need 8+).  Lower it only for testing.
+        "CUSTOMER_PASSWORD_MIN_LENGTH": max(1, _int(env("CUSTOMER_PASSWORD_MIN_LENGTH"), 8)),
         "COOKIE_SECURE": _bool(env("COOKIE_SECURE"), app_env == "production"),
         "COOKIE_SAMESITE": env("COOKIE_SAMESITE", "Strict"),
         # Explicit, loud opt-out of the HTTPS requirement for a server that has no TLS certificate yet

@@ -14,6 +14,7 @@ export interface PublicSettings {
   upi_configured?: boolean;
   /** "password" while no SMS/OTP service is configured, otherwise "otp". */
   customer_login?: "password" | "otp";
+  customer_password_min_length?: number;
 }
 export interface Product {
   id: string;

@@ -8,8 +8,9 @@ vi.mock("../context/AuthContext", () => ({ useAuth: () => ({ user: null, loading
 const post = vi.fn();
 vi.mock("../services/api", async (orig) => ({ ...(await orig<any>()), post: (...a: any[]) => post(...a) }));
 let loginMode: "password" | "otp" = "password";
+let minLen: number | undefined = undefined;
 vi.mock("../context/ConfigContext", () => ({
-  useConfig: () => ({ ready: true, error: null, products: [], settings: { business_name: "Laadli", customer_login: loginMode } }),
+  useConfig: () => ({ ready: true, error: null, products: [], settings: { business_name: "Laadli", customer_login: loginMode, customer_password_min_length: minLen } }),
 }));
 
 import { CustomerAuth } from "../pages/public/Auth";
@@ -21,7 +22,7 @@ const renderAuth = (mode: "login" | "register") =>
     </MemoryRouter>,
   );
 
-beforeEach(() => { vi.clearAllMocks(); loginMode = "password"; });
+beforeEach(() => { vi.clearAllMocks(); loginMode = "password"; minLen = undefined; });
 
 describe("customer login without an OTP service", () => {
   it("accepts a mobile number OR a username with the same password (no OTP)", async () => {
@@ -43,6 +44,19 @@ describe("customer login without an OTP service", () => {
     await userEvent.click(screen.getByRole("button", { name: /create account/i }));
     expect(await screen.findByText(/at least 8 characters/i, { selector: "p" })).toBeInTheDocument();
     expect(post).not.toHaveBeenCalled();
+  });
+
+  it("uses the server's minimum password length (4 while testing)", async () => {
+    minLen = 4;
+    post.mockResolvedValue({ data: { access_token: "t", user: { role: "customer" } } });
+    renderAuth("register");
+    expect(screen.getByText(/at least 4 characters/i)).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(/full name/i), "Asha Verma");
+    await userEvent.type(screen.getByLabelText(/mobile number/i), "9811122233");
+    await userEvent.type(screen.getByLabelText(/^password/i), "1234");
+    await userEvent.type(screen.getByLabelText(/confirm password/i), "1234");
+    await userEvent.click(screen.getByRole("button", { name: /create account/i }));
+    await waitFor(() => expect(post).toHaveBeenCalledWith("/auth/customer/register", expect.objectContaining({ password: "1234" })));
   });
 
   it("registers when the form is valid", async () => {

@@ -125,5 +125,6 @@ def me():
 @limiter.limit("10 per hour")
 def change_password():
     data = parse_body(ChangePasswordIn)
+    auth_svc.check_password_length(data.new_password, g.user["role"])
     auth_svc.change_password(g.user, data.current_password, data.new_password)
     return ok({"changed": True})
