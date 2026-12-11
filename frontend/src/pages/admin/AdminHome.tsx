@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { BarChart3, CalendarClock, ClipboardCheck, CreditCard, Droplets, LayoutDashboard, LucideIcon, Repeat, Settings, ShoppingBag, Truck, User, UserCheck, Users } from "lucide-react";
+import { BarChart3, CalendarClock, ClipboardCheck, CreditCard, Droplets, LayoutDashboard, LucideIcon, Repeat, Settings, ShoppingBag, Truck, User, UserCheck, Users, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ErrorBox } from "../../components/ui";
 import { useAuth } from "../../context/AuthContext";
@@ -44,6 +44,7 @@ export default function AdminHome() {
   const unassigned = n(d?.unassigned_today);
 
   const tiles: Tile[] = [
+    { to: "/admin/instant-order", label: "Instant order", icon: Zap, note: t("Take an order yourself") },
     {
       to: "/admin/approvals", label: "New orders to approve", icon: ClipboardCheck, count: orders,
       alert: (orders || 0) + subs > 0 ? "amber" : undefined,

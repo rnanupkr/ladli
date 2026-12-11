@@ -56,6 +56,8 @@ export function DeliveryCard({ d, onChanged, detail }: { d: any; onChanged: () =
       ) : (
         <div className="rounded-lg bg-slate-50 px-3 py-2">
           <p className="flex flex-wrap items-center gap-2 text-base">{t("Money to collect")} <b className="text-lg">{inr(d.total_amount)}</b> <StatusBadge status={d.payment_status} /></p>
+          {d.payment_mode === "UPI_ON_DELIVERY" && <p className="mt-1 text-base font-semibold text-brand-800">{t("Customer pays by UPI at the door")}</p>}
+          {d.payment_mode === "CASH_ON_DELIVERY" && <p className="mt-1 text-base font-semibold text-brand-800">{t("Take cash from the customer")}</p>}
           {open && <p className="mt-1 text-sm text-slate-600">{t("Ask the owner before taking money.")}</p>}
         </div>
       )}

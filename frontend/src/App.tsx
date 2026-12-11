@@ -1,4 +1,4 @@
-import { BarChart3, CalendarClock, CheckCircle2, ClipboardCheck, CreditCard, Droplets, FileText, HelpCircle, Home, LayoutDashboard, ListChecks, Map, MapPin, Repeat, Settings, ShieldCheck, ShoppingBag, Truck, User, UserCheck, Users, XCircle } from "lucide-react";
+import { BarChart3, CalendarClock, CheckCircle2, ClipboardCheck, Contact, CreditCard, Droplets, FileText, HelpCircle, Home, LayoutDashboard, ListChecks, Map, MapPin, Repeat, Settings, ShieldCheck, ShoppingBag, Truck, User, UserCheck, Users, XCircle, Zap } from "lucide-react";
 import { Component, lazy, ReactNode, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import { ErrorBox, Spinner } from "./components/ui";
@@ -28,6 +28,8 @@ const Employees = lazy(() => import("./pages/admin/Employees"));
 const Customers = lazy(() => import("./pages/admin/Customers"));
 const AdminProducts = lazy(() => import("./pages/admin/Products"));
 const AdminAreas = lazy(() => import("./pages/admin/Areas"));
+const InstantOrder = lazy(() => import("./pages/admin/InstantOrder"));
+const InstantCustomers = lazy(() => import("./pages/admin/InstantCustomers"));
 const AdminHelp = lazy(() => import("./pages/help/Help").then((m) => ({ default: m.AdminHelp })));
 const EmployeeHelp = lazy(() => import("./pages/help/Help").then((m) => ({ default: m.EmployeeHelp })));
 const Payments = lazy(() => import("./pages/admin/Payments"));
@@ -46,6 +48,7 @@ const EmployeeProfile = E("EmployeeProfile");
 const sz = 20;
 const adminNav: NavItem[] = [
   { to: "/admin", label: "Home", end: true, primary: true, icon: <Home size={sz} /> },
+  { to: "/admin/instant-order", label: "Instant order", short: "Instant", primary: true, icon: <Zap size={sz} /> },
   { to: "/admin/approvals", label: "New orders to approve", short: "Approve", primary: true, icon: <ClipboardCheck size={sz} /> },
   { to: "/admin/today", label: "Today's deliveries", short: "Today", primary: true, icon: <Truck size={sz} /> },
   { to: "/admin/payments", label: "Check payments", short: "Payments", primary: true, icon: <CreditCard size={sz} /> },
@@ -54,6 +57,7 @@ const adminNav: NavItem[] = [
   { to: "/admin/orders", label: "All orders", short: "Orders", icon: <ShoppingBag size={sz} /> },
   { to: "/admin/subscriptions", label: "Daily water customers", short: "Daily water", icon: <Repeat size={sz} /> },
   { to: "/admin/customers", label: "Customers", icon: <User size={sz} /> },
+  { to: "/admin/instant-customers", label: "Instant-order customers", short: "Instant list", icon: <Contact size={sz} /> },
   { to: "/admin/employees", label: "Delivery staff", short: "Staff", icon: <Users size={sz} /> },
   { to: "/admin/products", label: "Water and prices", short: "Prices", icon: <Droplets size={sz} /> },
   { to: "/admin/areas", label: "Areas and their prices", short: "Areas", icon: <Map size={sz} /> },
@@ -137,6 +141,8 @@ export default function App() {
               <Route path="customers" element={<Customers />} />
               <Route path="products" element={<AdminProducts />} />
               <Route path="areas" element={<AdminAreas />} />
+              <Route path="instant-order" element={<InstantOrder />} />
+              <Route path="instant-customers" element={<InstantCustomers />} />
               <Route path="help" element={<AdminHelp />} />
               <Route path="payments" element={<Payments />} />
               <Route path="reports" element={<Reports />} />

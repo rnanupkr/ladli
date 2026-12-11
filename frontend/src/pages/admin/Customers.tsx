@@ -1,5 +1,6 @@
 import { Lock, Unlock } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useToast } from "../../components/Toast";
 import { EmptyState, ErrorBox, KeyValue, Modal, openOnClick, PageHeader, Pagination, Spinner, StatCard, StatusBadge } from "../../components/ui";
 import { useDebounced, useFetch } from "../../hooks/useFetch";
@@ -58,7 +59,7 @@ export default function Customers() {
   const guest = f.type === "guest";
   return (
     <div>
-      <PageHeader title="Customers" subtitle="Everyone who has ordered water. Tap a name to see more." />
+      <PageHeader title="Customers" subtitle="Everyone who has ordered water. Tap a name to see more." actions={<Link to="/admin/instant-customers" className="btn-secondary">{t("Instant-order customers")}</Link>} />
       <FilterBar>
         <label><span className="label">{t("Search")}</span><input className="input" placeholder={t("Name, mobile or email")} value={f.q} onChange={(e) => set("q", e.target.value)} /></label>
         <label><span className="label">{t("Type")}</span><select className="input" value={f.type} onChange={(e) => set("type", e.target.value)}><option value="">{t("With account")}</option><option value="guest">{t("Without account")}</option></select></label>

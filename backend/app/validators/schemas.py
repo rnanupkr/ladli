@@ -428,3 +428,73 @@ class SettingsIn(Base):
         except Exception:
             raise ValueError("Unknown timezone")
         return v
+
+
+# ------------------------------------------------- instant orders (admin takes the order himself)
+
+class InstantCustomerIn(Base):
+    name: str = Field(min_length=2, max_length=100)
+    mobile: Mobile
+    area_id: ObjId
+    house_no: str = Field(min_length=1, max_length=80)      # house / shop / building - the main line of the address
+    floor: Optional[str] = Field(default=None, max_length=20)
+    colony: Optional[str] = Field(default=None, max_length=120)
+    landmark: Optional[str] = Field(default=None, max_length=160)
+    note: Optional[str] = Field(default=None, max_length=300)
+    active: bool = True
+
+    @field_validator("name", "house_no", "floor", "colony", "landmark", "note", mode="before")
+    @classmethod
+    def clean(cls, v):
+        return (_clean(v) or None) if isinstance(v, str) else v
+
+
+class InstantCustomerUpdateIn(Base):
+    name: Optional[str] = Field(default=None, min_length=2, max_length=100)
+    mobile: Optional[Mobile] = None
+    area_id: Optional[ObjId] = None
+    house_no: Optional[str] = Field(default=None, min_length=1, max_length=80)
+    floor: Optional[str] = Field(default=None, max_length=20)
+    colony: Optional[str] = Field(default=None, max_length=120)
+    landmark: Optional[str] = Field(default=None, max_length=160)
+    note: Optional[str] = Field(default=None, max_length=300)
+    active: Optional[bool] = None
+
+    @field_validator("name", "house_no", "floor", "colony", "landmark", "note", mode="before")
+    @classmethod
+    def clean(cls, v):
+        return (_clean(v) or None) if isinstance(v, str) else v
+
+
+PAYMENT_MODES = ("CASH_ON_DELIVERY", "UPI_ON_DELIVERY", "PAID_CASH", "PAID_UPI")
+
+
+class InstantItemIn(Base):
+    product_id: ObjId
+    quantity: int = Field(ge=1, le=500)
+    # Optional: the price per can for this order only. Empty = the normal price of the customer's area.
+    unit_price: Optional[float] = Field(default=None, ge=0, le=100000)
+
+
+class InstantOrderIn(Base):
+    customer_id: ObjId
+    items: List[InstantItemIn] = Field(min_length=1, max_length=20)
+    delivery_date: date
+    delivery_time: TimeStr
+    payment_mode: Literal["CASH_ON_DELIVERY", "UPI_ON_DELIVERY", "PAID_CASH", "PAID_UPI"] = "CASH_ON_DELIVERY"
+    employee_id: Optional[ObjId] = None
+    instructions: Optional[str] = Field(default=None, max_length=500)
+
+    @field_validator("items")
+    @classmethod
+    def unique_products(cls, items):
+        ids = [i.product_id for i in items]
+        if len(ids) != len(set(ids)):
+            raise ValueError("Each product may appear only once")
+        return items
+
+
+class SlotSuggestIn(Base):
+    delivery_date: date
+    delivery_time: TimeStr
+    cans: int = Field(ge=1, le=2000)

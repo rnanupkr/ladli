@@ -56,7 +56,7 @@ if (areas.includes("customer")) {
 }
 if (areas.includes("admin")) {
   const p = await (await ctx()).newPage(); await staff(p, "9000000001");
-  for (const path of ["", "/today", "/dashboard", "/approvals", "/orders", "/future", "/assignment", "/subscriptions", "/payments", "/employees", "/customers", "/products", "/areas", "/reports", "/settings", "/audit", "/help"]) await visit(p, "/admin" + path);
+  for (const path of ["", "/today", "/dashboard", "/approvals", "/orders", "/future", "/assignment", "/subscriptions", "/payments", "/employees", "/customers", "/products", "/areas", "/instant-order", "/instant-customers", "/reports", "/settings", "/audit", "/help"]) await visit(p, "/admin" + path);
 }
 if (areas.includes("employee")) {
   const p = await (await ctx()).newPage(); await staff(p, "EMP001");

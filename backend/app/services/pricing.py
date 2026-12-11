@@ -6,13 +6,14 @@ from ..utils.http import ApiError
 from ..utils.money import money, q2
 
 
-def price_items(requested, settings, enforce_available=True, skip_zero=True, area_id=None):
+def price_items(requested, settings, enforce_available=True, skip_zero=True, area_id=None, overrides=None):
     """Build priced item snapshots.
 
     ``requested`` is an iterable of ``(product_id, quantity)``.
     Returns ``(items, total_cans, total_amount)`` where every item holds the product
     name and unit price *as of now* so later price changes never alter history.
     With ``area_id`` the area's own price is used (falling back to the normal price).
+    ``overrides`` ({product_id: price}) is only for the administrator: a price typed by hand for this order.
     """
     requested = [(str(pid), int(qty)) for pid, qty in requested if not (skip_zero and int(qty) == 0)]
     if not requested:
@@ -33,6 +34,8 @@ def price_items(requested, settings, enforce_available=True, skip_zero=True, are
             raise ApiError("INVALID_QUANTITY", f"Maximum {max_qty} cans per product", 422)
         area_price = (product.get("area_prices") or {}).get(str(area_id)) if area_id else None
         unit = q2(area_price if area_price is not None else product["price"])
+        if overrides and overrides.get(pid) is not None:
+            unit = q2(overrides[pid])
         line = unit * qty
         items.append(
             {

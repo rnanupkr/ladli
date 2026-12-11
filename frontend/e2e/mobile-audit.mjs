@@ -49,7 +49,7 @@ for (const path of ["/account", "/account/orders", "/account/subscriptions", "/a
 }
 // admin
 const adm = await (await ctx()).newPage(); await login(adm, "9000000001", "Laadli@Dev123");
-for (const path of ["", "today", "dashboard", "approvals", "orders", "future", "assignment", "subscriptions", "payments", "employees", "customers", "products", "areas", "reports", "settings", "audit", "help"]) await visit(adm, "/admin/" + path);
+for (const path of ["", "today", "dashboard", "approvals", "orders", "future", "assignment", "subscriptions", "payments", "employees", "customers", "products", "areas", "instant-order", "instant-customers", "reports", "settings", "audit", "help"]) await visit(adm, "/admin/" + path);
 // employee
 const emp = await (await ctx()).newPage(); await login(emp, "EMP001", "Laadli@Dev123");
 for (const path of ["", "/deliveries", "/completed", "/rejected", "/reports", "/profile", "/help"]) await visit(emp, "/employee" + path);

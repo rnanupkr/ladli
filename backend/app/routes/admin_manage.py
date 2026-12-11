@@ -4,10 +4,11 @@ from flask import Blueprint, g, request
 from ..db import db
 from ..middleware.auth import _load_user
 from ..services import admin as admin_svc
-from ..services import areas as area_svc, catalog, core, deliveries as delivery_svc
+from ..services import areas as area_svc, catalog, core, deliveries as delivery_svc, dispatch, instant as instant_svc, orders as order_svc
 from ..services import subscriptions as sub_svc
 from ..utils.http import ApiError, ok, paginate, parse_body, regex_contains, sort_param, oid
-from ..validators.schemas import (AreaIn, AreaUpdateIn, AdminSubscriptionApproveIn, EmployeeCreateIn, EmployeeUpdateIn, PasswordResetIn,
+from ..validators.schemas import (AreaIn, AreaUpdateIn, AdminSubscriptionApproveIn, EmployeeCreateIn, EmployeeUpdateIn, InstantCustomerIn,
+                                  InstantCustomerUpdateIn, InstantOrderIn, PasswordResetIn, SlotSuggestIn,
                                   ProductIn, ProductUpdateIn, ReasonIn, SettingsIn, SubscriptionCancelIn,
                                   SubscriptionUpdateIn)
 
@@ -295,3 +296,48 @@ def audit_logs():
         q["actor_name"] = regex_contains(a["actor"])
     items, meta = paginate(db().audit_logs, q, [("created_at", -1)], default_per_page=50)
     return ok(items, meta=meta)
+
+
+# ------------------------------------------------------------ instant orders
+
+@bp.get("/instant-customers")
+def list_instant_customers():
+    q = instant_svc.search_query(request.args)
+    items, meta = paginate(db().instant_customers, q, [("name", 1), ("house_no", 1)], default_per_page=20)
+    return ok([instant_svc.view(c) for c in items], meta=meta)
+
+
+@bp.post("/instant-customers")
+def create_instant_customer():
+    data = parse_body(InstantCustomerIn)
+    return ok(instant_svc.view(instant_svc.create_customer(data, g.user)), 201)
+
+
+@bp.get("/instant-customers/<customer_id>")
+def get_instant_customer(customer_id):
+    c = instant_svc.get_customer(customer_id)
+    orders = list(db().orders.find({"instant_customer_id": c["_id"]}).sort("created_at", -1).limit(10))
+    out = instant_svc.view(c)
+    out["recent_orders"] = [{"id": o["_id"], "order_ref": o["order_ref"], "delivery_date": o["delivery_date"],
+                             "total_cans": o["total_cans"], "total_amount": o["total_amount"], "status": o["status"],
+                             "payment_status": o["payment_status"], "delivery_status": o["delivery_status"]} for o in orders]
+    return ok(out)
+
+
+@bp.put("/instant-customers/<customer_id>")
+def update_instant_customer(customer_id):
+    data = parse_body(InstantCustomerUpdateIn)
+    return ok(instant_svc.view(instant_svc.update_customer(customer_id, data, g.user)))
+
+
+@bp.post("/instant-orders")
+def create_instant_order():
+    data = parse_body(InstantOrderIn)
+    order = instant_svc.create_order(data, g.user)
+    return ok(order_svc.admin_view(order), 201)
+
+
+@bp.post("/suggest-employees")
+def suggest_for_slot():
+    data = parse_body(SlotSuggestIn)
+    return ok(dispatch.suggest_for_slot(data.delivery_date.isoformat(), data.delivery_time, data.cans))

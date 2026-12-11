@@ -77,3 +77,8 @@ def suggest_for_deliveries(delivery_ids):
         raise not_found("Delivery")
     slots = [{"date": d["delivery_date"], "time": d["delivery_time"], "cans": d["total_cans"]} for d in docs]
     return suggest(slots, exclude_delivery_ids=set(ids))
+
+
+def suggest_for_slot(date_s, time_s, cans):
+    """Best person for an order that is not saved yet (the instant order screen)."""
+    return suggest([{"date": date_s, "time": time_s, "cans": cans}])

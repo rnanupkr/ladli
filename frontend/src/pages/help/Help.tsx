@@ -2,7 +2,7 @@ import { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
   BarChart3, CheckCircle2, ClipboardCheck, CreditCard, DoorOpen, Droplets, Home, IndianRupee, Languages, LogIn,
-  Map, MapPin, MessageCircle, Package, Phone, Repeat, Settings, ShoppingBag, Truck, User, UserCheck, UserPlus, Users, XCircle, ChevronDown,
+  Map, MapPin, MessageCircle, Package, Phone, Repeat, Settings, ShoppingBag, Truck, User, UserCheck, UserPlus, Users, XCircle, ChevronDown, Zap,
 } from "lucide-react";
 import { PageHeader } from "../../components/ui";
 import { useAuth } from "../../context/AuthContext";
@@ -266,6 +266,19 @@ function useAdminTopics(): TopicData[] {
       steps: [
         t("Tap {button} to see all customers.", { button: q("Customers") }),
         t("You can turn the login of a customer off or on."),
+      ],
+    },
+    {
+      icon: <Zap size={IC} />, title: t("Instant order"),
+      steps: [
+        t("Tap {button}. Use it when a customer phones you.", { button: q("Instant order") }),
+        t("Type the name of the customer and tap the right one. For a new person, tap {button}.", { button: q("Add new customer") }),
+        t("Write how many cans of each water. The price of the customer's region is filled in. You can change it for this order only."),
+        t("The day is today. Choose a later day if the order is for the future."),
+        t("Choose how the customer pays: cash on delivery, UPI on delivery, or already paid."),
+        t("Choose who will deliver, or leave it and give it later. Then tap {button}.", { button: q("Take order") }),
+        t("The order is approved at once. The delivery person sees whether to take cash or UPI."),
+        t("{button} is the list of your saved customers. Each one has a region, and the region decides the price.", { button: q("Instant-order customers") }),
       ],
     },
     {
