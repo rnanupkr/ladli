@@ -1,0 +1,29 @@
+backend/app/config/__init__.py
+  s_8aaa5fed62917e::t_68d01593aa07fc 64-71
+backend/app/services/core.py
+  s_8aaa5fed62917e::t_4a03e0f4a01a20 122-124
+backend/app/services/whatsapp.py
+  s_8aaa5fed62917e::t_fab03b36cc24c4 1-113
+backend/scripts/test_whatsapp.py
+  s_8aaa5fed62917e::t_5aa1a8127f2f2b 1-26
+backend/tests/test_whatsapp.py
+  s_8aaa5fed62917e::t_ed01275ce14607 1-72
+docker.env.example
+  s_8aaa5fed62917e::t_bc441fad7e94a2 31-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "59c2903af299f1a4c6ade44390e3249c1c8fcf16",
+  "prompts": {},
+  "sessions": {
+    "s_8aaa5fed62917e": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "7e2d9ba3-43c3-45fd-b739-a2c620d31358",
+        "model": "auto-smart"
+      },
+      "human_author": "rnanupkr <rnanupkr@users.noreply.github.com>"
+    }
+  }
+}
