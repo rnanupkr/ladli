@@ -1,0 +1,41 @@
+backend/app/routes/auth.py
+  s_8aaa5fed62917e::t_7e1f6ae736a140 9-10,31,59-77,123
+backend/app/routes/customer.py
+  s_8aaa5fed62917e::t_1b2ebd3851d3eb 171-173
+backend/app/services/auth.py
+  s_8aaa5fed62917e::t_fcfbea33426751 15,243-244,247-249,255,257-270,277-319
+backend/app/services/core.py
+  s_8aaa5fed62917e::t_8912b78fdc7f65 5,64-65
+backend/app/validators/schemas.py
+  s_8aaa5fed62917e::t_a4ff944cf0fd87 202-213
+backend/tests/test_customer_password.py
+  s_8aaa5fed62917e::t_8c3c941501f627 1-96
+frontend/src/context/AuthContext.tsx
+  s_8aaa5fed62917e::t_21a23b96da7433 11
+frontend/src/context/ConfigContext.tsx
+  s_8aaa5fed62917e::t_1d6b43fe732f84 15-16
+frontend/src/pages/customer/Account.tsx
+  s_8aaa5fed62917e::t_66be9360aff280 14,162-178,195,200-207
+frontend/src/pages/public/Auth.tsx
+  s_8aaa5fed62917e::t_a856012e1607f2 8,11,17,19-89
+frontend/src/test/customerAuth.test.tsx
+  s_8aaa5fed62917e::t_eed61e313a9743 1-67
+frontend/src/utils/schemas.ts
+  s_8aaa5fed62917e::t_047307231750bf 75-83
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "db848eb7aa7e65b78019f87e0b2b20c2de4a6167",
+  "prompts": {},
+  "sessions": {
+    "s_8aaa5fed62917e": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "7e2d9ba3-43c3-45fd-b739-a2c620d31358",
+        "model": "auto-smart"
+      },
+      "human_author": "rnanupkr <rnanupkr@users.noreply.github.com>"
+    }
+  }
+}
