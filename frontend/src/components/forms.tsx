@@ -84,6 +84,13 @@ export function QuantityPicker({ products, values, onChange, max, error, perDay 
   const set = (id: string, q: number) => onChange({ ...values, [id]: Math.max(0, Math.min(max, q || 0)) });
   const total = products.reduce((s, p) => s + (values[p.id] || 0) * p.price, 0);
   const cans = products.reduce((s, p) => s + (values[p.id] || 0), 0);
+  if (products.length === 0) {
+    return (
+      <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-600" role="status">
+        No water products are available to order right now. Please check back soon or contact us.
+      </p>
+    );
+  }
   return (
     <div>
       <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
