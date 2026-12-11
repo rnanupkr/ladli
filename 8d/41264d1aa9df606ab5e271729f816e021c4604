@@ -1,0 +1,113 @@
+backend/app/services/areas.py
+  s_8aaa5fed62917e::t_06b11c45a8d87e 1-104
+  s_8aaa5fed62917e::t_7b4f06b613976f 105-108
+frontend/src/pages/help/Help.tsx
+  s_49872f026531ba::t_760d6d9c00a38c 1-420
+frontend/src/i18n/hi/areas.ts
+  s_8aaa5fed62917e::t_f468bada2f6b3f 1-40
+frontend/src/pages/admin/Areas.tsx
+  s_8aaa5fed62917e::t_c1e4c8cb0c509c 1-147
+backend/tests/test_areas.py
+  s_8aaa5fed62917e::t_252e050142d2f2 1-108
+frontend/e2e/areas-help.mjs
+  s_8aaa5fed62917e::t_0b9b402018ba96 28
+  s_8aaa5fed62917e::t_cb3dc14eb3298b 1-27,29-65,67-68,71-105,108-139
+  s_8aaa5fed62917e::t_0e8ae0d634d82f 106-107
+  s_8aaa5fed62917e::t_9ec6fb03de5371 66
+  s_8aaa5fed62917e::t_b6582ae4510a40 69-70
+frontend/src/layouts/PublicLayout.tsx
+  s_8aaa5fed62917e::t_aa688253317769 62
+  s_8aaa5fed62917e::t_fee393c51c34e2 1,16
+frontend/src/pages/help/help.test.tsx
+  s_49872f026531ba::t_d0c969ed22f7b1 61
+  s_49872f026531ba::t_115a49cf2cd414 58-60
+  s_49872f026531ba::t_7dfcab7d0364bc 62-64
+  s_8aaa5fed62917e::t_8511ae951a51bb 1-57
+frontend/src/i18n/hi/help.ts
+  s_49872f026531ba::t_30071ac90ed987 1-183
+  s_8aaa5fed62917e::t_49c3f968d3634b 184
+frontend/e2e/customer-subscription.mjs
+  s_8aaa5fed62917e::t_5bf26939112ad8 28-30
+backend/app/db.py
+  s_8aaa5fed62917e::t_62126cf0da779c 43
+backend/app/routes/admin_manage.py
+  s_8aaa5fed62917e::t_ea59ecf18fb192 7,10,234-252
+backend/app/routes/customer.py
+  s_8aaa5fed62917e::t_e12ada19d3b729 8,85,103
+backend/app/routes/public.py
+  s_8aaa5fed62917e::t_e4d255d3941221 6,27-31
+backend/app/routes/shared.py
+  s_8aaa5fed62917e::t_1b9f9879e11b3e 1,6,21-25
+backend/app/services/catalog.py
+  s_8aaa5fed62917e::t_4af345bf4d8c07 33,41-51,58,77-79
+backend/app/services/deliveries.py
+  s_8aaa5fed62917e::t_f6cb347e865287 41
+backend/app/services/orders.py
+  s_8aaa5fed62917e::t_e7a7d5460427ce 15,58-59,61,74
+backend/app/services/pricing.py
+  s_8aaa5fed62917e::t_d33bac4f8a6579 9,15,34-35
+backend/app/services/subscriptions.py
+  s_8aaa5fed62917e::t_7c35f02dddb9e6 24,44-46,59,163,387,390,398-402
+backend/app/validators/schemas.py
+  s_8aaa5fed62917e::t_b9b62e8936bf93 4,76,237-239,243-244,255,262-285
+frontend/e2e/helpers.mjs
+  s_8aaa5fed62917e::t_99cb4044186883 19,22-28
+frontend/e2e/hindi-audit.mjs
+  s_8aaa5fed62917e::t_1d2ed5e8a202ac 46,55,59,63
+frontend/e2e/mobile-audit.mjs
+  s_8aaa5fed62917e::t_42a1e347153d11 42,48,52,55
+frontend/src/App.tsx
+  s_8aaa5fed62917e::t_ba4a569dd428ee 1,18,30-32,59,64,107,121,138-139,156
+frontend/src/components/ProductCard.tsx
+  s_8aaa5fed62917e::t_88b0c4e4f4d6cb 3,8-21,34
+frontend/src/components/SubscriptionForm.tsx
+  s_8aaa5fed62917e::t_7caeeae5ede49a 12,19,27,34-36,41,58-62,89-94,98,108
+frontend/src/components/forms.tsx
+  s_8aaa5fed62917e::t_0216dd1118aeee 5,106-128,130,132-133,137,153
+frontend/src/context/ConfigContext.tsx
+  s_8aaa5fed62917e::t_54073e6afc643d 28-45,51,68,73,82-86,90,103
+frontend/src/i18n/hi/index.ts
+  s_8aaa5fed62917e::t_006edfa17c3845 2,6,12
+frontend/src/layouts/AppShell.tsx
+  s_8aaa5fed62917e::t_3e2589045cb42b 1,36,49,76
+frontend/src/pages/admin/Products.tsx
+  s_8aaa5fed62917e::t_10161389caa8f6 3,7,13,15,17,21,26,30-40,52-54,69-75,86,88,103-107,113
+frontend/src/pages/admin/SettingsAudit.tsx
+  s_8aaa5fed62917e::t_8794da6a6278e1 116,121
+frontend/src/pages/admin/Subscriptions.tsx
+  s_8aaa5fed62917e::t_c089057e756b71 93
+frontend/src/pages/customer/Account.tsx
+  s_8aaa5fed62917e::t_3938664c25ea9e 6,139,141-146,169,177-182
+frontend/src/pages/public/Home.tsx
+  s_8aaa5fed62917e::t_28c4efb0247d78 8,76
+frontend/src/pages/public/PlaceOrder.tsx
+  s_8aaa5fed62917e::t_dfcd2c41732f07 6,12,36-44,47,51-53,55,76,91,97-101,103-104,106-110,152-155,158,160,162,174,191,195,207,212,216-220,222,226,237,244,255,287,290,292-294,297-298,314
+frontend/src/test/workflows.test.tsx
+  s_8aaa5fed62917e::t_1042933d83dce0 21-23,25,28,37,125-145
+frontend/src/utils/schemas.ts
+  s_8aaa5fed62917e::t_2e0cc816c3c1a5 31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8d41264d1aa9df606ab5e271729f816e021c4604",
+  "prompts": {},
+  "sessions": {
+    "s_49872f026531ba": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "8914e561-08cd-429b-a8d2-97792021d8d3",
+        "model": "auto-smart"
+      },
+      "human_author": "rnanupkr <rnanupkr@users.noreply.github.com>"
+    },
+    "s_8aaa5fed62917e": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "7e2d9ba3-43c3-45fd-b739-a2c620d31358",
+        "model": "auto-smart"
+      },
+      "human_author": "rnanupkr <rnanupkr@users.noreply.github.com>"
+    }
+  }
+}
