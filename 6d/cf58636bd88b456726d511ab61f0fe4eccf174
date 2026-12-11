@@ -1,0 +1,47 @@
+backend/app/db.py
+  s_8aaa5fed62917e::t_f3f1573dae051c 28-29
+backend/app/routes/auth.py
+  s_8aaa5fed62917e::t_b4a5a96219b5dd 23,65,74
+backend/app/services/admin.py
+  s_8aaa5fed62917e::t_37d984661143ef 148-149
+backend/app/services/auth.py
+  s_8aaa5fed62917e::t_bb820980f28e41 21,39,53-61,308,313-317,321-330,332,338-339
+backend/app/validators/schemas.py
+  s_8aaa5fed62917e::t_f242d94b9ec860 12,48-54,56,214,220
+backend/scripts/create_admin.py
+  s_8aaa5fed62917e::t_8acba689519533 8,20-21,30-35,47-49,53-58
+backend/scripts/set_username.py
+  s_8aaa5fed62917e::t_d8ffcf7b1579b7 1-35
+backend/tests/test_customer_password.py
+  s_8aaa5fed62917e::t_91beca4c65f6e9 19-20,98-135
+docs/ADMIN_USER_GUIDE.md
+  s_8aaa5fed62917e::t_1d57aef7259f89 3
+docs/API_DOCUMENTATION.md
+  s_8aaa5fed62917e::t_85eaf27ff67c73 20-22
+frontend/src/context/AuthContext.tsx
+  s_8aaa5fed62917e::t_e842cef6388478 9
+frontend/src/pages/public/Auth.tsx
+  s_8aaa5fed62917e::t_d0ba1f83f92385 39-40,54,62-64,66-77,209,212
+frontend/src/test/customerAuth.test.tsx
+  s_8aaa5fed62917e::t_681e9f939a3725 27,31,34,53,57
+frontend/src/test/workflows.test.tsx
+  s_8aaa5fed62917e::t_ebb94264daa81b 41,52,62
+frontend/src/utils/schemas.ts
+  s_8aaa5fed62917e::t_b1b95aba11ba21 63,76-85,87
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6dcf58636bd88b456726d511ab61f0fe4eccf174",
+  "prompts": {},
+  "sessions": {
+    "s_8aaa5fed62917e": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "7e2d9ba3-43c3-45fd-b739-a2c620d31358",
+        "model": "auto-smart"
+      },
+      "human_author": "rnanupkr <rnanupkr@users.noreply.github.com>"
+    }
+  }
+}
