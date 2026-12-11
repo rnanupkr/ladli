@@ -90,6 +90,9 @@ function CustomerPasswordAuth({ mode }: { mode: "login" | "register" }) {
         <p className="mt-5 text-center text-sm text-slate-500">
           {mode === "login" ? <>New here? <Link className="font-semibold text-brand-700" to="/register">Create an account</Link></> : <>Already registered? <Link className="font-semibold text-brand-700" to="/login">Log in</Link></>}
         </p>
+        {mode === "login" && (
+          <p className="mt-3 text-center text-xs text-slate-500">Administrator or delivery employee? <Link className="font-semibold text-brand-700" to="/staff">Staff login</Link></p>
+        )}
       </div>
     </div>
   );
@@ -178,6 +181,9 @@ function CustomerOtpAuth({ mode }: { mode: "login" | "register" }) {
         <p className="mt-5 text-center text-sm text-slate-500">
           {mode === "login" ? <>New here? <Link className="font-semibold text-brand-700" to="/register">Create an account</Link></> : <>Already registered? <Link className="font-semibold text-brand-700" to="/login">Log in</Link></>}
         </p>
+        {mode === "login" && (
+          <p className="mt-3 text-center text-xs text-slate-500">Administrator or delivery employee? <Link className="font-semibold text-brand-700" to="/staff">Staff login</Link></p>
+        )}
       </div>
     </div>
   );
@@ -217,7 +223,7 @@ export function StaffLogin() {
           </Field>
           <button className="btn-primary w-full" disabled={isSubmitting}>{isSubmitting ? "Signing in..." : "Sign in"}</button>
         </form>
-        <p className="mt-4 text-center text-sm"><Link to="/" className="text-slate-500 hover:text-brand-700">Back to website</Link></p>
+        <p className="mt-4 text-center text-sm text-slate-500">Customer? <Link to="/login" className="font-semibold text-brand-700">Customer login</Link> &middot; <Link to="/" className="hover:text-brand-700">Back to website</Link></p>
       </div>
     </div>
   );
