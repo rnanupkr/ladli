@@ -1,11 +1,12 @@
 import { BarChart3, CalendarClock, CheckCircle2, ClipboardCheck, CreditCard, Droplets, FileText, Home, LayoutDashboard, ListChecks, MapPin, Repeat, Settings, ShieldCheck, ShoppingBag, Truck, User, UserCheck, Users, XCircle } from "lucide-react";
 import { Component, lazy, ReactNode, Suspense } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import { ErrorBox, Spinner } from "./components/ui";
 import AppShell, { NavItem } from "./layouts/AppShell";
 import PublicLayout from "./layouts/PublicLayout";
 import { RequireRole } from "./routes/guards";
 import { useStackTables } from "./hooks/useStackTables";
+import { useT } from "./i18n";
 import ContactPage from "./pages/public/Contact";
 import HomePage from "./pages/public/Home";
 import PlaceOrder from "./pages/public/PlaceOrder";
@@ -18,6 +19,7 @@ import { MySubscriptions, NewSubscription, SubscriptionDetails } from "./pages/c
 // Admin and employee portals are only needed by staff, so they load on demand.
 const DeliveryQueue = lazy(() => import("./pages/admin/DeliveryQueue"));
 const AdminDashboard = lazy(() => import("./pages/admin/Dashboard"));
+const AdminHome = lazy(() => import("./pages/admin/AdminHome"));
 const OrdersPage = lazy(() => import("./pages/admin/Orders").then((m) => ({ default: m.OrdersPage })));
 const PendingApprovals = lazy(() => import("./pages/admin/Orders").then((m) => ({ default: m.PendingApprovals })));
 const AdminSubscriptions = lazy(() => import("./pages/admin/Subscriptions"));
@@ -37,36 +39,37 @@ const RejectedAssignments = E("RejectedAssignments");
 const EmployeeReports = E("EmployeeReports");
 const EmployeeProfile = E("EmployeeProfile");
 
-const sz = 18;
+const sz = 20;
 const adminNav: NavItem[] = [
+  { to: "/admin", label: "Home", end: true, primary: true, icon: <Home size={sz} /> },
+  { to: "/admin/approvals", label: "New orders to approve", short: "Approve", primary: true, icon: <ClipboardCheck size={sz} /> },
   { to: "/admin/today", label: "Today's deliveries", short: "Today", primary: true, icon: <Truck size={sz} /> },
-  { to: "/admin/dashboard", label: "Dashboard", icon: <LayoutDashboard size={sz} /> },
-  { to: "/admin/approvals", label: "Pending approvals", short: "Approvals", primary: true, icon: <ClipboardCheck size={sz} /> },
-  { to: "/admin/orders", label: "Orders", primary: true, icon: <ShoppingBag size={sz} /> },
-  { to: "/admin/future", label: "Future deliveries", short: "Future", icon: <CalendarClock size={sz} /> },
-  { to: "/admin/assignment", label: "Delivery assignment", short: "Assign", icon: <UserCheck size={sz} /> },
-  { to: "/admin/subscriptions", label: "Subscriptions", icon: <Repeat size={sz} /> },
-  { to: "/admin/payments", label: "Payments", primary: true, icon: <CreditCard size={sz} /> },
-  { to: "/admin/employees", label: "Employees", icon: <Users size={sz} /> },
+  { to: "/admin/payments", label: "Check payments", short: "Payments", primary: true, icon: <CreditCard size={sz} /> },
+  { to: "/admin/assignment", label: "Give deliveries to staff", short: "Assign", icon: <UserCheck size={sz} /> },
+  { to: "/admin/future", label: "Upcoming deliveries", short: "Upcoming", icon: <CalendarClock size={sz} /> },
+  { to: "/admin/orders", label: "All orders", short: "Orders", icon: <ShoppingBag size={sz} /> },
+  { to: "/admin/subscriptions", label: "Daily water customers", short: "Daily water", icon: <Repeat size={sz} /> },
   { to: "/admin/customers", label: "Customers", icon: <User size={sz} /> },
-  { to: "/admin/products", label: "Products & pricing", short: "Products", icon: <Droplets size={sz} /> },
-  { to: "/admin/reports", label: "Reports", icon: <BarChart3 size={sz} /> },
+  { to: "/admin/employees", label: "Delivery staff", short: "Staff", icon: <Users size={sz} /> },
+  { to: "/admin/products", label: "Water and prices", short: "Prices", icon: <Droplets size={sz} /> },
+  { to: "/admin/reports", label: "Accounts", icon: <BarChart3 size={sz} /> },
+  { to: "/admin/dashboard", label: "Full summary", short: "Summary", icon: <LayoutDashboard size={sz} /> },
   { to: "/admin/settings", label: "Settings", icon: <Settings size={sz} /> },
-  { to: "/admin/audit", label: "Audit log", icon: <ShieldCheck size={sz} /> },
+  { to: "/admin/audit", label: "Change history", short: "History", icon: <ShieldCheck size={sz} /> },
 ];
 const employeeNav: NavItem[] = [
-  { to: "/employee", label: "Home", icon: <Home size={20} />, end: true },
-  { to: "/employee/deliveries", label: "Assigned", icon: <ListChecks size={20} /> },
-  { to: "/employee/completed", label: "Completed", icon: <CheckCircle2 size={20} /> },
-  { to: "/employee/reports", label: "Reports", icon: <FileText size={20} /> },
-  { to: "/employee/profile", label: "Profile", icon: <User size={20} /> },
+  { to: "/employee", label: "Home", icon: <Home size={sz} />, end: true },
+  { to: "/employee/deliveries", label: "My deliveries", short: "Deliveries", icon: <ListChecks size={sz} /> },
+  { to: "/employee/completed", label: "Completed", short: "Done", icon: <CheckCircle2 size={sz} /> },
+  { to: "/employee/reports", label: "My work", icon: <FileText size={sz} /> },
+  { to: "/employee/profile", label: "Profile", short: "Me", icon: <User size={sz} /> },
 ];
 const customerNav: NavItem[] = [
-  { to: "/account", label: "Overview", icon: <Home size={sz} />, end: true },
+  { to: "/account", label: "Home", icon: <Home size={sz} />, end: true },
   { to: "/account/orders", label: "My orders", short: "Orders", icon: <ShoppingBag size={sz} /> },
-  { to: "/account/subscriptions", label: "Subscriptions", short: "Plans", icon: <Repeat size={sz} /> },
-  { to: "/account/addresses", label: "Addresses", icon: <MapPin size={sz} /> },
-  { to: "/account/profile", label: "Profile", icon: <User size={sz} /> },
+  { to: "/account/subscriptions", label: "Daily water", icon: <Repeat size={sz} /> },
+  { to: "/account/addresses", label: "My addresses", short: "Address", icon: <MapPin size={sz} /> },
+  { to: "/account/profile", label: "Profile", short: "Me", icon: <User size={sz} /> },
 ];
 
 class Boundary extends Component<{ children: ReactNode }, { err: Error | null }> {
@@ -76,7 +79,8 @@ class Boundary extends Component<{ children: ReactNode }, { err: Error | null }>
 }
 
 function NotFound() {
-  return <div className="mx-auto max-w-md p-10 text-center"><h1 className="text-3xl font-bold">Page not found</h1><p className="mt-2 text-slate-500">The page you are looking for does not exist.</p><a href="/" className="btn-primary mt-5 inline-flex">Go to home</a></div>;
+  const { t } = useT();
+  return <div className="mx-auto max-w-md p-10 text-center"><h1 className="text-3xl font-bold">{t("Page not found")}</h1><p className="mt-2 text-slate-500">{t("The page you are looking for does not exist.")}</p><a href="/" className="btn-primary mt-5 inline-flex">{t("Go to home")}</a></div>;
 }
 
 export default function App() {
@@ -112,7 +116,7 @@ export default function App() {
 
           <Route element={<RequireRole role="admin" />}>
             <Route path="/admin" element={<AppShell items={adminNav} area="admin" bell />}>
-              <Route index element={<Navigate to="today" replace />} />
+              <Route index element={<AdminHome />} />
               <Route path="today" element={<DeliveryQueue mode="today" />} />
               <Route path="future" element={<DeliveryQueue mode="future" />} />
               <Route path="assignment" element={<DeliveryQueue mode="assignment" />} />

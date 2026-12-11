@@ -5,10 +5,12 @@ import App from "./App";
 import { ToastProvider } from "./components/Toast";
 import { AuthProvider } from "./context/AuthContext";
 import { ConfigProvider } from "./context/ConfigContext";
+import { LanguageProvider } from "./i18n";
 import "./index.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
+    <LanguageProvider>
     <BrowserRouter>
       <ToastProvider>
         <ConfigProvider>
@@ -18,5 +20,6 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         </ConfigProvider>
       </ToastProvider>
     </BrowserRouter>
+    </LanguageProvider>
   </React.StrictMode>,
 );

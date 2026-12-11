@@ -1,3 +1,5 @@
+import { currentLang } from "../i18n";
+
 const TZ = "Asia/Kolkata";
 
 export function inr(value: number | string | null | undefined): string {
@@ -19,10 +21,17 @@ export function fmtDate(value?: string | null): string {
   return `${get("day")}-${get("month")}-${get("year")}`;
 }
 
-/** "07:30" -> "07:30 AM" */
+/** Hindi clock words: "सुबह 7:30", "शाम 5:45". */
+function hiTime(h: number, m: number) {
+  const part = h >= 4 && h < 12 ? "सुबह" : h >= 12 && h < 16 ? "दोपहर" : h >= 16 && h < 20 ? "शाम" : "रात";
+  return `${part} ${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, "0")}`;
+}
+
+/** "07:30" -> "07:30 AM" (English) / "सुबह 7:30" (Hindi) */
 export function fmtTime(value?: string | null): string {
   if (!value) return "-";
   const [h, m] = value.split(":").map(Number);
+  if (currentLang() === "hi") return hiTime(h, m);
   const suffix = h >= 12 ? "PM" : "AM";
   const hh = h % 12 === 0 ? 12 : h % 12;
   return `${String(hh).padStart(2, "0")}:${String(m).padStart(2, "0")} ${suffix}`;
@@ -33,8 +42,9 @@ export function fmtDateTime(value?: string | null): string {
   if (!value) return "-";
   const date = new Date(value);
   if (isNaN(date.getTime())) return "-";
-  const time = new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: true }).format(date);
-  return `${fmtDate(value)} ${time}`;
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(date);
+  const hh = parts.find((p) => p.type === "hour")?.value || "00", mm = parts.find((p) => p.type === "minute")?.value || "00";
+  return `${fmtDate(value)} ${fmtTime(`${hh === "24" ? "00" : hh}:${mm}`)}`;
 }
 
 export function titleCase(s?: string | null): string {

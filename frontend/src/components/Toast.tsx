@@ -1,10 +1,12 @@
 import { CheckCircle2, XCircle, X } from "lucide-react";
 import { createContext, ReactNode, useCallback, useContext, useState } from "react";
+import { useT } from "../i18n";
 
 type Toast = { id: number; kind: "success" | "error"; text: string };
 const Ctx = createContext<{ success: (t: string) => void; error: (t: string) => void }>({ success() {}, error() {} });
 
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const { t: tr } = useT();
   const [items, setItems] = useState<Toast[]>([]);
   const push = useCallback((kind: Toast["kind"], text: string) => {
     const id = Date.now() + Math.random();
@@ -19,8 +21,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {items.map((t) => (
           <div key={t.id} className={`pointer-events-auto flex max-w-md items-start gap-2 rounded-xl px-4 py-3 text-sm shadow-lg ${t.kind === "success" ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"}`}>
             {t.kind === "success" ? <CheckCircle2 size={18} className="mt-0.5 shrink-0" /> : <XCircle size={18} className="mt-0.5 shrink-0" />}
-            <span className="flex-1">{t.text}</span>
-            <button className="-m-2 p-2" aria-label="Dismiss" onClick={() => setItems((s) => s.filter((x) => x.id !== t.id))}>
+            <span className="flex-1 text-base">{tr(t.text)}</span>
+            <button className="-m-2 p-2" aria-label={tr("Dismiss")} onClick={() => setItems((s) => s.filter((x) => x.id !== t.id))}>
               <X size={16} />
             </button>
           </div>
