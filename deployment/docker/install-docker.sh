@@ -27,7 +27,8 @@ if ! docker compose version >/dev/null 2>&1 && ! $SUDO docker compose version >/
 fi
 bx="$($SUDO docker buildx version 2>/dev/null | awk '{print $2}' | tr -d v | cut -d- -f1 || true)"
 if [[ -z "$bx" || "$(printf '%s\n0.17.0\n' "$bx" | sort -V | head -1)" != "0.17.0" ]]; then   # Compose needs buildx >= 0.17
-  ver="$(curl -fsSL https://api.github.com/repos/docker/buildx/releases/latest | grep -m1 '"tag_name"' | cut -d'"' -f4)"
+  rel="$(curl -fsSL https://api.github.com/repos/docker/buildx/releases/latest)"
+  ver="$(printf '%s' "$rel" | python3 -c 'import sys,json;print(json.load(sys.stdin)["tag_name"])')"
   $SUDO curl -fsSL "https://github.com/docker/buildx/releases/download/${ver}/buildx-${ver}.linux-${barch}" -o "$plugins/docker-buildx"
   $SUDO chmod +x "$plugins/docker-buildx"
 fi
