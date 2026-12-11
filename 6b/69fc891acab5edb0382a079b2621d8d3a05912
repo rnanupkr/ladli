@@ -1,0 +1,101 @@
+frontend/e2e/admin-pages.mjs
+  s_8aaa5fed62917e::t_1a2daf3fefd659 8,20
+frontend/e2e/customer-subscription.mjs
+  s_8aaa5fed62917e::t_de76631391e86c 29
+frontend/e2e/full-lifecycle.mjs
+  s_8aaa5fed62917e::t_91304198e9eec4 44,70
+frontend/e2e/mobile-audit.mjs
+  s_8aaa5fed62917e::t_f4eff3415cb39d 1-69
+frontend/e2e/remote-smoke.mjs
+  s_8aaa5fed62917e::t_64f5533d698928 10
+frontend/e2e/smoke-order-approve-assign.mjs
+  s_8aaa5fed62917e::t_9e6a2c76c5b959 40,82
+frontend/index.html
+  s_8aaa5fed62917e::t_bd74b4c57c0c4c 9-14
+frontend/public/manifest.webmanifest
+  s_8aaa5fed62917e::t_cee70f1ee0347d 1-12
+frontend/src/App.tsx
+  s_8aaa5fed62917e::t_e7bc43f671f6ed 8,42,44-47,49,52,66-67,83
+frontend/src/components/Logo.tsx
+  s_8aaa5fed62917e::t_16d2c655fbc853 3,23
+frontend/src/components/NotificationBell.tsx
+  s_8aaa5fed62917e::t_d1039fd6b9fb41 52,54
+frontend/src/components/OrderSummary.tsx
+  s_8aaa5fed62917e::t_21be214024e28c 7,67
+frontend/src/components/ProductCard.tsx
+  s_8aaa5fed62917e::t_946411e1a8789d 11,14,16-17,19
+frontend/src/components/ReportTable.tsx
+  s_8aaa5fed62917e::t_7f401940f8cbd7 42,46,51
+frontend/src/components/SubscriptionForm.tsx
+  s_8aaa5fed62917e::t_c1a2b6ea24a0a6 13,39,73,78,84,96,103,108,111-113
+frontend/src/components/Toast.tsx
+  s_8aaa5fed62917e::t_46d9b594e80ae4 18,23
+frontend/src/components/forms.tsx
+  s_8aaa5fed62917e::t_abce56a07af63b 1,56-58,60-61,63,65-80,105,107-108,110-111,114,116-117,120,123,147-149,153,157,183-187,189-197
+frontend/src/components/ui.tsx
+  s_8aaa5fed62917e::t_f77f57463eb9b7 43-44,121-131,133,142,144,216-230
+frontend/src/hooks/useMediaQuery.ts
+  s_8aaa5fed62917e::t_e0fb92815ca121 1-18
+frontend/src/hooks/useStackTables.ts
+  s_8aaa5fed62917e::t_23a3db77903453 1-32
+frontend/src/index.css
+  s_8aaa5fed62917e::t_0383a20faab89b 6-19,21-24,29-31,37-42,44,47-85
+frontend/src/layouts/AppShell.tsx
+  s_8aaa5fed62917e::t_84c24212ad3e96 1-3,8,10-14,16,19-31,35-47,49-50,54-61,63-67,69,73,75-108
+frontend/src/layouts/PublicLayout.tsx
+  s_8aaa5fed62917e::t_83a3c152a4488c 1-3,16-21,25,27-29,31-32,34-37,54-57,59,61,63,65,67,71,74-77,80-82,85-97
+frontend/src/pages/admin/Customers.tsx
+  s_8aaa5fed62917e::t_21e98d063e0b71 53
+frontend/src/pages/admin/DeliveryQueue.tsx
+  s_8aaa5fed62917e::t_209ac6cb961227 8,27-30,53,69,78,124-126,134
+frontend/src/pages/admin/Employees.tsx
+  s_8aaa5fed62917e::t_5e18e92fdd7179 113
+frontend/src/pages/admin/Orders.tsx
+  s_8aaa5fed62917e::t_1107578c07dc22 151,155-156
+frontend/src/pages/admin/Reports.tsx
+  s_8aaa5fed62917e::t_f0ebec3d660329 21-22
+frontend/src/pages/admin/SettingsAudit.tsx
+  s_8aaa5fed62917e::t_3e8fd0dcc6e451 47,53,59,68,98,100
+frontend/src/pages/admin/Subscriptions.tsx
+  s_8aaa5fed62917e::t_2c3ec0f89b8b91 60,122,125,127
+frontend/src/pages/admin/shared.tsx
+  s_8aaa5fed62917e::t_e39425fb179c7f 2,7,23-24,96-109
+frontend/src/pages/customer/Account.tsx
+  s_8aaa5fed62917e::t_11afb316a5171c 32,46,105,109,172,197,204
+frontend/src/pages/customer/Subscriptions.tsx
+  s_8aaa5fed62917e::t_6b3798ecee5609 55,74
+frontend/src/pages/employee/Employee.tsx
+  s_8aaa5fed62917e::t_7d9f0b01163198 19,35,44-48,52,55,64,90,103,142,177,194
+frontend/src/pages/public/Auth.tsx
+  s_8aaa5fed62917e::t_fb9a55818c253e 20,52-53,61,66,71,143-144,157,213-214,221,224
+frontend/src/pages/public/Contact.tsx
+  s_8aaa5fed62917e::t_2559e891056fd3 22,25,27-28,30,32
+frontend/src/pages/public/Home.tsx
+  s_8aaa5fed62917e::t_d534991e589c81 15,18-22,35,38-39,45,52-55,61-62,67
+frontend/src/pages/public/PlaceOrder.tsx
+  s_8aaa5fed62917e::t_52716a22cdbe8e 4,10,24,27-28,57-60,136-137,151-156,163,165,172,176,179,187,200,202,222-224,248,256,258-259
+frontend/src/pages/public/Products.tsx
+  s_8aaa5fed62917e::t_a33184764808e5 9-10,12
+frontend/src/pages/public/Track.tsx
+  s_8aaa5fed62917e::t_a5f9e6d945efd2 29,31,33,46,49,51,55
+frontend/src/test/mobile.test.tsx
+  s_8aaa5fed62917e::t_ba77eca6c96d12 1-32
+frontend/src/test/workflows.test.tsx
+  s_8aaa5fed62917e::t_dd3986b4695197 86
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6b69fc891acab5edb0382a079b2621d8d3a05912",
+  "prompts": {},
+  "sessions": {
+    "s_8aaa5fed62917e": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "7e2d9ba3-43c3-45fd-b739-a2c620d31358",
+        "model": "auto-smart"
+      },
+      "human_author": "rnanupkr <rnanupkr@users.noreply.github.com>"
+    }
+  }
+}
