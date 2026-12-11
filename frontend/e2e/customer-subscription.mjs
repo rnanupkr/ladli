@@ -25,6 +25,9 @@ if (await c.locator("input[type=password]").count()) {
 }
 await c.waitForURL(/\/account/); step("registered, landed " + c.url());
 await c.goto(BASE + "/account/subscriptions/new");
+await c.getByRole("button", { name: /increase quality 1/i }).waitFor();
+const areaGroup = c.getByRole("radiogroup", { name: /your area/i });
+if (await areaGroup.count()) await areaGroup.locator("label").first().click();
 await c.getByRole("button", { name: /increase quality 1/i }).click();
 await c.getByLabel(/house number/i).fill("7"); await c.getByLabel(/street/i).fill("Vaishali Nagar"); await c.locator('label:has(input[value="Ground"])').click();
 await c.getByRole("button", { name: /start daily water/i }).click();

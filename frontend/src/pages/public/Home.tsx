@@ -5,7 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useConfig } from "../../context/ConfigContext";
 import { useT } from "../../i18n";
 import { fileUrl } from "../../services/api";
-import { inr } from "../../utils/format";
+import { PriceText } from "../../components/ProductCard";
 
 const wa = (n: string) => `https://wa.me/${n.replace(/\D/g, "").replace(/^(\d{10})$/, "91$1")}`;
 
@@ -73,7 +73,7 @@ export default function Home() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-base font-semibold">{p.name}</span>
-                    <span className="block text-lg font-extrabold text-brand-700">{inr(p.price)} <span className="text-sm font-normal text-slate-500">{t("per can")}</span></span>
+                    <PriceText product={p} />
                   </span>
                   <Link to="/order" className="btn-primary">{t("Order now")}</Link>
                 </li>

@@ -30,11 +30,23 @@ def public_product(p):
         "name": p["name"],
         "description": p.get("description", ""),
         "price": p["price"],
+        "area_prices": p.get("area_prices") or {},
         "unit": p.get("unit", "can"),
         "available": p.get("available", True),
         "display_order": p.get("display_order", 0),
         "image_file_id": p.get("image_file_id"),
     }
+
+
+def _area_prices(prices):
+    """Validate {area_id: price} against existing areas."""
+    if not prices:
+        return {}
+    ids = [ObjectId(a) for a in prices]
+    known = {str(a["_id"]) for a in db().areas.find({"_id": {"$in": ids}}, {"_id": 1})}
+    if any(a not in known for a in prices):
+        raise ApiError("INVALID_AREA", "One of the areas does not exist", 422)
+    return {a: money(p) for a, p in prices.items()}
 
 
 def create_product(data, admin):
@@ -43,6 +55,7 @@ def create_product(data, admin):
         "name": data.name,
         "description": data.description,
         "price": money(data.price),
+        "area_prices": _area_prices(data.area_prices),
         "available": data.available,
         "display_order": data.display_order,
         "image_file_id": ObjectId(data.image_file_id) if data.image_file_id else None,
@@ -61,6 +74,9 @@ def update_product(product_id, data, admin):
         raise ApiError("NO_CHANGES", "Nothing to update", 400)
     if "price" in changes:
         changes["price"] = money(changes["price"])
+    if "area_prices" in changes:
+        for area_id, price in _area_prices(changes.pop("area_prices")).items():
+            changes[f"area_prices.{area_id}"] = price
     if "image_file_id" in changes and changes["image_file_id"]:
         changes["image_file_id"] = ObjectId(changes["image_file_id"])
     changes["updated_at"] = utcnow()

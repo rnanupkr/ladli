@@ -38,6 +38,7 @@ def address_text(address):
         f"{address.get('house_no')}",
         address.get("building"),
         address.get("colony"),
+        address.get("area_name") if address.get("area_name") and address.get("area_name") != address.get("colony") else None,
         f"Floor {address.get('floor')}" if address.get("floor") else None,
         address.get("landmark") and f"Near {address['landmark']}",
         address.get("city"),

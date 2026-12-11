@@ -43,7 +43,7 @@ const staff = async (p, id) => { await p.goto(BASE + "/staff"); await p.locator(
 
 if (areas.includes("public")) {
   const p = await (await ctx()).newPage();
-  for (const path of ["/", "/products", "/order", "/order?type=subscription", "/track", "/contact", "/login", "/register", "/staff", "/nope"]) await visit(p, path);
+  for (const path of ["/", "/products", "/order", "/order?type=subscription", "/track", "/contact", "/help", "/login", "/register", "/staff", "/nope"]) await visit(p, path);
 }
 if (areas.includes("customer")) {
   const p = await (await ctx()).newPage();
@@ -52,15 +52,15 @@ if (areas.includes("customer")) {
   const pw = await p.locator("input[type=password]").count();
   if (pw) { await p.locator("input[autocomplete=username]").fill(process.env.CUST || "9000000099"); await p.locator("input[type=password]").fill(process.env.CUST_PW || "1234"); await p.locator("form button[type=submit], form button").last().click(); }
   await p.waitForURL(/\/account/, { timeout: 15000 }).catch(() => console.log("(customer login skipped)"));
-  if (p.url().includes("/account")) for (const path of ["/account", "/account/orders", "/account/subscriptions", "/account/subscriptions/new", "/account/addresses", "/account/profile"]) await visit(p, path);
+  if (p.url().includes("/account")) for (const path of ["/account", "/account/orders", "/account/subscriptions", "/account/subscriptions/new", "/account/addresses", "/account/profile", "/account/help"]) await visit(p, path);
 }
 if (areas.includes("admin")) {
   const p = await (await ctx()).newPage(); await staff(p, "9000000001");
-  for (const path of ["", "/today", "/dashboard", "/approvals", "/orders", "/future", "/assignment", "/subscriptions", "/payments", "/employees", "/customers", "/products", "/reports", "/settings", "/audit"]) await visit(p, "/admin" + path);
+  for (const path of ["", "/today", "/dashboard", "/approvals", "/orders", "/future", "/assignment", "/subscriptions", "/payments", "/employees", "/customers", "/products", "/areas", "/reports", "/settings", "/audit", "/help"]) await visit(p, "/admin" + path);
 }
 if (areas.includes("employee")) {
   const p = await (await ctx()).newPage(); await staff(p, "EMP001");
-  for (const path of ["", "/deliveries", "/completed", "/rejected", "/reports", "/profile"]) await visit(p, "/employee" + path);
+  for (const path of ["", "/deliveries", "/completed", "/rejected", "/reports", "/profile", "/help"]) await visit(p, "/employee" + path);
 }
 let total = 0;
 for (const [page, words] of Object.entries(report)) { if (!words.length) continue; total += words.length; console.log(`\n${page}`); for (const w of words) console.log(`   ${w}`); }

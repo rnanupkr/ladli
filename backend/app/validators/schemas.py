@@ -1,7 +1,7 @@
 """Pydantic request schemas.  All API input passes through these."""
 import re
 from datetime import date
-from typing import Annotated, List, Literal, Optional
+from typing import Annotated, Dict, List, Literal, Optional
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, field_validator
 
@@ -73,6 +73,7 @@ class AddressIn(Base):
     landmark: Optional[str] = Field(default=None, max_length=160)
     city: str = Field(default="Jaipur", min_length=2, max_length=60)
     pincode: Optional[str] = Field(default=None)
+    area_id: Optional[ObjId] = None
 
     @field_validator("house_no", "colony", "floor", "building", "landmark", "city", mode="before")
     @classmethod
@@ -233,10 +234,14 @@ class ProfileUpdateIn(Base):
 
 # ---------------------------------------------------------------- admin
 
+Price = Annotated[float, Field(gt=0, le=100000)]
+
+
 class ProductIn(Base):
     name: str = Field(min_length=2, max_length=80)
     description: str = Field(default="", max_length=400)
-    price: float = Field(gt=0, le=100000)
+    price: Price
+    area_prices: Dict[ObjId, Price] = Field(default_factory=dict)
     available: bool = True
     display_order: int = Field(default=1, ge=0, le=999)
     image_file_id: Optional[ObjId] = None
@@ -247,10 +252,35 @@ class ProductUpdateIn(Base):
     name: Optional[str] = Field(default=None, min_length=2, max_length=80)
     description: Optional[str] = Field(default=None, max_length=400)
     price: Optional[float] = Field(default=None, gt=0, le=100000)
+    area_prices: Optional[Dict[ObjId, Price]] = None
     available: Optional[bool] = None
     display_order: Optional[int] = Field(default=None, ge=0, le=999)
     image_file_id: Optional[ObjId] = None
     unit: Optional[str] = Field(default=None, max_length=20)
+
+
+class AreaIn(Base):
+    name: str = Field(min_length=2, max_length=60)
+    active: bool = True
+    display_order: int = Field(default=0, ge=0, le=999)
+    prices: Dict[ObjId, Price] = Field(default_factory=dict)
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def clean(cls, v):
+        return _clean(v) if isinstance(v, str) else v
+
+
+class AreaUpdateIn(Base):
+    name: Optional[str] = Field(default=None, min_length=2, max_length=60)
+    active: Optional[bool] = None
+    display_order: Optional[int] = Field(default=None, ge=0, le=999)
+    prices: Optional[Dict[ObjId, Price]] = None
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def clean(cls, v):
+        return _clean(v) if isinstance(v, str) else v
 
 
 class EmployeeCreateIn(Base):

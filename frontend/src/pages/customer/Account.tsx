@@ -3,7 +3,7 @@ import { Download, Droplets, ListOrdered, Plus, Repeat, Trash2 } from "lucide-re
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useParams } from "react-router-dom";
-import { AddressFields, PaymentPanel, ReasonDialog } from "../../components/forms";
+import { AddressFields, AreaPicker, PaymentPanel, ReasonDialog } from "../../components/forms";
 import { OrderSummary, OrderTimeline } from "../../components/OrderSummary";
 import { useToast } from "../../components/Toast";
 import { EmptyState, ErrorBox, Field, Modal, PageHeader, Pagination, Spinner, StatCard, StatusBadge, statusLabel } from "../../components/ui";
@@ -136,9 +136,14 @@ export function MyAddresses() {
   const { t, lang } = useT();
   const toast = useToast();
   const { data, loading, error, reload } = useFetch<any[]>(() => get("/customer/addresses"), []);
+  const { areas } = useConfig();
   const [editing, setEditing] = useState<any | null>(null);
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<any>({ resolver: zodResolver(savedSchema) as any });
-  useEffect(() => { if (editing) reset(editing.id ? { ...editing, building: editing.building || "", landmark: editing.landmark || "", pincode: editing.pincode || "" } : { label: lang === "hi" ? "घर" : "Home", house_no: "", colony: "", floor: "", building: "", landmark: "", pincode: "", is_default: false }); }, [editing, reset]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { register, handleSubmit, reset, setValue, watch, formState: { errors, isSubmitting } } = useForm<any>({ resolver: zodResolver(savedSchema) as any });
+  useEffect(() => {
+    if (!editing) return;
+    const area_id = areas.some((x) => x.id === editing.area_id) ? editing.area_id : areas.length === 1 ? areas[0].id : "";
+    reset(editing.id ? { ...editing, building: editing.building || "", landmark: editing.landmark || "", pincode: editing.pincode || "", area_id } : { label: lang === "hi" ? "घर" : "Home", house_no: "", colony: "", floor: "", building: "", landmark: "", pincode: "", area_id, is_default: false });
+  }, [editing, reset]); // eslint-disable-line react-hooks/exhaustive-deps
   async function save(v: any) {
     const body = Object.fromEntries(Object.entries({ ...v, city: "Jaipur" }).map(([k, x]) => [k, x === "" ? null : x]));
     delete (body as any).id; delete (body as any).customer_id; delete (body as any).created_at;
@@ -161,6 +166,7 @@ export function MyAddresses() {
               <div className="flex items-start justify-between"><p className="text-base font-bold">{a.label} {a.is_default && <span className="ml-1 rounded-full bg-aqua-100 px-2 py-0.5 text-xs text-aqua-800">{t("Main address")}</span>}</p>
                 <div className="flex gap-1"><button className="btn-secondary btn-sm" onClick={() => setEditing(a)}>{t("Edit")}</button><button className="btn-ghost btn-sm text-rose-600" aria-label={t("Delete address")} onClick={() => remove(a.id)}><Trash2 size={16} /></button></div></div>
               <p className="mt-1 text-base text-slate-700">{a.house_no}, {a.building && `${a.building}, `}{a.colony}, {t("Floor {f}", { f: a.floor })}{a.landmark && `, ${t("Near {place}", { place: a.landmark })}`}, {a.city}</p>
+              {a.area_name && <p className="mt-1 text-sm text-slate-500">{t("Area")}: <span data-raw>{a.area_name}</span></p>}
             </div>
           ))}
         </div>
@@ -168,6 +174,12 @@ export function MyAddresses() {
       <Modal open={!!editing} title={editing?.id ? "Change address" : "Add address"} onClose={() => setEditing(null)}>
         <form className="space-y-4" onSubmit={handleSubmit(save)} noValidate>
           <Field label="Name for this address" hint="For example: Home, Shop" required error={(errors as any).label?.message}><input className="input" {...register("label")} /></Field>
+          {areas.length > 1 && (
+            <div>
+              <p className="label">{t("Your area")}</p>
+              <AreaPicker areas={areas} value={watch("area_id")} onChange={(id) => setValue("area_id", id)} />
+            </div>
+          )}
           <AddressFields register={register} errors={errors} prefix="" />
           <label className="tap flex items-center gap-3 text-base"><input type="checkbox" className="h-5 w-5" {...register("is_default")} /> {t("Make this my main address")}</label>
           <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end"><button type="button" className="btn-secondary" onClick={() => setEditing(null)}>{t("Cancel")}</button><button className="btn-primary" disabled={isSubmitting}>{t("Save")}</button></div>

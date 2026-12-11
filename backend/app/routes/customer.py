@@ -5,6 +5,7 @@ from flask import Blueprint, g, request
 from .. import limiter
 from ..db import db
 from ..middleware.auth import customer_required
+from ..services.areas import resolve_area
 from ..services import catalog, deliveries as delivery_svc, orders as order_svc
 from ..services import subscriptions as sub_svc
 from ..utils.http import ApiError, not_found, oid, ok, paginate, parse_body, sort_param
@@ -81,6 +82,7 @@ def list_addresses():
 def add_address():
     data = parse_body(SavedAddressIn)
     doc = data.model_dump()
+    resolve_area(doc, required=False)
     doc.update({"customer_id": cid(), "created_at": utcnow()})
     if db().addresses.count_documents({"customer_id": cid()}) >= 20:
         raise ApiError("LIMIT_REACHED", "You can save up to 20 addresses", 409)
@@ -98,6 +100,7 @@ def update_address(address_id):
     if not existing:
         raise not_found("Address")
     doc = data.model_dump()
+    resolve_area(doc, required=False)
     if doc["is_default"]:
         db().addresses.update_many({"customer_id": cid()}, {"$set": {"is_default": False}})
     db().addresses.update_one({"_id": existing["_id"]}, {"$set": doc})

@@ -18,12 +18,14 @@ vi.mock("../services/api", async (orig) => ({
   post: (...a: any[]) => post(...a),
   http: { post: (...a: any[]) => post(...a), get: vi.fn() },
 }));
-vi.mock("../context/ConfigContext", () => ({
+let mockAreas: { id: string; name: string }[] = [];
+vi.mock("../context/ConfigContext", async (orig) => ({
+  ...(await orig<any>()),
   useConfig: () => ({
-    ready: true, error: null, reload() {},
+    ready: true, error: null, reload() {}, areas: mockAreas,
     settings: { business_name: "Laadli Enterprises", lead_time_minutes: 240, booking_horizon_days: 30, max_quantity_per_item: 100, contact_number: "", whatsapp_number: "" },
     products: [
-      { id: "p1", name: "Normal Water", price: 30, unit: "can", available: true, display_order: 1, description: "" },
+      { id: "p1", name: "Normal Water", price: 30, unit: "can", available: true, display_order: 1, description: "", area_prices: { a2: 35 } },
       { id: "p2", name: "Mineral Water", price: 40, unit: "can", available: true, display_order: 2, description: "" },
     ],
   }),
@@ -32,7 +34,7 @@ vi.mock("../context/ConfigContext", () => ({
 import PlaceOrder from "../pages/public/PlaceOrder";
 import { StaffLogin } from "../pages/public/Auth";
 
-beforeEach(() => { vi.clearAllMocks(); });
+beforeEach(() => { vi.clearAllMocks(); mockAreas = []; });
 
 describe("staff login", () => {
   it("shows validation errors and does not call the API when empty", async () => {
@@ -119,5 +121,26 @@ describe("guest order form", () => {
     await userEvent.click(screen.getByRole("button", { name: /increase normal water/i }));
     await userEvent.click(screen.getByRole("button", { name: /increase mineral water/i }));
     expect(screen.getAllByText(/₹100\.00/).length).toBeGreaterThan(0); // 2x30 + 1x40
+  });
+
+  it("asks the area first and uses that area's price", async () => {
+    mockAreas = [{ id: "a1", name: "Old City" }, { id: "a2", name: "Gaon Rampura" }];
+    render(<MemoryRouter><ToastProvider><PlaceOrder /></ToastProvider></MemoryRouter>);
+    expect(screen.getByText(/step 1 of 6/i)).toBeInTheDocument();
+    expect(screen.getByText(/which area do you live in/i)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /next/i }));
+    expect(await screen.findByText(/choose your area/i)).toBeInTheDocument();
+    await userEvent.click(screen.getByLabelText("Gaon Rampura"));
+    await userEvent.click(screen.getByRole("button", { name: /next/i }));
+    expect(await screen.findByText(/how much water do you want/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/₹35\.00/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/₹40\.00/).length).toBeGreaterThan(0); // no area price: normal price
+  });
+
+  it("does not ask when there is only one area", async () => {
+    mockAreas = [{ id: "a2", name: "Gaon Rampura" }];
+    render(<MemoryRouter><ToastProvider><PlaceOrder /></ToastProvider></MemoryRouter>);
+    expect(screen.getByText(/step 1 of 5/i)).toBeInTheDocument();
+    expect(await screen.findByText(/₹35\.00/)).toBeInTheDocument();
   });
 });

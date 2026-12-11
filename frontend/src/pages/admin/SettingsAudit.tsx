@@ -113,11 +113,12 @@ const ACTION_LABELS: Record<string, string> = {
   EMPLOYEE_DEACTIVATED: "Staff login stopped", EMPLOYEE_PASSWORD_RESET: "Staff password changed",
   CUSTOMER_ACTIVATED: "Customer account turned on", CUSTOMER_DEACTIVATED: "Customer account turned off",
   PRODUCT_CREATED: "Water type added", PRODUCT_UPDATED: "Water type or price changed", SETTINGS_UPDATED: "Settings changed",
+  AREA_CREATED: "Area added", AREA_UPDATED: "Area or its prices changed",
   LOGIN_FAILED: "Wrong login try", PASSWORD_CHANGED: "Password changed",
 };
 const ENTITY_LABELS: Record<string, string> = {
   order: "Order", payment: "Payment", delivery: "Delivery", subscription: "Daily water", employee: "Delivery person",
-  customer: "Customer", product: "Water type", settings: "Settings", user: "Login account",
+  customer: "Customer", product: "Water type", settings: "Settings", user: "Login account", area: "Area",
 };
 const ROLE_LABELS: Record<string, string> = { admin: "Administrator", employee: "Employee", customer: "Customer" };
 

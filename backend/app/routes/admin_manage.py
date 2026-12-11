@@ -4,10 +4,10 @@ from flask import Blueprint, g, request
 from ..db import db
 from ..middleware.auth import _load_user
 from ..services import admin as admin_svc
-from ..services import catalog, core, deliveries as delivery_svc
+from ..services import areas as area_svc, catalog, core, deliveries as delivery_svc
 from ..services import subscriptions as sub_svc
 from ..utils.http import ApiError, ok, paginate, parse_body, regex_contains, sort_param, oid
-from ..validators.schemas import (AdminSubscriptionApproveIn, EmployeeCreateIn, EmployeeUpdateIn, PasswordResetIn,
+from ..validators.schemas import (AreaIn, AreaUpdateIn, AdminSubscriptionApproveIn, EmployeeCreateIn, EmployeeUpdateIn, PasswordResetIn,
                                   ProductIn, ProductUpdateIn, ReasonIn, SettingsIn, SubscriptionCancelIn,
                                   SubscriptionUpdateIn)
 
@@ -229,6 +229,25 @@ def create_product():
 def update_product(product_id):
     data = parse_body(ProductUpdateIn)
     return ok(catalog.update_product(product_id, data, g.user))
+
+
+# -------------------------------------------------------------------- areas
+
+@bp.get("/areas")
+def list_areas():
+    return ok(area_svc.list_areas())
+
+
+@bp.post("/areas")
+def create_area():
+    data = parse_body(AreaIn)
+    return ok(area_svc.create_area(data, g.user), 201)
+
+
+@bp.put("/areas/<area_id>")
+def update_area(area_id):
+    data = parse_body(AreaUpdateIn)
+    return ok(area_svc.update_area(area_id, data, g.user))
 
 
 @bp.post("/uploads")

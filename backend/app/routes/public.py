@@ -3,7 +3,7 @@ from flask import Blueprint, Response, request, send_file
 
 from .. import limiter
 from ..middleware.auth import optional_user
-from ..services import catalog, orders as order_svc
+from ..services import areas as area_svc, catalog, orders as order_svc
 from ..services.core import get_settings, public_settings
 from ..services.scheduling import earliest_slot
 from ..utils.http import ApiError, ok, parse_body
@@ -22,6 +22,11 @@ def config():
 @bp.get("/products")
 def products():
     return ok([catalog.public_product(p) for p in catalog.list_products(only_available=False)])
+
+
+@bp.get("/areas")
+def areas():
+    return ok([area_svc.public_area(a) for a in area_svc.list_areas(only_active=True)])
 
 
 @bp.get("/scheduling")

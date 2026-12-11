@@ -9,14 +9,14 @@ import { get, parseError, post } from "../services/api";
 import { addDays, fmtDate, fmtTime } from "../utils/format";
 import { useT } from "../i18n";
 import { subscriptionSchema } from "../utils/schemas";
-import { AddressFields, QuantityPicker } from "./forms";
+import { AddressFields, AreaPicker, QuantityPicker } from "./forms";
 import { useToast } from "./Toast";
 import { ErrorBox, Field, Spinner, StickyCta } from "./ui";
 
 export default function SubscriptionForm() {
   const { t } = useT();
   const { user, loading } = useAuth();
-  const { products, settings } = useConfig();
+  const { products, areas, settings } = useConfig();
   const { sched, error: schedError } = useSchedule();
   const toast = useToast();
   const nav = useNavigate();
@@ -24,7 +24,7 @@ export default function SubscriptionForm() {
   const [serverError, setServerError] = useState<string | null>(null);
   const { register, handleSubmit, control, setValue, setError, formState: { errors, isSubmitting }, watch } = useForm<any>({
     resolver: zodResolver(subscriptionSchema) as any,
-    defaultValues: { address: { house_no: "", colony: "", floor: "", building: "", landmark: "", pincode: "" }, quantities: {}, start_date: "", preferred_time: "07:00", instructions: "" },
+    defaultValues: { address: { house_no: "", colony: "", floor: "", building: "", landmark: "", pincode: "", area_id: "" }, quantities: {}, start_date: "", preferred_time: "07:00", instructions: "" },
   });
 
   useEffect(() => {
@@ -32,9 +32,13 @@ export default function SubscriptionForm() {
     if (sched && !watch("start_date")) setValue("start_date", sched.default_time <= (watch("preferred_time") || "07:00") ? sched.min_date : addDays(sched.min_date, 1));
   }, [sched]); // eslint-disable-line
   useEffect(() => {
+    if (areas.length === 1) setValue("address.area_id", areas[0].id);
+  }, [areas]); // eslint-disable-line
+  useEffect(() => {
     if (user?.role === "customer") get("/customer/addresses").then((r) => setSaved(r.data)).catch(() => {});
   }, [user]);
 
+  const areaId = (watch("address.area_id") as string) || null;
   if (loading) return <Spinner />;
   if (!user || user.role !== "customer") {
     return (
@@ -51,6 +55,11 @@ export default function SubscriptionForm() {
 
   async function onSubmit(v: any) {
     setServerError(null);
+    if (areas.length > 1 && !v.address.area_id) {
+      setError("address.area_id", { message: "Choose your area" });
+      window.scrollTo({ top: 0 });
+      return;
+    }
     const bad = slotError(v.start_date, v.preferred_time, sched);
     if (bad) return setError("start_date", { message: bad });
     const clean = (o: any) => Object.fromEntries(Object.entries(o).map(([k, x]) => [k, x === "" ? null : x]));
@@ -77,10 +86,16 @@ export default function SubscriptionForm() {
         <p className="text-base">{t("We bring water to your door every day, Sundays too. You pay for each day's water. You can stop it any time.")}</p>
       </div>
       {schedError && <ErrorBox message={schedError} />}
+      {areas.length > 1 && (
+        <section className="card space-y-4 p-4 sm:p-5">
+          <h2 className="text-lg font-bold">{t("Which area do you live in?")}</h2>
+          <AreaPicker areas={areas} value={areaId} onChange={(id) => setValue("address.area_id", id, { shouldValidate: true })} error={(errors as any).address?.area_id?.message} />
+        </section>
+      )}
       <section className="card space-y-4 p-4 sm:p-5">
         <h2 className="text-lg font-bold">{t("1. How many cans every day?")}</h2>
         <Controller control={control} name="quantities" render={({ field }) => (
-          <QuantityPicker products={products} values={field.value || {}} onChange={field.onChange} max={settings.max_quantity_per_item} perDay error={(errors as any).quantities?.message as string} />
+          <QuantityPicker products={products} areaId={areaId} values={field.value || {}} onChange={field.onChange} max={settings.max_quantity_per_item} perDay error={(errors as any).quantities?.message as string} />
         )} />
       </section>
       <section className="card space-y-4 p-4 sm:p-5">
@@ -90,7 +105,7 @@ export default function SubscriptionForm() {
             <p className="label">{t("Use a saved address")}</p>
             <div className="space-y-2">
               {saved.map((a) => (
-                <button key={a.id} type="button" className="btn-secondary w-full justify-start text-left" onClick={() => ["house_no", "colony", "floor", "building", "landmark", "pincode"].forEach((k) => setValue(`address.${k}`, a[k] || "", { shouldValidate: true }))}>
+                <button key={a.id} type="button" className="btn-secondary w-full justify-start text-left" onClick={() => { ["house_no", "colony", "floor", "building", "landmark", "pincode"].forEach((k) => setValue(`address.${k}`, a[k] || "", { shouldValidate: true })); if (a.area_id && areas.some((x) => x.id === a.area_id)) setValue("address.area_id", a.area_id); }}>
                   {a.label} - {a.house_no}, {a.colony}
                 </button>
               ))}

@@ -90,7 +90,7 @@ function SubscriptionModal({ id, onClose, onChanged }: { id: string | null; onCl
           <ReasonDialog open={dlg === "denyCancel"} onClose={() => setDlg(null)} title="Keep daily water going?" label="Message for customer" confirmLabel="Yes, keep it" onSubmit={async (note) => { await post(`/admin/subscriptions/${s.id}/cancellation`, { approve: false, note }); toast.success("Daily water kept"); done(); }} />
           <Modal open={dlg === "edit"} onClose={() => setDlg(null)} title="Change daily water">
             <div className="space-y-4">
-              <QuantityPicker products={products} values={edit.qty} onChange={(qty) => setEdit({ ...edit, qty })} max={settings?.max_quantity_per_item || 100} perDay />
+              <QuantityPicker products={products} areaId={s.address?.area_id} values={edit.qty} onChange={(qty) => setEdit({ ...edit, qty })} max={settings?.max_quantity_per_item || 100} perDay />
               <div className="grid grid-cols-2 gap-3"><Field label="Time each day"><input type="time" className="input" value={edit.time} onChange={(e) => setEdit({ ...edit, time: e.target.value })} /></Field><Field label="End date" hint="Optional"><input type="date" className="input" value={edit.end} onChange={(e) => setEdit({ ...edit, end: e.target.value })} /></Field></div>
               <p className="text-sm text-slate-500">{t("Changes are for coming days only. Past days stay the same.")}</p>
               <div className="flex justify-end gap-2"><button className="btn-secondary" onClick={() => setDlg(null)}>{t("Cancel")}</button>

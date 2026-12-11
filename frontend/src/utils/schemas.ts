@@ -28,6 +28,7 @@ export const addressSchema = z.object({
   building: optionalText(120),
   landmark: optionalText(160),
   pincode: z.string().regex(/^\d{6}$/, "PIN code must be 6 digits").optional().or(z.literal("")),
+  area_id: z.string().optional().nullable().or(z.literal("")),
 });
 
 export const customerSchema = z.object({

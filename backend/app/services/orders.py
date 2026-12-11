@@ -12,6 +12,7 @@ from ..utils.timeutils import utcnow
 from . import deliveries as delivery_svc
 from . import payments as payment_svc
 from .core import audit, get_settings, make_reference, notify_admins, whatsapp_link
+from .areas import resolve_area
 from .pricing import price_items
 from .scheduling import admin_slot, validate_customer_slot
 
@@ -54,8 +55,10 @@ def create_order(data, user=None, idempotency_key=None):
 
 def _build_and_insert(data, user, settings):
     delivery_at, d_date, d_time = validate_customer_slot(data.delivery_date, data.delivery_time, settings)
+    address = data.address.model_dump()
+    area_id = resolve_area(address)
     items, total_cans, total_amount = price_items(
-        [(i.product_id, i.quantity) for i in data.items], settings
+        [(i.product_id, i.quantity) for i in data.items], settings, area_id=area_id
     )
     token = secrets.token_urlsafe(32)
     now = utcnow()
@@ -68,7 +71,7 @@ def _build_and_insert(data, user, settings):
         "delivery_status": "PENDING",
         "customer_id": user.get("customer_id") if user else None,
         "customer": {"name": data.customer.name, "mobile": data.customer.mobile, "email": data.customer.email},
-        "address": data.address.model_dump(),
+        "address": address,
         "items": items,
         "total_cans": total_cans,
         "total_amount": total_amount,

@@ -1,4 +1,4 @@
-import { Droplets, Home, MapPin, MessageCircle, PackageSearch, Phone, ShoppingCart, User } from "lucide-react";
+import { Droplets, HelpCircle, Home, MapPin, MessageCircle, PackageSearch, Phone, ShoppingCart, User } from "lucide-react";
 import { useEffect } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Logo } from "../components/Logo";
@@ -13,6 +13,7 @@ const nav = [
   { to: "/order", label: "Place order" },
   { to: "/track", label: "Track Order" },
   { to: "/contact", label: "Contact" },
+  { to: "/help", label: "Help" },
 ];
 
 const waLink = (n: string) => `https://wa.me/${n.replace(/\D/g, "").replace(/^(\d{10})$/, "91$1")}`;
@@ -58,6 +59,7 @@ export default function PublicLayout() {
           </div>
           {/* phone quick actions */}
           <div className="flex items-center md:hidden">
+            <Link to="/help" className="icon-btn text-slate-600" aria-label={t("Help")}><HelpCircle size={22} /></Link>
             {settings.contact_number && <a href={`tel:${settings.contact_number}`} className="icon-btn text-brand-700" aria-label={t("Call us")}><Phone size={22} /></a>}
             {settings.whatsapp_number && <a href={waLink(settings.whatsapp_number)} target="_blank" rel="noreferrer" className="icon-btn text-emerald-600" aria-label={t("Chat on WhatsApp")}><MessageCircle size={23} /></a>}
           </div>

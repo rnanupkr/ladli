@@ -1,4 +1,4 @@
-import { Grid2x2, LogOut, X } from "lucide-react";
+import { Grid2x2, HelpCircle, LogOut, X } from "lucide-react";
 import { ReactNode, useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Logo } from "../components/Logo";
@@ -33,6 +33,7 @@ export default function AppShell({ items, area, bell }: { items: NavItem[]; area
 
   const side = ({ isActive }: { isActive: boolean }) =>
     `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${isActive ? "bg-brand-600 text-white shadow" : "text-slate-600 hover:bg-brand-50 hover:text-brand-700"}`;
+  const homePath = area === "customer" ? "/account" : `/${area}`;
   const title = area === "admin" ? "Administrator" : area === "employee" ? "Delivery" : "My account";
 
   const tabItems = area === "admin" ? items.filter((i) => i.primary) : items;
@@ -45,6 +46,7 @@ export default function AppShell({ items, area, bell }: { items: NavItem[]; area
       <div className="flex h-14 items-center justify-between px-3">
         <Link to={area === "customer" ? "/account" : area === "admin" ? "/admin" : "/employee"} aria-label={t("Home")} className="inline-flex min-h-[44px] items-center"><Logo compact /></Link>
         <div className="flex items-center">
+          <Link to={`${homePath}/help`} className="icon-btn" aria-label={t("Help")}><HelpCircle size={20} /></Link>
           {bell && area !== "customer" && <NotificationBell role={area} />}
           <button onClick={doLogout} className="icon-btn" aria-label={t("Log out")}><LogOut size={20} /></button>
         </div>
@@ -71,6 +73,7 @@ export default function AppShell({ items, area, bell }: { items: NavItem[]; area
         <header className="sticky top-0 z-30 hidden items-center justify-between border-b border-slate-100 bg-white/95 px-4 py-2.5 backdrop-blur lg:flex">
           <div className="text-sm text-slate-500">{t("Signed in as")} <b className="text-slate-800">{user?.name}</b></div>
           <div className="flex items-center gap-1">
+            <Link to={`${homePath}/help`} className="btn-ghost btn-sm"><HelpCircle size={16} /> {t("Help")}</Link>
             {bell && area !== "customer" && <NotificationBell role={area} />}
             <button onClick={doLogout} className="btn-ghost btn-sm"><LogOut size={16} /> {t("Log out")}</button>
           </div>

@@ -1,9 +1,9 @@
-"""Cross-role endpoints: /api/reports, /api/notifications, /api/products, /api/settings."""
+"""Cross-role endpoints: /api/reports, /api/notifications, /api/products, /api/areas, /api/settings."""
 from flask import Blueprint, Response, g, request
 
 from ..db import db
 from ..middleware.auth import roles_required
-from ..services import catalog, reports as report_svc
+from ..services import areas as area_svc, catalog, reports as report_svc
 from ..services.core import public_settings
 from ..utils.http import ok, oid, not_found, paginate
 from ..utils.timeutils import utcnow
@@ -16,6 +16,11 @@ bp = Blueprint("shared", __name__, url_prefix="/api")
 @bp.get("/products")
 def products():
     return ok([catalog.public_product(p) for p in catalog.list_products()])
+
+
+@bp.get("/areas")
+def areas():
+    return ok([area_svc.public_area(a) for a in area_svc.list_areas(only_active=True)])
 
 
 @bp.get("/settings")

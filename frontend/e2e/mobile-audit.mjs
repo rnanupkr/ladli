@@ -39,20 +39,20 @@ const visit = async (p, path) => { await p.goto(BASE + path); await audit(p, pat
 
 // public
 let p = await (await ctx()).newPage();
-for (const path of ["/", "/products", "/order", "/track", "/contact", "/login", "/register", "/staff", "/nope"]) await visit(p, path);
+for (const path of ["/", "/products", "/order", "/track", "/contact", "/help", "/login", "/register", "/staff", "/nope"]) await visit(p, path);
 // customer (dev OTP)
 if (!process.env.SKIP_CUST) {
 const cust = await (await ctx()).newPage();
 await cust.goto(BASE + "/login"); await cust.locator("input[autocomplete=username]").fill(process.env.CUST || "9000000099"); await cust.locator("input[type=password]").fill(process.env.CUST_PW || "1234");
 await cust.locator("form button").last().click(); await cust.waitForURL(/\/account/);
-for (const path of ["/account", "/account/orders", "/account/subscriptions", "/account/subscriptions/new", "/account/addresses", "/account/profile"]) await visit(cust, path);
+for (const path of ["/account", "/account/orders", "/account/subscriptions", "/account/subscriptions/new", "/account/addresses", "/account/profile", "/account/help"]) await visit(cust, path);
 }
 // admin
 const adm = await (await ctx()).newPage(); await login(adm, "9000000001", "Laadli@Dev123");
-for (const path of ["", "today", "dashboard", "approvals", "orders", "future", "assignment", "subscriptions", "payments", "employees", "customers", "products", "reports", "settings", "audit"]) await visit(adm, "/admin/" + path);
+for (const path of ["", "today", "dashboard", "approvals", "orders", "future", "assignment", "subscriptions", "payments", "employees", "customers", "products", "areas", "reports", "settings", "audit", "help"]) await visit(adm, "/admin/" + path);
 // employee
 const emp = await (await ctx()).newPage(); await login(emp, "EMP001", "Laadli@Dev123");
-for (const path of ["", "/deliveries", "/completed", "/rejected", "/reports", "/profile"]) await visit(emp, "/employee" + path);
+for (const path of ["", "/deliveries", "/completed", "/rejected", "/reports", "/profile", "/help"]) await visit(emp, "/employee" + path);
 
 let bad = 0;
 for (const r of results) {

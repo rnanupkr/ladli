@@ -16,9 +16,16 @@ export async function staffLogin(page, base, id, password) {
 }
 
 /** Walks the step-by-step order screen.  items: [[/quality 1/i, 2], ...]; floor: "Ground" | "1" ... "5+". */
-export async function guestOrder(page, base, { items, name, mobile, house, street, floor = "1", beforeConfirm }) {
+export async function guestOrder(page, base, { items, name, mobile, house, street, floor = "1", area, beforeConfirm }) {
   const next = () => page.getByRole("button", { name: /^next/i }).click();
   await page.goto(base + "/order");
+  await page.getByRole("button", { name: /^next/i }).waitFor();
+  // With two or more delivery areas the wizard first asks for the area.
+  const areaGroup = page.getByRole("radiogroup", { name: /your area/i });
+  if (await areaGroup.count()) {
+    await (area ? areaGroup.getByText(area, { exact: true }) : areaGroup.locator("label").first()).click();
+    await next();
+  }
   for (const [product, n] of items) for (let i = 0; i < n; i++) await page.getByRole("button", { name: new RegExp(`increase ${product.source}`, "i") }).click();
   await next();
   await page.getByLabel(/your name/i).fill(name);

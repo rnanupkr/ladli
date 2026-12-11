@@ -3,13 +3,13 @@ import { CheckCircle2, ChevronLeft, ChevronRight, Copy, MessageCircle, PackageSe
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { Link, useSearchParams } from "react-router-dom";
-import { AddressFields, PaymentPanel, QuantityPicker } from "../../components/forms";
+import { AddressFields, AreaPicker, PaymentPanel, QuantityPicker } from "../../components/forms";
 import { ItemsTable, OrderSummary, OrderTimeline } from "../../components/OrderSummary";
 import SubscriptionForm from "../../components/SubscriptionForm";
 import { useToast } from "../../components/Toast";
 import { ErrorBox, Field, Spinner, StickyCta } from "../../components/ui";
 import { useAuth } from "../../context/AuthContext";
-import { useConfig } from "../../context/ConfigContext";
+import { priceFor, useConfig } from "../../context/ConfigContext";
 import { slotError, useSchedule } from "../../hooks/useSchedule";
 import { useT } from "../../i18n";
 import { get, http, parseError } from "../../services/api";
@@ -33,18 +33,26 @@ export default function PlaceOrder() {
   );
 }
 
-const STEPS = ["How much water do you want?", "Your name and mobile number", "Where should we bring the water?", "When should we bring it?", "Check and confirm"];
+type StepKey = "area" | "water" | "contact" | "address" | "time" | "review";
+const STEP_TITLES: Record<StepKey, string> = {
+  area: "Which area do you live in?",
+  water: "How much water do you want?",
+  contact: "Your name and mobile number",
+  address: "Where should we bring the water?",
+  time: "When should we bring it?",
+  review: "Check and confirm",
+};
 const ADDRESS_FIELDS = ["house_no", "colony", "floor", "building", "landmark", "pincode"];
 
-function Progress({ step }: { step: number }) {
+function Progress({ steps, step }: { steps: StepKey[]; step: number }) {
   const { t } = useT();
   return (
     <div className="mb-4">
-      <p className="text-sm font-semibold text-slate-500">{t("Step {n} of {total}", { n: step + 1, total: STEPS.length })}</p>
-      <div className="mt-1.5 grid grid-cols-5 gap-1.5" aria-hidden>
-        {STEPS.map((_, i) => <span key={i} className={`h-2 rounded-full ${i <= step ? "bg-brand-600" : "bg-slate-200"}`} />)}
+      <p className="text-sm font-semibold text-slate-500">{t("Step {n} of {total}", { n: step + 1, total: steps.length })}</p>
+      <div className="mt-1.5 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }} aria-hidden>
+        {steps.map((_, i) => <span key={i} className={`h-2 rounded-full ${i <= step ? "bg-brand-600" : "bg-slate-200"}`} />)}
       </div>
-      <h1 className="mt-3 text-2xl font-extrabold leading-tight">{t(STEPS[step])}</h1>
+      <h1 className="mt-3 text-2xl font-extrabold leading-tight">{t(STEP_TITLES[steps[step]])}</h1>
     </div>
   );
 }
@@ -65,7 +73,7 @@ function ReviewRow({ label, children, onChange }: { label: string; children: Rea
 function OneTimeOrder() {
   const { t } = useT();
   const { user } = useAuth();
-  const { products, settings, ready } = useConfig();
+  const { products, areas, settings, ready } = useConfig();
   const { sched, error: schedError, refresh } = useSchedule();
   const [step, setStep] = useState(0);
   const [slotTouched, setSlotTouched] = useState(false);
@@ -80,15 +88,26 @@ function OneTimeOrder() {
     resolver: zodResolver(orderSchema) as any,
     defaultValues: {
       customer: { name: "", mobile: "", email: "" },
-      address: { house_no: "", colony: "", floor: "", building: "", landmark: "", pincode: "" },
+      address: { house_no: "", colony: "", floor: "", building: "", landmark: "", pincode: "", area_id: "" },
       quantities: {}, delivery_date: "", delivery_time: "", instructions: "",
     },
   });
   const err: any = errors;
 
+  const askArea = areas.length > 1;
+  const steps: StepKey[] = askArea ? ["area", "water", "contact", "address", "time", "review"] : ["water", "contact", "address", "time", "review"];
+  const cur = steps[step] || steps[0];
+  const at = (k: StepKey) => Math.max(0, steps.indexOf(k));
+
   const watched = useWatch({ control, name: "quantities" }) as Record<string, number> | undefined;
+  const areaId = (useWatch({ control, name: "address.area_id" }) as string | undefined) || null;
+  const area = areas.find((x) => x.id === areaId);
   const cartCans = Object.values(watched || {}).reduce((n, q) => n + (Number(q) || 0), 0);
-  const cartTotal = products.reduce((s, p) => s + (Number(watched?.[p.id]) || 0) * p.price, 0);
+  const cartTotal = products.reduce((s, p) => s + (Number(watched?.[p.id]) || 0) * priceFor(p, areaId), 0);
+
+  useEffect(() => {
+    if (areas.length === 1) setValue("address.area_id", areas[0].id);
+  }, [areas]); // eslint-disable-line
 
   useEffect(() => {
     if (sched && !slotTouched) {
@@ -130,14 +149,17 @@ function OneTimeOrder() {
 
   async function next() {
     setServerError(null);
-    if (step === 0) {
+    if (cur === "area") {
+      if (!areaId) { setError("address.area_id", { message: "Choose your area" }); return; }
+      clearErrors("address.area_id");
+    } else if (cur === "water") {
       if (cartCans === 0) { setError("quantities", { message: "Select at least one can" }); return; }
       clearErrors("quantities");
-    } else if (step === 1) {
+    } else if (cur === "contact") {
       if (!(await trigger(["customer.name", "customer.mobile", "customer.email"]))) return;
-    } else if (step === 2) {
+    } else if (cur === "address") {
       if (!(await trigger(ADDRESS_FIELDS.map((k) => `address.${k}`)))) return;
-    } else if (step === 3) {
+    } else if (cur === "time") {
       if (!(await trigger(["delivery_date", "delivery_time", "instructions"]))) return;
       if (!(await checkedSlot())) return;
     }
@@ -149,7 +171,7 @@ function OneTimeOrder() {
     setBusy(true);
     try {
       const slot = await checkedSlot();
-      if (!slot) { go(3); return; }
+      if (!slot) { go(at("time")); return; }
       const v = getValues();
       const nullify = (o: any) => Object.fromEntries(Object.entries(o).map(([k, val]) => [k, val === "" ? null : val]));
       const payload = {
@@ -166,11 +188,11 @@ function OneTimeOrder() {
     } catch (e) {
       const f = parseError(e);
       setServerError(f.message);
-      if (f.code === "INVALID_DELIVERY_SLOT") { setError("delivery_time", { message: f.message }); refresh(); go(3); }
+      if (f.code === "INVALID_DELIVERY_SLOT") { setError("delivery_time", { message: f.message }); refresh(); go(at("time")); }
       else if (f.status === 422 && f.details?.length) {
         f.details.forEach((d) => d.field && setError(d.field as any, { message: d.message }));
         const field = f.details[0].field || "";
-        go(field.startsWith("customer") ? 1 : field.startsWith("address") ? 2 : field.startsWith("delivery") ? 3 : 0);
+        go(at(field === "address.area_id" ? (askArea ? "area" : "address") : field.startsWith("customer") ? "contact" : field.startsWith("address") ? "address" : field.startsWith("delivery") ? "time" : "water"));
       }
     } finally {
       setBusy(false);
@@ -182,22 +204,26 @@ function OneTimeOrder() {
 
   const day = (d: string) => (sched && d === sched.min_date ? t("Today") : sched && d === addDays(sched.min_date, 1) ? t("Tomorrow") : fmtDate(d));
   const v = getValues();
-  const lines = products.filter((p) => Number(v.quantities?.[p.id]) > 0).map((p) => ({ product_id: p.id, name: p.name, quantity: Number(v.quantities[p.id]), unit_price: p.price }));
+  const lines = products.filter((p) => Number(v.quantities?.[p.id]) > 0).map((p) => ({ product_id: p.id, name: p.name, quantity: Number(v.quantities[p.id]), unit_price: priceFor(p, areaId) }));
   const a = v.address || {};
 
   return (
     <div className="pb-28 md:pb-0">
-      <Progress step={step} />
+      <Progress steps={steps} step={step} />
       {schedError && <ErrorBox message={schedError} />}
 
       <div className="card space-y-4 p-4 sm:p-5">
-        {step === 0 && (
+        {cur === "area" && (
+          <AreaPicker areas={areas} value={areaId} onChange={(id) => { setValue("address.area_id", id); clearErrors("address.area_id"); }} error={err.address?.area_id?.message} />
+        )}
+
+        {cur === "water" && (
           <Controller control={control} name="quantities" render={({ field }) => (
-            <QuantityPicker products={products} values={field.value || {}} onChange={(q) => { field.onChange(q); clearErrors("quantities"); }} max={settings.max_quantity_per_item} error={err.quantities?.message as string} />
+            <QuantityPicker products={products} areaId={areaId} values={field.value || {}} onChange={(q) => { field.onChange(q); clearErrors("quantities"); }} max={settings.max_quantity_per_item} error={err.quantities?.message as string} />
           )} />
         )}
 
-        {step === 1 && (
+        {cur === "contact" && (
           <>
             <Field label="Your name" required error={err.customer?.name?.message}>
               <input className={`input ${err.customer?.name ? "input-error" : ""}`} autoComplete="name" enterKeyHint="next" {...register("customer.name")} />
@@ -208,14 +234,14 @@ function OneTimeOrder() {
           </>
         )}
 
-        {step === 2 && (
+        {cur === "address" && (
           <>
             {saved.length > 0 && (
               <div>
                 <p className="label">{t("Use a saved address")}</p>
                 <div className="space-y-2">
                   {saved.map((s) => (
-                    <button key={s.id} type="button" className="btn-secondary w-full justify-start text-left" onClick={() => { ADDRESS_FIELDS.forEach((k) => setValue(`address.${k}`, s[k] || "", { shouldValidate: true })); }}>
+                    <button key={s.id} type="button" className="btn-secondary w-full justify-start text-left" onClick={() => { ADDRESS_FIELDS.forEach((k) => setValue(`address.${k}`, s[k] || "", { shouldValidate: true })); if (s.area_id && areas.some((x) => x.id === s.area_id)) setValue("address.area_id", s.area_id); }}>
                       {s.label} - {s.house_no}, {s.colony}
                     </button>
                   ))}
@@ -226,7 +252,7 @@ function OneTimeOrder() {
           </>
         )}
 
-        {step === 3 && (
+        {cur === "time" && (
           <>
             <div className="space-y-2" role="radiogroup" aria-label={t("Delivery time")}>
               <label className={`flex min-h-[64px] cursor-pointer items-center gap-3 rounded-xl border-2 p-3 ${!slotTouched ? "border-brand-600 bg-brand-50" : "border-slate-200"}`}>
@@ -258,17 +284,18 @@ function OneTimeOrder() {
           </>
         )}
 
-        {step === 4 && (
+        {cur === "review" && (
           <>
             <ItemsTable items={lines} total={cartTotal} />
-            <button type="button" className="btn-secondary btn-sm" onClick={() => go(0)}>{t("Change water")}</button>
+            <button type="button" className="btn-secondary btn-sm" onClick={() => go(at("water"))}>{t("Change water")}</button>
             <div>
-              <ReviewRow label="Name and mobile" onChange={() => go(1)}>{v.customer?.name}, {v.customer?.mobile}</ReviewRow>
-              <ReviewRow label="Address" onChange={() => go(2)}>
+              {askArea && <ReviewRow label="Area" onChange={() => go(at("area"))}><span data-raw>{area?.name}</span></ReviewRow>}
+              <ReviewRow label="Name and mobile" onChange={() => go(at("contact"))}>{v.customer?.name}, {v.customer?.mobile}</ReviewRow>
+              <ReviewRow label="Address" onChange={() => go(at("address"))}>
                 {a.house_no}, {a.building && `${a.building}, `}{a.colony}, {a.floor === "Ground" ? t("Ground floor") : t("Floor {n}", { n: a.floor })}{a.landmark && `, ${t("near {place}", { place: a.landmark })}`}
               </ReviewRow>
-              <ReviewRow label="When" onChange={() => go(3)}>{day(v.delivery_date)}, {fmtTime(v.delivery_time)}</ReviewRow>
-              {v.instructions && <ReviewRow label="Message" onChange={() => go(3)}>{v.instructions}</ReviewRow>}
+              <ReviewRow label="When" onChange={() => go(at("time"))}>{day(v.delivery_date)}, {fmtTime(v.delivery_time)}</ReviewRow>
+              {v.instructions && <ReviewRow label="Message" onChange={() => go(at("time"))}>{v.instructions}</ReviewRow>}
             </div>
             <p className="rounded-xl bg-amber-50 p-3 text-base text-amber-900">{t("After you confirm, we will check your order. Then you can pay by UPI.")}</p>
           </>
@@ -284,7 +311,7 @@ function OneTimeOrder() {
               <ChevronLeft size={20} /> {t("Back")}
             </button>
           )}
-          {step < STEPS.length - 1 ? (
+          {step < steps.length - 1 ? (
             <button type="button" className="btn-primary btn-lg flex-1" onClick={next}>
               {t("Next")} <ChevronRight size={20} />
             </button>

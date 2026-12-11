@@ -40,6 +40,7 @@ INDEXES = {
     ],
     "addresses": [([("customer_id", ASCENDING)], {})],
     "products": [([("display_order", ASCENDING)], {}), ([("active", ASCENDING)], {})],
+    "areas": [([("active", ASCENDING), ("display_order", ASCENDING)], {})],
     "orders": [
         ([("order_ref", ASCENDING)], {"unique": True}),
         ([("status", ASCENDING), ("created_at", DESCENDING)], {}),

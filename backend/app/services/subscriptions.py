@@ -21,6 +21,7 @@ from ..utils.http import ApiError, not_found, oid
 from ..utils.timeutils import local_to_utc, parse_date, parse_time, today_local, utcnow
 from . import deliveries as delivery_svc
 from .core import audit, get_settings, make_reference, notify_admins
+from .areas import resolve_area
 from .pricing import price_items
 from .scheduling import validate_subscription_start
 
@@ -40,7 +41,9 @@ def create_subscription(data, user):
     settings = get_settings()
     delivery_at, start_s, time_s = validate_subscription_start(data.start_date, data.preferred_time, settings)
     items_req = [(i.product_id, i.quantity) for i in data.items if i.quantity > 0]
-    items, total_cans, daily_amount = price_items(items_req, settings)
+    address = data.address.model_dump()
+    area_id = resolve_area(address)
+    items, total_cans, daily_amount = price_items(items_req, settings, area_id=area_id)
     customer = db().customers.find_one({"_id": user["customer_id"]})
     cust_in = data.customer
     now = utcnow()
@@ -53,7 +56,7 @@ def create_subscription(data, user):
             "mobile": cust_in.mobile if cust_in else customer["mobile"],
             "email": (cust_in.email if cust_in else customer.get("email")),
         },
-        "address": data.address.model_dump(),
+        "address": address,
         "items": [
             {"product_id": i["product_id"], "name": i["name"], "quantity": i["quantity"],
              "unit_price": i["unit_price"]}
@@ -157,7 +160,7 @@ def generate_for_subscription(sub, today=None, lookahead=None, settings=None):
     if first > last:
         return 0
     prices = price_items([(i["product_id"], i["quantity"]) for i in sub["items"]], settings,
-                         enforce_available=False)
+                         enforce_available=False, area_id=(sub.get("address") or {}).get("area_id"))
     created = 0
     day = first
     while day <= last:
@@ -381,8 +384,10 @@ def update_subscription(sub_id, admin, data):
         raise ApiError("INVALID_STATE", "Cancelled subscriptions cannot be edited", 409)
     settings = get_settings()
     changes = {}
+    area_id = (sub.get("address") or {}).get("area_id")
     if data.address is not None:
         changes["address"] = data.address.model_dump()
+        area_id = resolve_area(changes["address"], required=False if not area_id else None)
     if data.preferred_time is not None:
         changes["preferred_time"] = data.preferred_time
     if data.instructions is not None:
@@ -390,9 +395,11 @@ def update_subscription(sub_id, admin, data):
     if data.end_date is not None:
         changes["end_date"] = data.end_date.isoformat()
     prices = None
-    if data.items is not None:
-        req = [(i.product_id, i.quantity) for i in data.items if i.quantity > 0]
-        items, cans, amount = price_items(req, settings)
+    area_changed = "address" in changes and area_id != (sub.get("address") or {}).get("area_id")
+    if data.items is not None or area_changed:
+        req = ([(i.product_id, i.quantity) for i in data.items if i.quantity > 0] if data.items is not None
+               else [(i["product_id"], i["quantity"]) for i in sub["items"]])
+        items, cans, amount = price_items(req, settings, area_id=area_id)
         changes["items"] = [{"product_id": i["product_id"], "name": i["name"], "quantity": i["quantity"],
                              "unit_price": i["unit_price"]} for i in items]
         changes["daily_cans"] = cans

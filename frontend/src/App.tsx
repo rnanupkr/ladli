@@ -1,4 +1,4 @@
-import { BarChart3, CalendarClock, CheckCircle2, ClipboardCheck, CreditCard, Droplets, FileText, Home, LayoutDashboard, ListChecks, MapPin, Repeat, Settings, ShieldCheck, ShoppingBag, Truck, User, UserCheck, Users, XCircle } from "lucide-react";
+import { BarChart3, CalendarClock, CheckCircle2, ClipboardCheck, CreditCard, Droplets, FileText, HelpCircle, Home, LayoutDashboard, ListChecks, Map, MapPin, Repeat, Settings, ShieldCheck, ShoppingBag, Truck, User, UserCheck, Users, XCircle } from "lucide-react";
 import { Component, lazy, ReactNode, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import { ErrorBox, Spinner } from "./components/ui";
@@ -15,6 +15,7 @@ import TrackPage from "./pages/public/Track";
 import { CustomerAuth, StaffLogin } from "./pages/public/Auth";
 import { CustomerDashboard, MyAddresses, MyOrders, MyProfile, OrderDetails } from "./pages/customer/Account";
 import { MySubscriptions, NewSubscription, SubscriptionDetails } from "./pages/customer/Subscriptions";
+import { CustomerHelp, PublicHelp } from "./pages/help/Help";
 
 // Admin and employee portals are only needed by staff, so they load on demand.
 const DeliveryQueue = lazy(() => import("./pages/admin/DeliveryQueue"));
@@ -26,6 +27,9 @@ const AdminSubscriptions = lazy(() => import("./pages/admin/Subscriptions"));
 const Employees = lazy(() => import("./pages/admin/Employees"));
 const Customers = lazy(() => import("./pages/admin/Customers"));
 const AdminProducts = lazy(() => import("./pages/admin/Products"));
+const AdminAreas = lazy(() => import("./pages/admin/Areas"));
+const AdminHelp = lazy(() => import("./pages/help/Help").then((m) => ({ default: m.AdminHelp })));
+const EmployeeHelp = lazy(() => import("./pages/help/Help").then((m) => ({ default: m.EmployeeHelp })));
 const Payments = lazy(() => import("./pages/admin/Payments"));
 const Reports = lazy(() => import("./pages/admin/Reports"));
 const SettingsPage = lazy(() => import("./pages/admin/SettingsAudit").then((m) => ({ default: m.SettingsPage })));
@@ -52,10 +56,12 @@ const adminNav: NavItem[] = [
   { to: "/admin/customers", label: "Customers", icon: <User size={sz} /> },
   { to: "/admin/employees", label: "Delivery staff", short: "Staff", icon: <Users size={sz} /> },
   { to: "/admin/products", label: "Water and prices", short: "Prices", icon: <Droplets size={sz} /> },
+  { to: "/admin/areas", label: "Areas and their prices", short: "Areas", icon: <Map size={sz} /> },
   { to: "/admin/reports", label: "Accounts", icon: <BarChart3 size={sz} /> },
   { to: "/admin/dashboard", label: "Full summary", short: "Summary", icon: <LayoutDashboard size={sz} /> },
   { to: "/admin/settings", label: "Settings", icon: <Settings size={sz} /> },
   { to: "/admin/audit", label: "Change history", short: "History", icon: <ShieldCheck size={sz} /> },
+  { to: "/admin/help", label: "Help", icon: <HelpCircle size={sz} /> },
 ];
 const employeeNav: NavItem[] = [
   { to: "/employee", label: "Home", icon: <Home size={sz} />, end: true },
@@ -98,6 +104,7 @@ export default function App() {
             <Route path="/login" element={<CustomerAuth mode="login" />} />
             <Route path="/register" element={<CustomerAuth mode="register" />} />
             <Route path="/contact" element={<ContactPage />} />
+            <Route path="/help" element={<PublicHelp />} />
             <Route path="/staff" element={<StaffLogin />} />
           </Route>
 
@@ -111,6 +118,7 @@ export default function App() {
               <Route path="subscriptions/new" element={<NewSubscription />} />
               <Route path="subscriptions/:id" element={<SubscriptionDetails />} />
               <Route path="profile" element={<MyProfile />} />
+              <Route path="help" element={<CustomerHelp />} />
             </Route>
           </Route>
 
@@ -127,6 +135,8 @@ export default function App() {
               <Route path="employees" element={<Employees />} />
               <Route path="customers" element={<Customers />} />
               <Route path="products" element={<AdminProducts />} />
+              <Route path="areas" element={<AdminAreas />} />
+              <Route path="help" element={<AdminHelp />} />
               <Route path="payments" element={<Payments />} />
               <Route path="reports" element={<Reports />} />
               <Route path="settings" element={<SettingsPage />} />
@@ -143,6 +153,7 @@ export default function App() {
               <Route path="rejected" element={<RejectedAssignments />} />
               <Route path="reports" element={<EmployeeReports />} />
               <Route path="profile" element={<EmployeeProfile />} />
+              <Route path="help" element={<EmployeeHelp />} />
             </Route>
           </Route>
           <Route path="*" element={<NotFound />} />

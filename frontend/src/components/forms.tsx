@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Camera, CheckCircle2, MessageCircle, QrCode, Smartphone } from "lucide-react";
 import { ReactNode, useEffect, useState } from "react";
 import { useForm, UseFormRegister, FieldErrors } from "react-hook-form";
-import { useConfig, Product } from "../context/ConfigContext";
+import { Area, priceFor, Product } from "../context/ConfigContext";
 import { useIsDesktop } from "../hooks/useMediaQuery";
 import { useT } from "../i18n";
 import { fetchBlobUrl, parseError, post, http } from "../services/api";
@@ -103,13 +103,38 @@ export function AddressFields({ register, errors, prefix = "address" }: { regist
 
 const FLOORS = ["Ground", "1", "2", "3", "4", "5+"];
 
+/** Big buttons to choose the delivery area (the price of water depends on it). */
+export function AreaPicker({ areas, value, onChange, error }: {
+  areas: Area[]; value?: string | null; onChange: (id: string) => void; error?: string;
+}) {
+  const { t } = useT();
+  return (
+    <div>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-label={t("Your area")}>
+        {areas.map((a) => (
+          <label key={a.id} className="relative">
+            <input type="radio" name="area-choice" value={a.id} className="peer sr-only" checked={value === a.id} onChange={() => onChange(a.id)} />
+            <span data-raw className="flex min-h-[60px] cursor-pointer items-center rounded-xl border-2 border-slate-200 bg-white px-4 text-lg font-bold text-slate-800 peer-checked:border-brand-600 peer-checked:bg-brand-50 peer-checked:text-brand-800 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-400">
+              {a.name}
+            </span>
+          </label>
+        ))}
+      </div>
+      {error && <p className="mt-2 text-sm font-medium text-rose-600" role="alert">{t(error)}</p>}
+      <p className="mt-3 text-sm text-slate-500">{t("Price of water depends on your area.")}</p>
+    </div>
+  );
+}
+
 /** One row per water quality with +/- controls.  Prices are display-only; the server recalculates. */
-export function QuantityPicker({ products, values, onChange, max, error, perDay }: {
+export function QuantityPicker({ products, values, onChange, max, error, perDay, areaId }: {
   products: Product[]; values: Record<string, number>; onChange: (v: Record<string, number>) => void; max: number; error?: string; perDay?: boolean;
+  /** Show the prices of this delivery area. */
+  areaId?: string | null;
 }) {
   const { t } = useT();
   const set = (id: string, q: number) => onChange({ ...values, [id]: Math.max(0, Math.min(max, q || 0)) });
-  const total = products.reduce((s, p) => s + (values[p.id] || 0) * p.price, 0);
+  const total = products.reduce((s, p) => s + (values[p.id] || 0) * priceFor(p, areaId), 0);
   const cans = products.reduce((s, p) => s + (values[p.id] || 0), 0);
   if (products.length === 0) {
     return (
@@ -125,7 +150,7 @@ export function QuantityPicker({ products, values, onChange, max, error, perDay 
           <div key={p.id} className={`flex items-center gap-3 p-3 ${p.available ? "" : "opacity-50"} ${(values[p.id] || 0) > 0 ? "bg-brand-50/40" : ""}`}>
             <div className="min-w-0 flex-1">
               <p className="text-base font-semibold leading-snug text-slate-800">{p.name}</p>
-              <p className="text-base text-slate-600"><b className="text-brand-700">{inr(p.price)}</b> <span className="text-sm">{t("per can")}</span>{!p.available && <span className="text-rose-600"> - {t("not available now")}</span>}</p>
+              <p className="text-base text-slate-600"><b className="text-brand-700">{inr(priceFor(p, areaId))}</b> <span className="text-sm">{t("per can")}</span>{!p.available && <span className="text-rose-600"> - {t("not available now")}</span>}</p>
             </div>
             <div className="flex items-center gap-1.5">
               <button type="button" className="btn-secondary !h-11 !w-11 !min-h-0 !rounded-full !p-0 text-xl" disabled={!p.available || !(values[p.id] > 0)} onClick={() => set(p.id, (values[p.id] || 0) - 1)} aria-label={t("Decrease {name}", { name: p.name })}>-</button>
