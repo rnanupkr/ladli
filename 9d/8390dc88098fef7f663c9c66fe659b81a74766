@@ -1,0 +1,80 @@
+backend/scripts/import_employees.py
+  s_8aaa5fed62917e::t_71f02a778c07c1 17
+  s_8aaa5fed62917e::t_7ba9bb378b68ed 1-16,18-63
+.gitignore
+  s_8aaa5fed62917e::t_5b966407b246f6 25-27
+backend/app/db.py
+  s_8aaa5fed62917e::t_674d6e2b56c557 25-26,105-110
+backend/app/routes/admin.py
+  s_8aaa5fed62917e::t_9f57564bf267c7 7,14,126-127,129-132,136-146
+backend/app/routes/admin_manage.py
+  s_8aaa5fed62917e::t_edf9de7f666900 122
+backend/app/routes/employee.py
+  s_8aaa5fed62917e::t_0c4c49cd2441a9 66-93,198-201
+backend/app/services/admin.py
+  s_8aaa5fed62917e::t_9eae4842ad2713 141-143,147-155,157-169,171,194,198-208,212
+backend/app/services/auth.py
+  s_8aaa5fed62917e::t_25bf1266d09b9a 35-40,45-46,65,316,320-322
+backend/app/services/deliveries.py
+  s_8aaa5fed62917e::t_f799da57e788ef 151,157-161
+backend/app/services/dispatch.py
+  s_8aaa5fed62917e::t_85583277283cf4 1-79
+backend/app/validators/schemas.py
+  s_8aaa5fed62917e::t_acd6fed93840bb 286-301,304-313,321,323-326,333,337-338,364-367
+backend/scripts/seed_dev.py
+  s_8aaa5fed62917e::t_3e944771ea3698 39-40
+backend/tests/test_admin.py
+  s_8aaa5fed62917e::t_28d6eaa00b5811 66,69
+backend/tests/test_dispatch.py
+  s_8aaa5fed62917e::t_a0f9d1a8ccdbdb 1-150
+frontend/e2e/admin-pages.mjs
+  s_8aaa5fed62917e::t_5982c2c2f8ad5a 27
+frontend/e2e/employees.mjs
+  s_8aaa5fed62917e::t_0974cca50626b3 1-75
+frontend/e2e/full-lifecycle.mjs
+  s_8aaa5fed62917e::t_4a5a42a607432d 51-52,59-60
+frontend/e2e/smoke-order-approve-assign.mjs
+  s_8aaa5fed62917e::t_13586a663aa58a 48-49,62
+frontend/src/i18n/hi/employees.ts
+  s_8aaa5fed62917e::t_3760e4a4b38662 1-60
+frontend/src/i18n/hi/help.ts
+  s_8aaa5fed62917e::t_61f6d0a97bb4e7 137,162,181,184-187
+frontend/src/i18n/hi/index.ts
+  s_8aaa5fed62917e::t_7ad38bba3001c8 6,14
+frontend/src/i18n/hi/public.ts
+  s_8aaa5fed62917e::t_f533d0f1706f6c 204
+frontend/src/pages/admin/Employees.tsx
+  s_8aaa5fed62917e::t_88910c71631f8b 12-13,19-20,36-38,41-42,52-61,63-64,66-67,81,86,100,134,139,142
+frontend/src/pages/admin/Orders.tsx
+  s_8aaa5fed62917e::t_851bbe3dfeabd4 12,23,27-30,32,36-42,48,57
+frontend/src/pages/admin/shared.tsx
+  s_8aaa5fed62917e::t_07f106d1d4f8b7 36-81,85,88,91,103,107
+frontend/src/pages/employee/Employee.tsx
+  s_8aaa5fed62917e::t_628dcdb5632013 105-108,201-239,250,277,287,295,302
+frontend/src/pages/help/Help.tsx
+  s_8aaa5fed62917e::t_7b24eb6422317f 207,239,276-278,333,375
+frontend/src/pages/public/Auth.tsx
+  s_8aaa5fed62917e::t_e7fe260d2230ba 233
+frontend/src/test/workflows.test.tsx
+  s_8aaa5fed62917e::t_6cad1ff4a3dbb0 54,64
+frontend/src/utils/schemas.test.ts
+  s_8aaa5fed62917e::t_3a97fb983fef4c 65-79
+frontend/src/utils/schemas.ts
+  s_8aaa5fed62917e::t_539acf2f003dd2 64,97-104,107-114
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9d8390dc88098fef7f663c9c66fe659b81a74766",
+  "prompts": {},
+  "sessions": {
+    "s_8aaa5fed62917e": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "7e2d9ba3-43c3-45fd-b739-a2c620d31358",
+        "model": "auto-smart"
+      },
+      "human_author": "rnanupkr <rnanupkr@users.noreply.github.com>"
+    }
+  }
+}
