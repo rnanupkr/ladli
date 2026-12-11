@@ -1,0 +1,28 @@
+deployment/docker/rollback.sh
+  s_8aaa5fed62917e::t_c76692128ed895 1-52
+  s_8aaa5fed62917e::t_2f799aabb15497 53-57
+deployment/docker/backup.sh
+  s_8aaa5fed62917e::t_44e8e85c48a3a3 1-36
+docs/DOCKER_DEPLOYMENT.md
+  s_8aaa5fed62917e::t_5e2fd2611b1aea 46-55
+backend/scripts/backup_db.py
+  s_8aaa5fed62917e::t_8027624e4e2840 1-37
+deployment/docker/update.sh
+  s_8aaa5fed62917e::t_e2712e8104af3e 6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d10a84d2f3a339e189e4954f3db1d8687bdf4faa",
+  "prompts": {},
+  "sessions": {
+    "s_8aaa5fed62917e": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "7e2d9ba3-43c3-45fd-b739-a2c620d31358",
+        "model": "auto-smart"
+      },
+      "human_author": "rnanupkr <rnanupkr@users.noreply.github.com>"
+    }
+  }
+}
