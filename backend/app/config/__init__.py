@@ -61,6 +61,14 @@ def build_config(overrides=None):
         "TWILIO_ACCOUNT_SID": env("TWILIO_ACCOUNT_SID", ""),
         "TWILIO_AUTH_TOKEN": env("TWILIO_AUTH_TOKEN", ""),
         "TWILIO_FROM_NUMBER": env("TWILIO_FROM_NUMBER", ""),
+        # WhatsApp alerts to the owner (Meta WhatsApp Cloud API).  Off unless WHATSAPP_PROVIDER=meta.
+        "WHATSAPP_PROVIDER": env("WHATSAPP_PROVIDER", "none").lower(),  # none | meta
+        "WHATSAPP_PHONE_NUMBER_ID": env("WHATSAPP_PHONE_NUMBER_ID", ""),
+        "WHATSAPP_ACCESS_TOKEN": env("WHATSAPP_ACCESS_TOKEN", ""),
+        "WHATSAPP_ADMIN_NUMBERS": env("WHATSAPP_ADMIN_NUMBERS", ""),  # owner's number(s), comma separated
+        "WHATSAPP_TEMPLATE_NAME": env("WHATSAPP_TEMPLATE_NAME", ""),  # approved template with ONE body variable {{1}}
+        "WHATSAPP_TEMPLATE_LANG": env("WHATSAPP_TEMPLATE_LANG", "en"),
+        "WHATSAPP_API_VERSION": env("WHATSAPP_API_VERSION", "v21.0"),
         # Rate limiting
         "RATELIMIT_ENABLED": _bool(env("RATELIMIT_ENABLED"), True),
         "RATELIMIT_STORAGE_URI": env("RATELIMIT_STORAGE_URI", "memory://"),

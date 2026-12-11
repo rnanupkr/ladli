@@ -119,6 +119,9 @@ def notify(recipient_role, title, message, recipient_id=None, kind="INFO", data=
 
 def notify_admins(title, message, kind="INFO", data=None):
     notify("admin", title, message, None, kind, data)
+    from .whatsapp import send_admin_alert  # also to the owner's WhatsApp, when that is set up
+
+    send_admin_alert(title, message, kind)
 
 
 # ---------------------------------------------------------------- counters
