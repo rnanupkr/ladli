@@ -13,7 +13,7 @@ PROFILE=(); grep -q '^MONGO_URI="\?mongodb://mongo:' .env && PROFILE=(--profile 
 NAME="${1:-$(date +%Y%m%d-%H%M%S)}"
 [[ "$NAME" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "Name may only contain letters, digits, . _ -"; exit 1; }
 DIR="$HOME/laadli-backups/$NAME"
-[ -e "$DIR" ] && { echo "Restore point '$NAME' already exists: $DIR"; exit 1; }
+[ -e "$DIR/commit-info" ] && [ -s "$DIR/database.tar.gz" ] && { echo "Restore point '$NAME' already exists: $DIR"; exit 1; }
 mkdir -p "$DIR"; chmod 700 "$HOME/laadli-backups" "$DIR"
 
 git rev-parse HEAD > "$DIR/commit"
@@ -23,7 +23,8 @@ for img in laadli-backend laadli-web; do
   $DOCKER image inspect "$img:latest" >/dev/null 2>&1 && $DOCKER tag "$img:latest" "$img:backup-$NAME"
 done
 echo "Exporting database..."
-$DOCKER compose "${PROFILE[@]}" run --rm -T api python -m scripts.backup_db > "$DIR/database.tar.gz"
+# fed through stdin so it works even when the running image predates the script
+$DOCKER compose "${PROFILE[@]}" run --rm --no-deps -T api python - < backend/scripts/backup_db.py > "$DIR/database.tar.gz"
 VOL="$($DOCKER volume ls -q | grep -E '(^|_)uploads$' | head -1 || true)"
 if [ -n "$VOL" ]; then
   echo "Saving uploaded files..."
