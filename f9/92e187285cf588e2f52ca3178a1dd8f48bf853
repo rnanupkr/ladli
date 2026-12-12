@@ -1,0 +1,181 @@
+frontend/src/services/api.ts
+  s_3c0d9e4feaa223::t_1025d48b0bc668 16-19
+  s_3c0d9e4feaa223::t_cdca4b25c8111b 130-140
+  s_3c0d9e4feaa223::t_f718d7a27bd7a5 28,30-32,38-39,41-47,51,53,56-58,64,66-71
+  s_3c0d9e4feaa223::t_1ff41a8d42cda2 5
+backend/app/services/instant.py
+  s_3c0d9e4feaa223::t_6c2331ff77e479 88-89
+backend/app/routes/shared.py
+  s_3c0d9e4feaa223::t_aef3d08305f211 57
+  s_3c0d9e4feaa223::t_30fb6b6e1f39e7 8
+  s_3c0d9e4feaa223::t_2dcac11d579640 69-75,79
+frontend/src/pages/admin/shared.tsx
+  s_3c0d9e4feaa223::t_96de74440e9059 96-98
+  s_3c0d9e4feaa223::t_a5e97e3fcf30b3 254,258
+frontend/src/components/ui.tsx
+  s_3c0d9e4feaa223::t_39adeb3aa56cb8 145
+frontend/src/i18n/hi/admin.ts
+  s_3c0d9e4feaa223::t_9e3f9514b7c6bb 465-476
+backend/app/services/catalog.py
+  s_3c0d9e4feaa223::t_7951f3fa5e4321 72-73
+frontend/src/context/AuthContext.tsx
+  s_3c0d9e4feaa223::t_6912a4fa07c0a8 2,20,26-27,37,39,41-48,59-60,78
+backend/app/services/subscriptions.py
+  s_3c0d9e4feaa223::t_3c8724828ba28f 486-487
+  s_3c0d9e4feaa223::t_5a1bb6beacbc0e 400-401,403-405
+  s_3c0d9e4feaa223::t_a3b7c81a3e0922 402
+  s_3c0d9e4feaa223::t_2e1d063f62b804 422
+  s_3c0d9e4feaa223::t_16936133be3e6e 423-427
+  s_3c0d9e4feaa223::t_c613f9f8d769f3 361-365,368
+backend/tests/test_auth.py
+  s_3c0d9e4feaa223::t_d1d3cbc312ebd7 51-52
+  s_3c0d9e4feaa223::t_def1cab7b2c31e 1-2,4-5
+frontend/src/pages/admin/Orders.tsx
+  s_3c0d9e4feaa223::t_1edf2ad122b5a7 112
+  s_3c0d9e4feaa223::t_9d97f574a434c1 75,77
+  s_3c0d9e4feaa223::t_ffa78193de4732 156
+  s_3c0d9e4feaa223::t_b9ea380c38331f 131
+  s_3c0d9e4feaa223::t_03613a588ff268 203
+frontend/src/components/DoubleConfirm.tsx
+  s_3c0d9e4feaa223::t_c183a67f259d37 12-16
+  s_3c0d9e4feaa223::t_1c7ab1c4708afc 36
+frontend/src/pages/admin/staff/Salary.tsx
+  s_3c0d9e4feaa223::t_030632103b572c 105
+  s_3c0d9e4feaa223::t_1d303407c8907b 3
+  s_3c0d9e4feaa223::t_3f53c3f608c65d 28,32
+backend/app/services/auth.py
+  s_3c0d9e4feaa223::t_46004b7bf351ea 25
+  s_3c0d9e4feaa223::t_b924247a096fcd 72-73
+  s_3c0d9e4feaa223::t_ad9aef62d41b69 113-122
+docs/ORDER_LIFECYCLE.md
+  s_3c0d9e4feaa223::t_ac3ef19e4ff25a 59
+frontend/src/pages/admin/SettingsAudit.tsx
+  s_3c0d9e4feaa223::t_e43348e43a286a 119-123,128
+frontend/src/pages/admin/staff/Attendance.tsx
+  s_3c0d9e4feaa223::t_70b13fe7b8e8a9 15,18-21
+  s_3c0d9e4feaa223::t_10d54a710fc4c6 104-105,109-112
+  s_3c0d9e4feaa223::t_c303e07c66de93 184
+  s_3c0d9e4feaa223::t_a839e7fd6a42a7 230
+  s_3c0d9e4feaa223::t_5ece1b410dcc7c 160
+  s_3c0d9e4feaa223::t_7d70269b8bafd9 119
+frontend/src/pages/customer/Subscriptions.tsx
+  s_3c0d9e4feaa223::t_4d4e2e1f8cbc58 72
+  s_3c0d9e4feaa223::t_2fa29e1bc81f13 67
+frontend/src/components/NotificationBell.tsx
+  s_3c0d9e4feaa223::t_ddcdc027874822 16-17
+  s_3c0d9e4feaa223::t_6101c43d1d06db 44-49,52-58
+  s_3c0d9e4feaa223::t_a21c3a7524bb4d 77
+frontend/src/pages/customer/Account.tsx
+  s_3c0d9e4feaa223::t_351583ede98654 199,203-207
+  s_3c0d9e4feaa223::t_1a60338bb0e120 222,229-233
+  s_3c0d9e4feaa223::t_28221401bab967 117,171
+backend/app/routes/employee.py
+  s_3c0d9e4feaa223::t_8b319ba525d786 139,141
+frontend/src/pages/admin/DeliveryQueue.tsx
+  s_3c0d9e4feaa223::t_01d3faebfb7de4 231-232
+  s_3c0d9e4feaa223::t_fc82262a5378b6 85
+  s_3c0d9e4feaa223::t_062659842bf7d5 75-77
+  s_3c0d9e4feaa223::t_54a400fec48f56 12
+frontend/src/components/forms.tsx
+  s_3c0d9e4feaa223::t_90713cb628ea51 136
+backend/app/services/areas.py
+  s_3c0d9e4feaa223::t_5e50c1f8d662d1 73
+frontend/src/pages/admin/Employees.tsx
+  s_3c0d9e4feaa223::t_2051fff5046728 37-38
+frontend/src/pages/admin/InstantOrder.tsx
+  s_3c0d9e4feaa223::t_2eb76a69926e7f 10
+  s_3c0d9e4feaa223::t_ce27ad9f9bcce1 130
+backend/app/validators/schemas.py
+  s_3c0d9e4feaa223::t_a9f1002f47b2c6 195
+frontend/src/context/ConfigContext.tsx
+  s_3c0d9e4feaa223::t_9933ce3ddcacad 2
+  s_3c0d9e4feaa223::t_7fc520abbf044f 86
+  s_3c0d9e4feaa223::t_5fcee88df9d3a4 94
+  s_3c0d9e4feaa223::t_da03e03f701a6f 104-120
+frontend/src/layouts/AppShell.tsx
+  s_3c0d9e4feaa223::t_f296324ce66fc1 74
+  s_3c0d9e4feaa223::t_c97f4f8c83952f 88-89
+backend/app/routes/admin.py
+  s_3c0d9e4feaa223::t_3f76dd6efabdf7 195
+  s_3c0d9e4feaa223::t_24716ab5d8e197 67-71
+docs/API_DOCUMENTATION.md
+  s_3c0d9e4feaa223::t_f752c3c068cc7e 56
+  s_3c0d9e4feaa223::t_caa696d3e2c806 25-26
+backend/app/routes/auth.py
+  s_3c0d9e4feaa223::t_e69bd618393d76 130-132
+frontend/src/pages/public/PlaceOrder.tsx
+  s_3c0d9e4feaa223::t_6f960575bbf413 147-149
+  s_3c0d9e4feaa223::t_3377eebe726764 17
+  s_3c0d9e4feaa223::t_77a735841c2d8e 107
+  s_3c0d9e4feaa223::t_6ffee16af5e813 240
+  s_3c0d9e4feaa223::t_394fe9bc203bc3 80,82-83
+backend/app/utils/timeutils.py
+  s_3c0d9e4feaa223::t_bfbfeec5e495fc 63-66
+  s_3c0d9e4feaa223::t_3e5d589b277d43 11-12,15-19
+  s_3c0d9e4feaa223::t_7bb9956509ab9e 20-21
+  s_3c0d9e4feaa223::t_4956c0971ce4cf 22
+backend/tests/test_customer_password.py
+  s_3c0d9e4feaa223::t_3772d5b074251d 94
+backend/app/services/admin.py
+  s_3c0d9e4feaa223::t_236fc3e302557b 33
+  s_3c0d9e4feaa223::t_c734645ae5fd5a 202-203
+  s_3c0d9e4feaa223::t_4577a3707d3f8a 249,252-256
+backend/app/services/deliveries.py
+  s_3c0d9e4feaa223::t_885a67d7ab11a2 267,269,273
+  s_3c0d9e4feaa223::t_a40505bfd81f19 221-247
+backend/app/routes/customer.py
+  s_3c0d9e4feaa223::t_7179fe32bc2639 12-13
+  s_3c0d9e4feaa223::t_54f9dd7d4e2cda 59,61-62
+  s_3c0d9e4feaa223::t_101846eea109e5 191
+frontend/src/pages/employee/Employee.tsx
+  s_3c0d9e4feaa223::t_e66a3001f4ca25 78
+  s_3c0d9e4feaa223::t_1c1bb174695fef 199
+  s_3c0d9e4feaa223::t_0345caed241dd5 125-126,130,133
+  s_3c0d9e4feaa223::t_e6a15385263c73 184-185
+  s_3c0d9e4feaa223::t_086da2c53a4f19 291,293-299,301
+  s_3c0d9e4feaa223::t_de617871b39021 47
+frontend/src/i18n/hi/notifications.ts
+  s_3c0d9e4feaa223::t_c114c0a72ff58a 23-24
+  s_3c0d9e4feaa223::t_354d3a2c4cf7c4 12-13
+frontend/src/pages/admin/Subscriptions.tsx
+  s_3c0d9e4feaa223::t_539e161a34557d 139
+  s_3c0d9e4feaa223::t_ba9653fd5ffe48 121-126,128
+backend/app/services/orders.py
+  s_3c0d9e4feaa223::t_37cb6f0ee92dde 15
+  s_3c0d9e4feaa223::t_0e42f3cf0572cd 312-314
+  s_3c0d9e4feaa223::t_8e35fea05d3e13 398,400-401
+  s_3c0d9e4feaa223::t_deae542c941333 290-291
+backend/tests/test_regressions.py
+  s_3c0d9e4feaa223::t_60e7d3ea957448 1-172
+  s_3c0d9e4feaa223::t_cc0269181f0622 173-254
+frontend/src/App.tsx
+  s_3c0d9e4feaa223::t_2780d283ecbf9a 113-114
+frontend/src/components/OrderSummary.tsx
+  s_3c0d9e4feaa223::t_6d19b00d7b7618 55
+frontend/src/i18n/hi/help.ts
+  s_3c0d9e4feaa223::t_d08e7bb05c6c44 77
+frontend/src/i18n/hi/public.ts
+  s_3c0d9e4feaa223::t_ac56cbd8aa3336 105-108
+frontend/src/pages/help/Help.tsx
+  s_3c0d9e4feaa223::t_9da41da5a08bdd 85,155
+frontend/src/pages/public/Auth.tsx
+  s_3c0d9e4feaa223::t_efb7c78ecc95e3 34-35,125-126
+frontend/src/pages/public/Track.tsx
+  s_3c0d9e4feaa223::t_0a3bbd538b4c16 19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f992e187285cf588e2f52ca3178a1dd8f48bf853",
+  "prompts": {},
+  "sessions": {
+    "s_3c0d9e4feaa223": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "b3744353-61d5-4d34-864e-63aaf874fb63",
+        "model": "auto-smart"
+      },
+      "human_author": "rnanupkr <rnanupkr@users.noreply.github.com>"
+    }
+  }
+}
