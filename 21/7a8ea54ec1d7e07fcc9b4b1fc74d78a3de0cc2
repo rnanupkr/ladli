@@ -1,0 +1,55 @@
+frontend/e2e/areas-help.mjs
+  s_7962a7e87e1d44::t_85db62929f6358 83-84
+frontend/src/components/Logo.tsx
+  s_7962a7e87e1d44::t_9f6c7a0042a18a 1-2,4-5,9,14
+frontend/src/components/OrderSummary.tsx
+  s_7962a7e87e1d44::t_996ef22ec0cb05 29-39,45,55,80-81,83-93
+frontend/src/components/PasswordInput.tsx
+  s_7962a7e87e1d44::t_d89e5d3c2b9691 1-24
+frontend/src/components/SubscriptionForm.tsx
+  s_7962a7e87e1d44::t_6f5d8ffb06516d 12,26,28,39-48,69,73,93
+frontend/src/components/forms.tsx
+  s_7962a7e87e1d44::t_bf351f8dcff4ec 61,283
+frontend/src/components/ui.tsx
+  s_7962a7e87e1d44::t_4cc8eae2ee3126 61,128-129,132
+frontend/src/i18n/hi/public.ts
+  s_7962a7e87e1d44::t_fc895b1440cd1a 11-28
+frontend/src/layouts/AppShell.tsx
+  s_7962a7e87e1d44::t_2b79d6cfaa35e8 51-54
+frontend/src/pages/customer/Account.tsx
+  s_7962a7e87e1d44::t_cfbae02127950d 2,5,8,19,97,148,178,207-209,217-218,246
+frontend/src/pages/public/Auth.tsx
+  s_7962a7e87e1d44::t_5aebde0e96770e 6,14,64,93,97,169,186,234,239
+frontend/src/pages/public/Home.tsx
+  s_7962a7e87e1d44::t_ebf0e8dbc2f5ba 22,24,28-29
+frontend/src/pages/public/PlaceOrder.tsx
+  s_7962a7e87e1d44::t_92a7aa025c8ae1 16,18,20,28,31,34-35,64,72,77,88,96,103-105,130-135,139-143,170,173,176,178,180-181,186-195,212-214,217-218,233,275,324,331,360,371,377-380,383,385-386,395,398-403
+frontend/src/pages/public/Track.tsx
+  s_7962a7e87e1d44::t_9b7dbcdaf179b4 1,12-13,37,43-48,62-80,119
+frontend/src/test/workflows.test.tsx
+  s_7962a7e87e1d44::t_245fbcf99d22c0 91-92,123,136-137,144
+frontend/src/utils/format.test.ts
+  s_7962a7e87e1d44::t_ca0aacdb6b4d1a 7-10
+frontend/src/utils/format.ts
+  s_7962a7e87e1d44::t_c1bf68157e3c99 7-10
+frontend/src/utils/recentOrders.ts
+  s_7962a7e87e1d44::t_d261ba0d4b5965 1-27
+frontend/src/utils/scroll.ts
+  s_7962a7e87e1d44::t_faa1ca36c4d493 1-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "217a8ea54ec1d7e07fcc9b4b1fc74d78a3de0cc2",
+  "prompts": {},
+  "sessions": {
+    "s_7962a7e87e1d44": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "261d996e-e081-4a24-b22f-438113de8286",
+        "model": "auto-smart"
+      },
+      "human_author": "rnanupkr <rnanupkr@users.noreply.github.com>"
+    }
+  }
+}
