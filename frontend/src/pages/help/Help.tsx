@@ -82,6 +82,7 @@ function HelpBody({ title, subtitle, intro, topics, top }: { title: string; subt
 /* ---------------------------------------------------------------- customer */
 function useCustomerTopics(): TopicData[] {
   const { t } = useT();
+  const { settings } = useConfig();
   const q = (s: string) => `“${t(s)}”`;
   return [
     {
@@ -151,7 +152,7 @@ function useCustomerTopics(): TopicData[] {
     {
       icon: <UserPlus size={IC} />, title: t("Make an account and log in"),
       steps: [
-        t("To make an account, tap {button}. Write your name, mobile number and a password. The password must have at least 4 letters or numbers.", { button: q("Make account") }),
+        t("To make an account, tap {button}. Write your name, mobile number and a password. The password must have at least {n} letters or numbers.", { button: q("Make account"), n: settings.customer_password_min_length ?? 8 }),
         t("To come back, tap {button}. Write your mobile number or username, and your password.", { button: q("Log in") }),
         t("Forgot your password? Call us. We will help you."),
       ],

@@ -14,7 +14,7 @@ import { priceFor, useConfig } from "../../context/ConfigContext";
 import { slotError, useSchedule } from "../../hooks/useSchedule";
 import { useT } from "../../i18n";
 import { get, http, parseError, post } from "../../services/api";
-import { addDays, fmtDate, fmtTime, inr } from "../../utils/format";
+import { addDays, fmtDate, fmtTime, inr, todayIST } from "../../utils/format";
 import { rememberOrder } from "../../utils/recentOrders";
 import { orderSchema } from "../../utils/schemas";
 import { scrollToFirstError } from "../../utils/scroll";
@@ -77,9 +77,10 @@ function ReviewRow({ label, children, onChange }: { label: string; children: Rea
 function OneTimeOrder({ onPlaced }: { onPlaced?: () => void }) {
   const { t } = useT();
   const { user } = useAuth();
-  const { products, areas, settings, ready } = useConfig();
+  const { products, areas, settings, ready, reload: reloadConfig } = useConfig();
   const { sched, error: schedError, refresh } = useSchedule();
-  const [step, setStep] = useState(0);
+  // The step is kept by name: the list changes when a login finishes restoring (the contact step goes away).
+  const [stepKey, setStepKey] = useState<StepKey | null>(null);
   const [slotTouched, setSlotTouched] = useState(false);
   const [placed, setPlaced] = useState<any | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -103,6 +104,7 @@ function OneTimeOrder({ onPlaced }: { onPlaced?: () => void }) {
   // A logged-in customer's name and mobile are already known, so that step is skipped.
   const knowsContact = !!customer && (customer.name || "").trim().length >= 2 && /^[6-9]\d{9}$/.test(customer.mobile || "");
   const steps: StepKey[] = [...(askArea ? ["area" as StepKey] : []), "water", ...(knowsContact ? [] : ["contact" as StepKey]), "address", "time", "review"];
+  const step = stepKey === null ? 0 : steps.includes(stepKey) ? steps.indexOf(stepKey) : stepKey === "contact" ? steps.indexOf("address") : 0;
   const cur = steps[step] || steps[0];
   const at = (k: StepKey) => Math.max(0, steps.indexOf(k));
 
@@ -142,7 +144,9 @@ function OneTimeOrder({ onPlaced }: { onPlaced?: () => void }) {
   }
 
   function go(n: number) {
-    setStep(n);
+    const key = steps[Math.max(0, Math.min(n, steps.length - 1))];
+    setStepKey(key);
+    if (key === "review") reloadConfig(); // show today's prices, not the ones loaded when the page opened
     window.scrollTo({ top: 0 });
   }
 
@@ -233,7 +237,7 @@ function OneTimeOrder({ onPlaced }: { onPlaced?: () => void }) {
   if (placed) return <OrderPlaced order={placed} loggedIn={!!customer} addressSaved={addressSaved} />;
   if (!ready) return <Spinner />;
 
-  const day = (d: string) => (sched && d === sched.min_date ? t("Today") : sched && d === addDays(sched.min_date, 1) ? t("Tomorrow") : fmtDate(d));
+  const day = (d: string) => (d === todayIST() ? t("Today") : d === addDays(todayIST(), 1) ? t("Tomorrow") : fmtDate(d));
   const v = getValues();
   const lines = products.filter((p) => Number(v.quantities?.[p.id]) > 0).map((p) => ({ product_id: p.id, name: p.name, quantity: Number(v.quantities[p.id]), unit_price: priceFor(p, areaId) }));
   const a = v.address || {};

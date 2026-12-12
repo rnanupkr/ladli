@@ -64,12 +64,12 @@ export function SubscriptionDetails() {
           ["Starts on", fmtDate(s.start_date)], ["Time every day", fmtTime(s.preferred_time)],
           ["Ends on", s.end_date ? fmtDate(s.end_date) : t("No end date")],
           ["Delivered so far", s.totals.delivered],
-          ["Address", `${s.address.house_no}, ${s.address.colony}, ${t("Floor {f}", { f: s.address.floor })}`],
+          ["Address", `${s.address.house_no}, ${s.address.colony}, ${s.address.floor === "Ground" ? t("Ground floor") : t("Floor {f}", { f: s.address.floor })}`],
         ]} />
         {s.status === "PENDING_APPROVAL" && <p className="rounded-lg bg-amber-50 p-3 text-base text-amber-800">{t("Waiting for approval. Water will start coming after we approve.")}</p>}
         {s.cancellation?.status === "REQUESTED" && <p className="rounded-lg bg-amber-50 p-3 text-base text-amber-800">{t("You asked to stop on {when}. Waiting for approval.", { when: fmtDateTime(s.cancellation.requested_at) })}</p>}
         {s.cancellation?.status === "REJECTED" && <p className="rounded-lg bg-slate-100 p-3 text-base">{t("Your request to stop was not accepted.")} {s.cancellation.resolution_note}</p>}
-        {s.status === "CANCELLED" && <p className="rounded-lg bg-slate-100 p-3 text-base">{s.cancelled_from ? t("Daily water is stopped. No water from {date}.", { date: fmtDate(s.cancelled_from) }) : t("Daily water is stopped.")} {t("Old deliveries stay in your list.")}</p>}
+        {s.status === "CANCELLED" && <p className="rounded-lg bg-slate-100 p-3 text-base">{s.cancelled_from ? t("Daily water is stopped. No water from {date}.", { date: fmtDate(s.cancelled_from) }) : t("Daily water is stopped.")} {t("Old deliveries stay in your list.")}{s.rejection_reason && <><br />{t("Reason")}: <span data-raw>{s.rejection_reason}</span></>}</p>}
         {canCancel && <button className="btn-secondary text-rose-700" onClick={() => setCancel(true)}>{s.status === "PENDING_APPROVAL" ? t("Cancel daily water") : t("Stop daily water")}</button>}
       </div>
       <section className="card overflow-hidden">

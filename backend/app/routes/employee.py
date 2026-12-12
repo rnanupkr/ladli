@@ -136,8 +136,9 @@ def complete(delivery_id):
 @bp.get("/completed")
 def completed():
     e = emp()
-    q = {"employee_id": e["_id"], "delivery_status": "DELIVERED"}
+    q = {"employee_id": e["_id"]}
     _apply_history_filters(q)
+    q["delivery_status"] = "DELIVERED"
     items, meta = paginate(db().deliveries, q, sort_param({"delivery_date", "delivered_at", "total_amount"},
                                                           ("delivered_at", -1)), default_per_page=25)
     all_matching = list(db().deliveries.find(q))

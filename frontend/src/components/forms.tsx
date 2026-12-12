@@ -133,6 +133,7 @@ export function QuantityPicker({ products, values, onChange, max, error, perDay,
   areaId?: string | null;
 }) {
   const { t } = useT();
+  max = Math.min(max || 100, perDay ? 200 : 500); // the server never accepts more per item
   const set = (id: string, q: number) => onChange({ ...values, [id]: Math.max(0, Math.min(max, q || 0)) });
   const total = products.reduce((s, p) => s + (values[p.id] || 0) * priceFor(p, areaId), 0);
   const cans = products.reduce((s, p) => s + (values[p.id] || 0), 0);

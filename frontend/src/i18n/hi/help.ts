@@ -74,7 +74,7 @@ export const help: Record<string, string> = {
   "Not at home one day? Tap {skip}. To end it, tap {stop}.": "एक दिन घर पर नहीं हैं? {skip} दबाएँ। पूरा बंद करना हो तो {stop} दबाएँ।",
 
   // customer: account
-  "To make an account, tap {button}. Write your name, mobile number and a password. The password must have at least 4 letters or numbers.": "खाता बनाने के लिए {button} दबाएँ। अपना नाम, मोबाइल नंबर और पासवर्ड लिखें। पासवर्ड में कम से कम 4 अक्षर या अंक हों।",
+  "To make an account, tap {button}. Write your name, mobile number and a password. The password must have at least {n} letters or numbers.": "खाता बनाने के लिए {button} दबाएँ। अपना नाम, मोबाइल नंबर और पासवर्ड लिखें। पासवर्ड में कम से कम {n} अक्षर या अंक हों।",
   "To come back, tap {button}. Write your mobile number or username, and your password.": "दोबारा आने पर {button} दबाएँ। अपना मोबाइल नंबर या यूज़रनेम, और पासवर्ड लिखें।",
   "Forgot your password? Call us. We will help you.": "पासवर्ड भूल गए? हमें फ़ोन करें। हम मदद करेंगे।",
   "Your account": "आपका खाता",

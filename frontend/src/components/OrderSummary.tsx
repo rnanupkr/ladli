@@ -52,7 +52,7 @@ export function OrderSummary({ order, masked }: { order: any; masked?: boolean }
           ["Name", order.customer.name],
           ["Mobile", order.customer.mobile],
           ["Address", fmtAddress(order.address_text)],
-          ...(order.address?.floor ? [["Floor", order.address.floor] as [string, string]] : []),
+          ...(order.address?.floor ? [["Floor", order.address.floor === "Ground" ? t("Ground floor") : order.address.floor] as [string, string]] : []),
           ...(order.instructions ? [["Note for delivery", order.instructions] as [string, string]] : []),
         ]}
       />

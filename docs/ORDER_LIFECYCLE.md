@@ -56,7 +56,7 @@ Confirming creates the delivery record (idempotently) with the order's items and
 ### 4. Assignment and delivery
 * Admin assigns (singly or in bulk) from *Today's deliveries*, *Future deliveries* or *Delivery assignment*; reassignment is the same action and keeps full history in `assignments`.
 * The employee sees **only** deliveries assigned to them (the API filters by their employee id and answers "not found" for anyone else's).
-* **Accept** (`ASSIGNED` -> `ACCEPTED`). **Reject** needs a reason; the delivery returns to the admin queue as `REJECTED` with the reason visible, ready to be reassigned. **Complete** (`ACCEPTED` -> `DELIVERED`) is recorded with a timestamp.
+* **Accept** (`ASSIGNED` -> `ACCEPTED`). **Reject** (from `ASSIGNED` or `ACCEPTED`) needs a reason; the delivery returns to the admin queue as `REJECTED` with the reason visible, ready to be reassigned. **Complete** (`ACCEPTED` -> `DELIVERED`) is recorded with a timestamp.
 * An employee cannot complete a delivery they have not accepted, and cannot touch cancelled or already delivered ones.
 
 ### 5. Cash / credit after delivery

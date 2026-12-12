@@ -1,4 +1,8 @@
+from datetime import timedelta
+
 from app.db import db
+from app.utils import timeutils
+from app.utils.timeutils import utcnow
 
 from .conftest import ADMIN_PW, EMP_PW, Api, customer_login, data
 
@@ -44,7 +48,8 @@ def test_refresh_token_rotation_and_reuse_detection(app, seed):
     assert r.status_code == 200
     new_cookie = c.get_cookie("le_refresh", path="/api/auth").value
     assert new_cookie != old_cookie
-    # replaying the rotated token fails and burns the whole family
+    # replaying the rotated token (after the short two-tabs grace) fails and burns the whole family
+    timeutils.set_now(utcnow() + timedelta(seconds=60))
     c2 = app.test_client()
     c2.set_cookie("le_refresh", old_cookie, path="/api/auth")
     assert c2.post("/api/auth/refresh", headers={"X-Requested-With": "XMLHttpRequest"}).status_code == 401

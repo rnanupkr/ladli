@@ -7,12 +7,10 @@ import { priceFor, useConfig } from "../../context/ConfigContext";
 import { useDebounced, useFetch } from "../../hooks/useFetch";
 import { useT } from "../../i18n";
 import { get, parseError, post } from "../../services/api";
-import { fmtDate, inr, todayIST } from "../../utils/format";
+import { fmtDate, fmtTime, inr, nowIST, todayIST } from "../../utils/format";
 import { InstantCustomerForm } from "./InstantCustomers";
 import { OrderModal } from "./Orders";
 import { EmployeePicker, useSuggestions } from "./shared";
-
-const nowIST = () => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
 
 type Pay = "CASH_ON_DELIVERY" | "UPI_ON_DELIVERY" | "PAID";
 const PAY_OPTIONS: { id: Pay; label: string; hint: string }[] = [
@@ -129,7 +127,7 @@ export default function InstantOrder() {
           <h2 className="text-xl font-bold">{t("Order taken")}</h2>
           <p className="text-lg"><b data-raw>{done.order_ref}</b></p>
           <p className="text-base text-slate-700"><span data-raw>{done.customer.name}</span> - {t("{n} cans", { n: done.total_cans })} - <b>{inr(done.total_amount)}</b></p>
-          <p className="text-base text-slate-600">{fmtDate(done.delivery_date)} {done.delivery_time}</p>
+          <p className="text-base text-slate-600">{fmtDate(done.delivery_date)} {fmtTime(done.delivery_time)}</p>
           <p className="rounded-xl bg-emerald-50 p-3 text-base font-semibold text-emerald-800">{t(done.payment_status === "VERIFIED" ? "Already paid" : done.payment_mode === "UPI_ON_DELIVERY" ? "UPI on delivery" : "Cash on delivery")}</p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <button className="btn-primary" onClick={again}>{t("Take another order")}</button>

@@ -85,7 +85,8 @@ def get_customer(customer_id):
 
 def update_customer(customer_id, data, admin):
     c = get_customer(customer_id)
-    changes = data.model_dump(exclude_unset=True)
+    required = ("name", "mobile", "area_id", "house_no", "active")
+    changes = {k: v for k, v in data.model_dump(exclude_unset=True).items() if v is not None or k not in required}
     if not changes:
         raise ApiError("NO_CHANGES", "Nothing to update", 400)
     if changes.get("area_id"):

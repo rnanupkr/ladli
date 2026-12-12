@@ -192,7 +192,7 @@ class TrackPaymentIn(Base):
 # ---------------------------------------------------------------- auth
 
 class StaffLoginIn(Base):
-    identifier: str = Field(min_length=3, max_length=120)
+    identifier: str = Field(min_length=2, max_length=120)  # login IDs may be 2 letters
     password: str = Field(min_length=1, max_length=200)
 
 

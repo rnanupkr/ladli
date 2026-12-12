@@ -142,7 +142,7 @@ export function Modal({ open, title, onClose, children, wide }: { open: boolean;
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={t(title)} onClick={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-0 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={t(title)} onClick={(e) => { e.stopPropagation(); if (e.target === e.currentTarget) onClose(); }}>
       {/* bottom sheet on phones, centred dialog from `sm` up */}
       <div className={clsx("max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-3xl bg-white shadow-xl sm:rounded-2xl", wide ? "sm:max-w-3xl" : "sm:max-w-lg")}>
         <div className="sticky top-0 z-10 border-b border-slate-100 bg-white px-4 pb-1 pt-2 sm:px-5 sm:py-3">

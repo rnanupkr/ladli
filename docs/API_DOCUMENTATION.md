@@ -22,8 +22,8 @@ Nginx proxies it to Gunicorn (`127.0.0.1:8000`).
 * Customers with an SMS service: `POST /auth/customer/otp/request {mobile, purpose: login|register}` then `POST /auth/customer/otp/verify {mobile, otp, purpose, name?, email?}`.
   With `OTP_PROVIDER=dev` the request response contains `dev_otp` (never in production).
 * Both return `{access_token, user}` and set an **HttpOnly `le_refresh` cookie** (path `/api/auth`, `SameSite=Strict`, `Secure` in production).
-* Send `Authorization: Bearer <access_token>` (15 min). `POST /auth/refresh` (header `X-Requested-With: XMLHttpRequest`) rotates the refresh token and returns a new access token. Reusing an old refresh token fails.
-* `POST /auth/logout`, `GET /auth/me`, `POST /auth/change-password {current_password, new_password}` (staff).
+* Send `Authorization: Bearer <access_token>` (15 min). `POST /auth/refresh` (header `X-Requested-With: XMLHttpRequest`) rotates the refresh token and returns a new access token. Reusing an old refresh token signs out the whole session, except within 30 seconds of its rotation while the new token is still live (two tabs refreshing at once).
+* `POST /auth/logout`, `GET /auth/me`, `POST /auth/change-password {current_password, new_password}` (all roles): signs out every other session and returns a fresh `{access_token, user}` (and cookie) for this device; a wrong current password is `400 INVALID_CREDENTIALS`.
 * Access tokens live only in browser memory (not localStorage). Roles are checked on **every** request on the server.
 
 ## Public (no login) - `/public`
@@ -53,7 +53,7 @@ A customer only ever receives their own records.
 | `GET /deliveries?date=&status=` | Open (ASSIGNED/ACCEPTED) deliveries assigned to me |
 | `GET /deliveries/<id>` | Detail (404 if it is not mine) |
 | `POST /deliveries/<id>/accept` | ASSIGNED -> ACCEPTED |
-| `POST /deliveries/<id>/reject {reason}` | Reason mandatory; returns the delivery to the admin |
+| `POST /deliveries/<id>/reject {reason}` | ASSIGNED or ACCEPTED -> REJECTED. Reason mandatory; returns the delivery to the admin |
 | `POST /deliveries/<id>/complete` | ACCEPTED -> DELIVERED |
 | `GET /completed`, `GET /history`, `GET /rejected` | History with filters and an *order value* summary |
 | `GET /profile` | My profile |

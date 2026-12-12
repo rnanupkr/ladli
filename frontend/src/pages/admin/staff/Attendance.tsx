@@ -12,11 +12,13 @@ import { Avatar, DayPicker, MonthPicker, StateBadge, StaffTabs, usePeople } from
 
 // ------------------------------------------------------------------ one row of the marking page
 
-type Mode = "PRESENT" | "HALF_DAY" | "ABSENT" | "TIME";
+type Mode = "PRESENT" | "HALF_DAY" | "ABSENT" | "TIME" | "NONE";
 type Choice = { mode: Mode; time: string; counts: "FULL" | "HALF" };
 
-/** What the page shows first: the saved record, else Present (or Absent when a leave was written for the day). */
-function initChoice(r: any): Choice {
+/** What the page shows first: the saved record, else Present (or Absent when a leave was written for the day).
+ *  On a holiday or weekly off nothing is pre-selected: only the people who came are marked. */
+function initChoice(r: any, offDay = false): Choice {
+  if (!r.marked && offDay) return { mode: "NONE", time: "", counts: "FULL" };
   const st = r.marked ? r.state : r.suggested;
   if (st === "ABSENT") return { mode: "ABSENT", time: "", counts: "FULL" };
   if (r.marked && r.arrival_time) return { mode: "TIME", time: r.arrival_time, counts: st === "HALF_DAY" ? "HALF" : "FULL" };
@@ -99,18 +101,22 @@ function MarkTab() {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [paid, setPaid] = useState<any[]>([]);
-  useEffect(() => { if (data) setChoices(Object.fromEntries(data.rows.map((r: any) => [r.employee_id, initChoice(r)]))); }, [data]);
+  const offDay = !!data && data.kind !== "WORKING";
+  useEffect(() => { if (data) setChoices(Object.fromEntries(data.rows.map((r: any) => [r.employee_id, initChoice(r, data.kind !== "WORKING")]))); }, [data]);
   useEffect(() => { setPaid([]); }, [day]);
 
   const rows: any[] = data?.rows || [];
-  const changed = useMemo(() => rows.filter((r) => choices[r.employee_id] && (!r.marked || !sameEntry(entryOf(choices[r.employee_id]), entryOf(initChoice(r))))), [rows, choices]);
+  const changed = useMemo(() => rows.filter((r) => {
+    const c = choices[r.employee_id];
+    return c && c.mode !== "NONE" && (!r.marked || !sameEntry(entryOf(c), entryOf(initChoice(r, offDay))));
+  }), [rows, choices, offDay]);
   const count = (f: (c: Choice) => boolean) => rows.filter((r) => choices[r.employee_id] && f(choices[r.employee_id])).length;
   const present = count((c) => c.mode === "PRESENT" || (c.mode === "TIME" && c.counts === "FULL"));
   const half = count((c) => c.mode === "HALF_DAY" || (c.mode === "TIME" && c.counts === "HALF"));
   const absent = count((c) => c.mode === "ABSENT");
 
   async function save(confirmed: boolean) {
-    const entries = rows.map((r) => ({ employee_id: r.employee_id, ...entryOf(choices[r.employee_id]) }));
+    const entries = changed.map((r) => ({ employee_id: r.employee_id, ...entryOf(choices[r.employee_id]) }));
     const res = await post("/admin/attendance/day", { day, entries, confirm_past_1: confirmed, confirm_past_2: confirmed });
     toast.success("Attendance saved");
     setPaid(res.data.salary_already_paid || []);
@@ -151,7 +157,7 @@ function MarkTab() {
             <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 lg:bottom-4">
               <div className="card flex items-center gap-3 p-3 shadow-lg">
                 <p className="shrink-0 text-sm leading-tight text-slate-600">{changed.length > 0 ? t("{n} to save", { n: changed.length }) : t("All saved")}</p>
-                <button className="btn-primary btn-lg min-w-0 flex-1" disabled={busy || changed.length === 0} onClick={() => (data.is_past ? setConfirm(true) : saveToday())}>
+                <button className="btn-primary btn-lg min-w-0 flex-1" disabled={busy || loading || changed.length === 0} onClick={() => (data.is_past ? setConfirm(true) : saveToday())}>
                   <CheckCircle2 size={20} /> {busy ? t("Please wait...") : t("Save attendance")}
                 </button>
               </div>
@@ -175,6 +181,7 @@ function MarkTab() {
 
 function DayReport() {
   const { t } = useT();
+  const toast = useToast();
   const [day, setDay] = useState(todayIST());
   const { data, loading, error, reload } = useFetch<any>(() => get("/admin/attendance/day", { date: day }), [day]);
   const groups: { state: string; title: string; tone: string }[] = [
@@ -220,7 +227,7 @@ function DayReport() {
               </section>
             );
           })}
-          <button className="btn-secondary w-full" onClick={() => downloadCsv("/admin/attendance/sheet", { month: day.slice(0, 7) }, `attendance_${day.slice(0, 7)}.csv`)}>
+          <button className="btn-secondary w-full" onClick={() => downloadCsv("/admin/attendance/sheet", { month: day.slice(0, 7) }, `attendance_${day.slice(0, 7)}.csv`).catch((e) => toast.error(parseError(e).message))}>
             <Download size={16} /> {t("Download month sheet for {month}", { month: fmtMonth(day.slice(0, 7)) })}
           </button>
         </>

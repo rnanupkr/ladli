@@ -91,7 +91,7 @@ def test_otp_login_takes_over_an_unverified_password_account(pw_app, client):
 def test_customer_can_change_password(pw_app, client):
     token = register(client).get_json()["data"]["access_token"]
     h = {"Authorization": f"Bearer {token}"}
-    assert client.post("/api/auth/change-password", json={"current_password": "nope", "new_password": "New#Passw0rd"}, headers=h).status_code == 401
+    assert client.post("/api/auth/change-password", json={"current_password": "nope", "new_password": "New#Passw0rd"}, headers=h).status_code == 400
     assert client.post("/api/auth/change-password", json={"current_password": PW, "new_password": "New#Passw0rd"}, headers=h).status_code == 200
     assert login(client).status_code == 401
     assert login(client, password="New#Passw0rd").status_code == 200

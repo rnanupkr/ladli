@@ -9,8 +9,11 @@ import { Modal } from "./ui";
  * Asks twice before something that changes the past (old attendance, old leave, a salary entry).
  * Step 1 says what will change; step 2 asks once more, in red.  Nothing is sent until the second "yes".
  */
-export function DoubleConfirm({ open, title, children, yesLabel = "Yes, change it", intro = "This is about a day that has already passed.", last = "Last check: this changes the old record and can change the salary. Is it correct?", onClose, onConfirmed }: {
-  open: boolean; title: string; children?: ReactNode; yesLabel?: string; intro?: string; last?: string; onClose: () => void; onConfirmed: () => Promise<void>;
+export function DoubleConfirm({ open, title, children, yesLabel = "Yes, change it", intro = "This is about a day that has already passed.", last = "Last check: this changes the old record and can change the salary. Is it correct?", check, onClose, onConfirmed }: {
+  open: boolean; title: string; children?: ReactNode; yesLabel?: string; intro?: string; last?: string;
+  /** Returns a message when step 1 is not filled in correctly; step 2 is then not shown. */
+  check?: () => string | null;
+  onClose: () => void; onConfirmed: () => Promise<void>;
 }) {
   const { t } = useT();
   const toast = useToast();
@@ -30,7 +33,7 @@ export function DoubleConfirm({ open, title, children, yesLabel = "Yes, change i
             {children}
             <div className="grid grid-cols-2 gap-2">
               <button className="btn-secondary btn-lg" onClick={onClose}>{t("No, go back")}</button>
-              <button className="btn-primary btn-lg" onClick={() => setStep(2)}>{t("Yes, continue")}</button>
+              <button className="btn-primary btn-lg" onClick={() => { const problem = check?.(); if (problem) toast.error(problem); else setStep(2); }}>{t("Yes, continue")}</button>
             </div>
           </>
         ) : (

@@ -34,7 +34,8 @@ function EditLoader({ emp, onClose, onDone }: { emp: any; onClose: () => void; o
   const { data, error } = useFetch<any>(() => get(`/admin/hr/employees/${emp.id}`), [emp.id]);
   if (error) return <ErrorBox message={error} />;
   if (!data) return <Spinner />;
-  return <EmployeeFormBody emp={{ ...emp, monthly_salary: data.monthly_salary, leaving_date: data.leaving_date, photo_file_id: data.photo_file_id }} onClose={onClose} onDone={onDone} />;
+  // contact_number from the list falls back to the owner's number; the card has the person's own (maybe empty) one.
+  return <EmployeeFormBody emp={{ ...emp, contact_number: data.contact_number, mobile: data.mobile, monthly_salary: data.monthly_salary, leaving_date: data.leaving_date, photo_file_id: data.photo_file_id }} onClose={onClose} onDone={onDone} />;
 }
 
 // Mounted only while the dialog is open, so defaults are applied once and never wipe typed input.

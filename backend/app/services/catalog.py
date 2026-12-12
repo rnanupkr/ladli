@@ -69,7 +69,8 @@ def create_product(data, admin):
 
 
 def update_product(product_id, data, admin):
-    changes = {k: v for k, v in data.model_dump(exclude_unset=True).items()}
+    # Only the image may be cleared with null; a null name / price / etc. means "unchanged".
+    changes = {k: v for k, v in data.model_dump(exclude_unset=True).items() if v is not None or k == "image_file_id"}
     if not changes:
         raise ApiError("NO_CHANGES", "Nothing to update", 400)
     if "price" in changes:

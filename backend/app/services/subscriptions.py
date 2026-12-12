@@ -358,9 +358,14 @@ def resume_subscription(sub_id, admin):
     sub = get_subscription(sub_id)
     settings = get_settings()
     today = today_local(settings["timezone"])
+    changes = {"status": "ACTIVE", "resumed_at": utcnow(), "updated_at": utcnow()}
+    # Days that passed while paused must not be generated afterwards.
+    yesterday = (today - timedelta(days=1)).isoformat()
+    if not sub.get("generated_through") or sub["generated_through"] < yesterday:
+        changes["generated_through"] = max(yesterday, (parse_date(sub["start_date"]) - timedelta(days=1)).isoformat())
     updated = db().subscriptions.find_one_and_update(
         {"_id": sub["_id"], "status": "PAUSED"},
-        {"$set": {"status": "ACTIVE", "resumed_at": utcnow(), "updated_at": utcnow()}},
+        {"$set": changes},
         return_document=ReturnDocument.AFTER,
     )
     if not updated:
@@ -392,8 +397,12 @@ def update_subscription(sub_id, admin, data):
         changes["preferred_time"] = data.preferred_time
     if data.instructions is not None:
         changes["instructions"] = data.instructions
-    if data.end_date is not None:
-        changes["end_date"] = data.end_date.isoformat()
+    if "end_date" in data.model_fields_set:  # an explicit null removes the end date
+        if data.end_date and data.end_date < parse_date(sub["start_date"]):
+            raise ApiError("VALIDATION_ERROR", "End date cannot be before the start date", 422)
+        new_end = data.end_date.isoformat() if data.end_date else None
+        if new_end != sub.get("end_date"):
+            changes["end_date"] = new_end
     prices = None
     area_changed = "address" in changes and area_id != (sub.get("address") or {}).get("area_id")
     if data.items is not None or area_changed:
@@ -410,6 +419,12 @@ def update_subscription(sub_id, admin, data):
     changes["updated_at"] = utcnow()
     db().subscriptions.update_one({"_id": sub["_id"]}, {"$set": changes})
     sub = get_subscription(sub_id)
+    if changes.get("end_date"):  # a shorter subscription: drop the open deliveries after the new last day
+        for d in _open_deliveries_from(sub["_id"], (data.end_date + timedelta(days=1)).isoformat()):
+            try:
+                delivery_svc.cancel_delivery(d, "Subscription end date changed", admin, "SUBSCRIPTION_ENDED")
+            except ApiError:
+                pass
     # Apply to future, not-yet-delivered deliveries (never touches completed ones).
     tomorrow = (today_local(settings["timezone"]) + timedelta(days=1)).isoformat()
     for d in _open_deliveries_from(sub["_id"], tomorrow):
@@ -468,9 +483,10 @@ def resolve_delivery_cancellation(delivery_id, admin, approve, note=None):
         raise ApiError("INVALID_STATE", "There is no pending cancellation request", 409)
     c.update({"resolved_by": admin["_id"], "resolved_at": utcnow(), "resolution_note": note})
     if approve:
+        # Cancel first: if the delivery was completed meanwhile, the request stays open instead of saying "approved".
+        delivery_svc.cancel_delivery(d, c.get("reason") or "Cancellation approved", admin, "CUSTOMER_REQUEST")
         c["status"] = "APPROVED"
         db().deliveries.update_one({"_id": d["_id"]}, {"$set": {"cancellation": c}})
-        delivery_svc.cancel_delivery(d, c.get("reason") or "Cancellation approved", admin, "CUSTOMER_REQUEST")
     else:
         c["status"] = "REJECTED"
         db().deliveries.update_one({"_id": d["_id"]}, {"$set": {"cancellation": c, "updated_at": utcnow()}})

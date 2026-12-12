@@ -218,6 +218,33 @@ def assign_deliveries(delivery_ids, employee_id, admin):
     return results
 
 
+def release_employee_deliveries(emp):
+    """Put a person's open (not yet delivered) deliveries back in the queue, e.g. when they are switched off."""
+    now = utcnow()
+    released = []
+    for d in db().deliveries.find({"employee_id": emp["_id"], "delivery_status": {"$in": ["ASSIGNED", "ACCEPTED"]}}):
+        before = db().deliveries.find_one_and_update(
+            {"_id": d["_id"], "employee_id": emp["_id"], "delivery_status": {"$in": ["ASSIGNED", "ACCEPTED"]}},
+            {"$set": {"delivery_status": "PENDING", "employee_id": None, "employee_name": None, "assignment_id": None,
+                      "accepted_at": None, "updated_at": now}},
+            return_document=ReturnDocument.BEFORE,
+        )
+        if not before:
+            continue
+        if before.get("assignment_id"):
+            db().assignments.update_one(
+                {"_id": before["assignment_id"], "status": {"$in": ["ASSIGNED", "ACCEPTED"]}},
+                {"$set": {"status": "CANCELLED", "ended_at": now, "end_reason": "Employee switched off"}},
+            )
+        mirror_to_order(before, {"delivery_status": "PENDING"})
+        released.append(before["display_ref"])
+    if released:
+        notify_admins("Deliveries back in the queue",
+                      f"{emp['full_name']} was switched off: {len(released)} open deliveries need a new delivery person",
+                      kind="DELIVERIES_RELEASED", data={"employee_id": str(emp["_id"])})
+    return released
+
+
 def employee_accept(delivery_id, user):
     emp = _employee_for_user(user)
     now = utcnow()
@@ -237,11 +264,13 @@ def employee_reject(delivery_id, user, reason):
     emp = _employee_for_user(user)
     now = utcnow()
     rejection = {"employee_id": emp["_id"], "employee_name": emp["full_name"], "reason": reason, "at": now}
+    # Also after accepting: a breakdown on the way still has to go back to the owner.
     before = db().deliveries.find_one_and_update(
-        {"_id": oid(delivery_id, "Delivery"), "employee_id": emp["_id"], "delivery_status": "ASSIGNED"},
+        {"_id": oid(delivery_id, "Delivery"), "employee_id": emp["_id"], "delivery_status": {"$in": ["ASSIGNED", "ACCEPTED"]}},
         {
             "$set": {
                 "delivery_status": "REJECTED",
+                "accepted_at": None,
                 "employee_id": None,
                 "employee_name": None,
                 "assignment_id": None,

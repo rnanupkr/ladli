@@ -72,9 +72,9 @@ export function OrderModal({ id, onClose, onChanged }: { id: string | null; onCl
   useEffect(() => { if (o) setSched({ date: o.delivery_date, time: o.delivery_time }); }, [o?.id, o?.delivery_date, o?.delivery_time]);
   const done = () => { reload(); onChanged(); };
   const approval = useApproval(o, done);
-  async function run(fn: () => Promise<any>, msg: string) {
+  async function run(fn: () => Promise<any>, msg: string): Promise<boolean> {
     setBusy(true);
-    try { await fn(); toast.success(msg); done(); } catch (e) { toast.error(parseError(e).message); } finally { setBusy(false); }
+    try { await fn(); toast.success(msg); done(); return true; } catch (e) { toast.error(parseError(e).message); return false; } finally { setBusy(false); }
   }
   const pending = o?.status === "PENDING_APPROVAL";
   const paymentWaiting = o?.payments?.some((p: any) => p.status === "SUBMITTED");
@@ -109,7 +109,7 @@ export function OrderModal({ id, onClose, onChanged }: { id: string | null; onCl
             {o.payments.length === 0 ? <p className="text-sm text-slate-500">{t("The customer has not sent any payment yet.")}</p> : <div className="space-y-3">{o.payments.map((p: any) => <div key={p.id} className="rounded-xl border border-slate-100 p-3"><PaymentRow p={p} onChanged={done} /></div>)}</div>}
           </div>
 
-          {o.cancellation && (
+          {o.cancellation && o.cancellation.status !== "DIRECT" && (
             <div className="rounded-xl bg-amber-50 p-3 text-sm">
               <p className="font-semibold">{t("Customer wants to cancel")} <StatusBadge status={o.cancellation.status} /></p>
               <p>{t("Reason")}: {o.cancellation.reason || o.cancellation.final_reason} - {fmtDateTime(o.cancellation.requested_at)}</p>
@@ -128,7 +128,7 @@ export function OrderModal({ id, onClose, onChanged }: { id: string | null; onCl
             ["Address", fmtAddress(o.address_text)], ["Floor", o.address.floor],
             ["Delivery on", `${fmtDate(o.delivery_date)} ${fmtTime(o.delivery_time)}`], ["Ordered on", fmtDateTime(o.created_at)],
             ["Customer's note", o.instructions || "-"], ["Map", <a key="m" href={o.maps_link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand-700 underline"><MapPin size={14} /> {t("Open map")}</a>],
-            ["Customer type", t(o.source === "GUEST" ? "Ordered without account" : "Has an account")],
+            ["Customer type", t(o.source === "GUEST" ? "Ordered without account" : o.source === "ADMIN_INSTANT" ? "Order taken by the owner" : "Has an account")],
             ...(o.customer.email ? [["Email", o.customer.email] as [string, string]] : []),
           ]} />
           {o.payment_authorization && <p className="rounded-xl bg-indigo-50 p-3 text-sm text-indigo-900">{t("Approved without money ({type})", { type: t(AUTH_LABELS[o.payment_authorization.type] || o.payment_authorization.type) })}: <b>{o.payment_authorization.reason}</b> - {fmtDateTime(o.payment_authorization.at)}</p>}
@@ -153,7 +153,7 @@ export function OrderModal({ id, onClose, onChanged }: { id: string | null; onCl
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-3"><Field label="Date"><input type="date" className="input" value={sched.date} onChange={(e) => setSched({ ...sched, date: e.target.value })} /></Field><Field label="Time"><input type="time" className="input" value={sched.time} onChange={(e) => setSched({ ...sched, time: e.target.value })} /></Field></div>
               <p className="text-sm text-slate-500">{t("You can choose any date and time.")}</p>
-              <div className="flex justify-end gap-2"><button className="btn-secondary" onClick={() => setDlg(null)}>{t("Cancel")}</button><button className="btn-primary" disabled={busy || !sched.date || !sched.time} onClick={() => run(() => put(`/admin/orders/${o.id}/schedule`, { delivery_date: sched.date, delivery_time: sched.time }), "Date and time changed").then(() => setDlg(null))}>{t("Save")}</button></div>
+              <div className="flex justify-end gap-2"><button className="btn-secondary" onClick={() => setDlg(null)}>{t("Cancel")}</button><button className="btn-primary" disabled={busy || !sched.date || !sched.time} onClick={() => run(() => put(`/admin/orders/${o.id}/schedule`, { delivery_date: sched.date, delivery_time: sched.time }), "Date and time changed").then((ok) => ok && setDlg(null))}>{t("Save")}</button></div>
             </div>
           </Modal>
           <RecordPaymentDialog open={dlg === "pay"} onClose={() => setDlg(null)} refType="ORDER" refId={o.id} amount={o.total_amount} label={o.order_ref} onDone={done} />
@@ -200,7 +200,7 @@ export function PendingApprovals() {
   return (
     <div>
       <PageHeader title="New orders to approve" subtitle="Look at each order and tap Approve or Reject." />
-      {subs.data && subs.data.length > 0 && <p className="mb-4 rounded-xl bg-aqua-50 p-3 text-base">{t("{n} daily water request(s) also need approval.", { n: subs.data.length })} <Link className="font-semibold text-brand-700 underline" to="/admin/subscriptions">{t("See them")}</Link></p>}
+      {subs.data && subs.data.length > 0 && <p className="mb-4 rounded-xl bg-aqua-50 p-3 text-base">{t("{n} daily water request(s) also need approval.", { n: subs.meta?.total ?? subs.data.length })} <Link className="font-semibold text-brand-700 underline" to="/admin/subscriptions">{t("See them")}</Link></p>}
       {error ? <ErrorBox message={error} onRetry={reload} /> : loading && !data ? <Spinner /> : !data?.length ? <div className="card"><EmptyState title="All done" hint="No new orders are waiting." /></div> : (
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{data.map((o) => <ApprovalCard key={o.id} o={o} onOpen={() => setOpen(o.id)} onDone={reload} />)}</div>
       )}

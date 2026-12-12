@@ -8,7 +8,17 @@
 from datetime import date, datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+from .http import ApiError
+
 DEFAULT_TZ = "Asia/Kolkata"
+
+
+class InvalidDate(ApiError, ValueError):
+    """A date that is not YYYY-MM-DD.  Still a ValueError for callers that catch that; answered as a 422."""
+
+    def __init__(self, value):
+        super().__init__("VALIDATION_ERROR", "Date must look like 2026-12-31", 422,
+                         [{"field": "date", "message": f"'{str(value)[:20]}' is not a date"}])
 
 _now_override = None
 
@@ -50,7 +60,10 @@ def today_local(tzname=None) -> date:
 def parse_date(value) -> date:
     if isinstance(value, date) and not isinstance(value, datetime):
         return value
-    return date.fromisoformat(str(value))
+    try:
+        return date.fromisoformat(str(value))
+    except (ValueError, TypeError):
+        raise InvalidDate(value) from None
 
 
 def parse_time(value) -> time:

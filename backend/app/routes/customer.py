@@ -9,7 +9,8 @@ from ..services.areas import resolve_area
 from ..services import catalog, deliveries as delivery_svc, orders as order_svc
 from ..services import subscriptions as sub_svc
 from ..utils.http import ApiError, not_found, oid, ok, paginate, parse_body, sort_param
-from ..utils.timeutils import utcnow
+from ..services.core import get_settings
+from ..utils.timeutils import today_local, utcnow
 from ..validators.schemas import (ProfileUpdateIn, ReasonIn, SavedAddressIn, SubscriptionCreateIn)
 from . import _order_actions as actions
 
@@ -55,9 +56,10 @@ def dashboard():
     active_subs = db().subscriptions.count_documents({"customer_id": cid(), "status": "ACTIVE"})
     upcoming = list(db().orders.find({"customer_id": cid(), "status": {"$in": ["PENDING_APPROVAL", "CONFIRMED"]},
                                       "delivery_status": {"$nin": ["DELIVERED", "CANCELLED"]}}).sort("delivery_at", 1).limit(5))
+    today = today_local(get_settings()["timezone"]).isoformat()
     recent_sub_deliveries = list(
-        db().deliveries.find({"customer_id": cid(), "type": "SUBSCRIPTION",
-                              "delivery_status": {"$nin": ["CANCELLED"]}, "delivered_at": None})
+        db().deliveries.find({"customer_id": cid(), "type": "SUBSCRIPTION", "delivery_date": {"$gte": today},
+                              "delivery_status": {"$nin": ["CANCELLED", "DELIVERED"]}})
         .sort("delivery_date", 1).limit(5)
     )
     unpaid = db().deliveries.aggregate([
@@ -186,7 +188,7 @@ def link_guest_orders():
 def _sub_summary(s):
     return {k: s.get(k) for k in ("_id", "sub_ref", "status", "items", "daily_cans", "indicative_daily_amount",
                                   "start_date", "end_date", "preferred_time", "cancellation", "created_at",
-                                  "address", "instructions")}
+                                  "address", "instructions", "cancelled_from", "rejection_reason")}
 
 
 def _delivery_summary(d):

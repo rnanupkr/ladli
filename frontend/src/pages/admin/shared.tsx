@@ -93,7 +93,9 @@ export function AssignDialog({ open, ids, onClose, onDone }: { open: boolean; id
       if (r.data.failed.length) toast.error(t("{n} could not be given: {reason}", { n: r.data.failed.length, reason: t(r.data.failed[0].reason) }));
       onDone(); onClose();
     } catch (e) {
-      toast.error(parseError(e).message);
+      // Nothing could be given: the server answers 409 with the reason per delivery.
+      const failed = (e as any)?.response?.data?.data?.failed;
+      toast.error(failed?.length ? t("{n} could not be given: {reason}", { n: failed.length, reason: t(failed[0].reason) }) : parseError(e).message);
     } finally { setBusy(false); }
   }
   return (
@@ -249,10 +251,11 @@ export function RecordPaymentDialog({ open, onClose, refType, refId, amount, lab
   const [ref, setRef] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  useEffect(() => { if (open) { setMethod("CASH"); setRef(""); setNote(""); } }, [open, refId]);
   async function submit() {
     setBusy(true);
     try {
-      await post("/admin/payments/record", { ref_type: refType, ref_id: refId, amount, method, transaction_ref: ref.trim() || null, note: note.trim() || null });
+      await post("/admin/payments/record", { ref_type: refType, ref_id: refId, amount, method, transaction_ref: method !== "CASH" ? ref.trim() || null : null, note: note.trim() || null });
       toast.success("Saved: money received"); onDone(); onClose();
     } catch (e) { toast.error(parseError(e).message); } finally { setBusy(false); }
   }

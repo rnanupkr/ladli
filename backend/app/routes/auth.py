@@ -127,4 +127,6 @@ def change_password():
     data = parse_body(ChangePasswordIn)
     auth_svc.check_password_length(data.new_password, g.user["role"])
     auth_svc.change_password(g.user, data.current_password, data.new_password)
-    return ok({"changed": True})
+    # Every old session was just signed out; this device gets a fresh one so it stays logged in.
+    access, refresh = auth_svc.issue_tokens(g.user)
+    return _session_response(g.user, access, refresh)

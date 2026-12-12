@@ -114,7 +114,7 @@ export function OrderDetails() {
   const toast = useToast();
   const { data: order, loading, error, reload } = useFetch<any>(() => get(`/customer/orders/${id}`), [id]);
   const [cancelOpen, setCancelOpen] = useState(false);
-  if (loading && !order) return <Spinner />;
+  if (loading && (!order || order.id !== id)) return <Spinner />;
   if (error || !order) return <ErrorBox message={error || "Order not found"} />;
   return (
     <div className="space-y-5">
@@ -168,7 +168,7 @@ export function MyAddresses() {
             <div key={a.id} className="card p-4">
               <div className="flex items-start justify-between"><p className="text-base font-bold">{a.label} {a.is_default && <span className="ml-1 rounded-full bg-aqua-100 px-2 py-0.5 text-xs text-aqua-800">{t("Main address")}</span>}</p>
                 <div className="flex gap-1"><button className="btn-secondary btn-sm" onClick={() => setEditing(a)}>{t("Edit")}</button><button className="btn-ghost btn-sm text-rose-600" aria-label={t("Delete address")} onClick={() => remove(a.id)}><Trash2 size={16} /></button></div></div>
-              <p className="mt-1 text-base text-slate-700">{a.house_no}, {a.building && `${a.building}, `}{a.colony}, {t("Floor {f}", { f: a.floor })}{a.landmark && `, ${t("Near {place}", { place: a.landmark })}`}, {a.city}</p>
+              <p className="mt-1 text-base text-slate-700">{a.house_no}, {a.building && `${a.building}, `}{a.colony}, {a.floor === "Ground" ? t("Ground floor") : t("Floor {f}", { f: a.floor })}{a.landmark && `, ${t("Near {place}", { place: a.landmark })}`}, {a.city}</p>
               {a.area_name && <p className="mt-1 text-sm text-slate-500">{t("Area")}: <span data-raw>{a.area_name}</span></p>}
             </div>
           ))}
@@ -196,10 +196,15 @@ function CustomerChangePassword() {
   const { t } = useT();
   const toast = useToast();
   const { settings } = useConfig();
+  const { completeSession } = useAuth();
   const minLen = settings.customer_password_min_length ?? 8;
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<any>({ resolver: zodResolver(changePasswordSchema(minLen)) as any });
   async function save(v: any) {
-    try { await post("/auth/change-password", { current_password: v.current_password, new_password: v.new_password }); toast.success("Password changed"); reset(); } catch (e) { toast.error(parseError(e).message); }
+    try {
+      const r = await post("/auth/change-password", { current_password: v.current_password, new_password: v.new_password });
+      if (r.data?.access_token) completeSession(r.data);
+      toast.success("Password changed"); reset();
+    } catch (e) { toast.error(parseError(e).message); }
   }
   return (
     <form className="card space-y-3 p-4 sm:p-5" noValidate onSubmit={handleSubmit(save)}>
@@ -214,14 +219,18 @@ function CustomerChangePassword() {
 
 export function MyProfile() {
   const { t } = useT();
-  const { user, logout } = useAuth();
+  const { user, logout, updateUser } = useAuth();
   const nav = useNavigate();
   const toast = useToast();
   const [linked, setLinked] = useState<number | null>(null);
   const schema = z.object({ name: z.string().trim().min(2, "Name is required").max(100), email: emailSchema });
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<any>({ resolver: zodResolver(schema) as any, defaultValues: { name: user?.name, email: user?.email || "" } });
   async function save(v: any) {
-    try { await put("/customer/profile", { name: v.name, email: v.email || null }); toast.success("Saved"); } catch (e) { toast.error(parseError(e).message); }
+    try {
+      await put("/customer/profile", { name: v.name, email: v.email || null });
+      updateUser({ name: v.name.trim(), email: v.email || undefined });
+      toast.success("Saved");
+    } catch (e) { toast.error(parseError(e).message); }
   }
   async function link() {
     try { const r = await post("/customer/link-guest-orders"); setLinked(r.data.linked); toast.success(t("{n} old order(s) added to your account", { n: r.data.linked })); } catch (e) { toast.error(parseError(e).message); }

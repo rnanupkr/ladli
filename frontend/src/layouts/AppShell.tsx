@@ -71,7 +71,7 @@ export default function AppShell({ items, area, bell }: { items: NavItem[]; area
         </aside>
       )}
 
-      <div className="min-w-0 flex-1 has-bottom-bar lg:pb-0">
+      <div className={`min-w-0 flex-1 has-bottom-bar ${area === "employee" ? "" : "lg:pb-0"}`}>
         {topBar}
         <header className="sticky top-0 z-30 hidden items-center justify-between border-b border-slate-100 bg-white/95 px-4 py-2.5 backdrop-blur lg:flex">
           <div className="text-sm text-slate-500">{t("Signed in as")} <b className="text-slate-800">{user?.name}</b></div>
@@ -85,8 +85,8 @@ export default function AppShell({ items, area, bell }: { items: NavItem[]; area
       </div>
       </div>
 
-      {/* bottom tab bar (phones / tablets) */}
-      <nav className="bottom-bar grid lg:hidden" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }} aria-label={t(title)}>
+      {/* bottom tab bar (phones / tablets; always for delivery staff, who have no sidebar) */}
+      <nav className={`bottom-bar grid ${area === "employee" ? "" : "lg:hidden"}`} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }} aria-label={t(title)}>
         {tabItems.map((i) => (
           <NavLink key={i.to} to={i.to} end={i.end} className={({ isActive }) => `tab ${isActive ? "tab-active" : ""}`}>
             {i.icon}<span className="max-w-full truncate">{t(i.short || i.label)}</span>

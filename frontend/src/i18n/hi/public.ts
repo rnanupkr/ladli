@@ -4,7 +4,6 @@ export const public_: Record<string, string> = {
   "Laadli Enterprises home": "लाडली एंटरप्राइजेज़ - होम",
   "Clean drinking water, brought to your door.": "साफ़ पीने का पानी, आपके घर तक।",
   "Checking your session...": "जाँच हो रही है...",
-  "Could not load business information. Please refresh the page.": "जानकारी नहीं आ पाई। पेज फिर से खोलें।",
   "Cannot reach the server. Check your internet connection.": "इंटरनेट नहीं चल रहा। इंटरनेट चालू करके फिर कोशिश करें।",
   "The server took too long to respond. Please try again.": "बहुत देर लग गई। फिर से कोशिश करें।",
 
@@ -103,6 +102,10 @@ export const public_: Record<string, string> = {
   // address
   "House number": "मकान नंबर",
   "Ground floor": "नीचे",
+  "Note for delivery": "डिलीवरी के लिए बात",
+  "This order was cancelled.": "यह ऑर्डर रद्द हो गया।",
+  "This order was not accepted.": "यह ऑर्डर मंज़ूर नहीं हुआ।",
+  "Could not load business information. Please try again.": "दुकान की जानकारी नहीं आ सकी। फिर से कोशिश करें।",
   "Street / colony / village": "गली / कॉलोनी / गाँव",
   "Near (landmark)": "किसके पास (पहचान)",
   "e.g. near temple, school": "जैसे: मंदिर के पास, स्कूल के पास",

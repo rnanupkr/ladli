@@ -31,7 +31,8 @@ function CustomerPasswordAuth({ mode }: { mode: "login" | "register" }) {
   const { settings } = useConfig();
   const minLen = settings.customer_password_min_length ?? 8;
   const [params] = useSearchParams();
-  const next = safeNext(params.get("next"), "/account");
+  const from = (useLocation().state as any)?.from;
+  const next = safeNext(params.get("next") || from || null, "/account");
   const { user, completeSession } = useAuth();
   const nav = useNavigate();
   const [error, setError] = useState<string | null>(null);
@@ -121,7 +122,8 @@ function AuthLinks({ mode }: { mode: "login" | "register" }) {
 function CustomerOtpAuth({ mode }: { mode: "login" | "register" }) {
   const { t } = useT();
   const [params] = useSearchParams();
-  const next = safeNext(params.get("next"), "/account");
+  const from = (useLocation().state as any)?.from;
+  const next = safeNext(params.get("next") || from || null, "/account");
   const { user, completeSession } = useAuth();
   const nav = useNavigate();
   const [stage, setStage] = useState<"details" | "otp">("details");

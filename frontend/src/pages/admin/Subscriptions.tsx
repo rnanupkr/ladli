@@ -118,9 +118,14 @@ export default function AdminSubscriptions() {
   const set = (k: string, v: string) => { setF((s) => ({ ...s, [k]: v })); setPage(1); };
   async function runScheduler() {
     setRunning(true);
-    try { const r = await post("/admin/scheduler/run", {}); toast.success(t("{n} new deliveries made", { n: r.data.created ?? 0 })); reload(); } catch (e) { toast.error(parseError(e).message); } finally { setRunning(false); }
+    try {
+      const r = await post("/admin/scheduler/run", {});
+      if (r.data.skipped) toast.error("It is already running. Try again in a minute.");
+      else toast.success(t("{n} new deliveries made", { n: r.data.created ?? 0 }));
+      reload();
+    } catch (e) { toast.error(parseError(e).message); } finally { setRunning(false); }
   }
-  const pendingCount = pending.data?.length || 0;
+  const pendingCount = pending.meta?.total ?? pending.data?.length ?? 0;
   return (
     <div>
       <PageHeader title="Daily water customers" subtitle="Customers who get water every day. Tap one to see or change it." actions={<button className="btn-secondary btn-sm" disabled={running} onClick={runScheduler} title={t("Safe to use any time - nothing is made twice")}><RefreshCw size={14} /> {running ? t("Please wait...") : t("Make deliveries now")}</button>} />
@@ -131,7 +136,7 @@ export default function AdminSubscriptions() {
       )}
       <FilterBar>
         <label><span className="label">{t("Search")}</span><input className="input" placeholder={t("Name, mobile or number")} value={f.q} onChange={(e) => set("q", e.target.value)} /></label>
-        <label><span className="label">{t("Status")}</span><select className="input" value={f.status} onChange={(e) => set("status", e.target.value)}><option value="">{t("All")}</option>{["PENDING_APPROVAL", "ACTIVE", "PAUSED", "CANCELLED", "COMPLETED"].map((s) => <option key={s} value={s}>{t(statusLabel(s))}</option>)}</select></label>
+        <label><span className="label">{t("Status")}</span><select className="input" value={f.status} onChange={(e) => set("status", e.target.value)}><option value="">{t("All")}</option>{["PENDING_APPROVAL", "ACTIVE", "PAUSED", "CANCELLED"].map((s) => <option key={s} value={s}>{t(statusLabel(s))}</option>)}</select></label>
         <label className="flex items-end gap-2 pb-2 text-sm"><input type="checkbox" className="h-5 w-5" checked={f.cancellation === "requested"} onChange={(e) => set("cancellation", e.target.checked ? "requested" : "")} /> {t("Customer wants to stop")}</label>
       </FilterBar>
       {error ? <ErrorBox message={error} onRetry={reload} /> : loading && !data ? <Spinner /> : !data?.length ? <div className="card"><EmptyState title="No daily water customers" hint="Try changing the filters." /></div> : (

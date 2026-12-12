@@ -9,7 +9,7 @@ import { useConfig } from "../../context/ConfigContext";
 import { useDebounced, useFetch } from "../../hooks/useFetch";
 import { useIsDesktop } from "../../hooks/useMediaQuery";
 import { useT } from "../../i18n";
-import { get, post } from "../../services/api";
+import { get, parseError, post } from "../../services/api";
 import { addDays, fmtAddress, fmtDate, fmtDateTime, fmtTime, inr, todayIST } from "../../utils/format";
 import { AssignDialog, ContactLinks, FilterBar, ProductQty, RecordPaymentDialog, useEmployees } from "./shared";
 
@@ -72,15 +72,17 @@ export default function DeliveryQueue({ mode }: { mode: Mode }) {
   const [assignIds, setAssignIds] = useState<string[] | null>(null);
   const [detail, setDetail] = useState<string | null>(null);
   const dq = useDebounced(f, 400);
-  const { data, meta, loading, error, reload } = useFetch<any>(() => get("/admin/deliveries", { ...dq, page, per_page: 100, sort: "delivery_time", order: "asc" }), [JSON.stringify(dq), page]);
+  // An empty date on the "today" screen means every day (e.g. "Money due"), not the server's default of today.
+  const allDays = mode === "today" && !dq.date ? "1" : "";
+  const { data, meta, loading, error, reload } = useFetch<any>(() => get("/admin/deliveries", { ...dq, all: allDays, page, per_page: 100, sort: "delivery_time", order: "asc" }), [JSON.stringify(dq), page]);
   const dash = useFetch<any>(() => (mode === "today" ? get("/admin/dashboard") : Promise.resolve({ data: null })), [mode]);
   const set = (k: string, v: string) => { setF((s) => ({ ...s, [k]: v })); setPage(1); setSelected(new Set()); };
   // The number cards above filter the list below.
   const quick = (patch: Record<string, string>) => { setF((s) => ({ ...s, date: today, assigned: "", status: "", payment_status: "", ...patch })); setPage(1); setSelected(new Set()); window.scrollTo({ top: document.getElementById("delivery-list")?.offsetTop ?? 0, behavior: "smooth" }); };
   const rows: any[] = data?.deliveries || [];
-  const allSelected = rows.length > 0 && rows.every((r) => selected.has(r.id));
   const toggle = (id: string) => setSelected((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const selectable = useMemo(() => rows.filter((r) => !closed(r)), [rows]);
+  const allSelected = selectable.length > 0 && selectable.every((r) => selected.has(r.id));
   const opts = (codes: string[]) => codes.map((s) => <option key={s} value={s}>{t(statusLabel(s))}</option>);
 
   return (
@@ -226,8 +228,8 @@ export function DeliveryDetail({ id, onClose, onChanged }: { id: string | null; 
           {d.cancellation?.status === "REQUESTED" && (
             <div className="flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 p-3 text-sm">
               <span className="flex-1">{t("Customer asked to skip this delivery")}: {d.cancellation.reason}</span>
-              <button className="btn-danger btn-sm" onClick={async () => { await post(`/admin/deliveries/${d.id}/cancellation`, { approve: true }); toast.success("Delivery skipped"); refresh(); }}>{t("Yes, skip it")}</button>
-              <button className="btn-secondary btn-sm" onClick={async () => { await post(`/admin/deliveries/${d.id}/cancellation`, { approve: false }); refresh(); }}>{t("No, deliver it")}</button>
+              <button className="btn-danger btn-sm" onClick={async () => { try { await post(`/admin/deliveries/${d.id}/cancellation`, { approve: true }); toast.success("Delivery skipped"); } catch (e) { toast.error(parseError(e).message); } refresh(); }}>{t("Yes, skip it")}</button>
+              <button className="btn-secondary btn-sm" onClick={async () => { try { await post(`/admin/deliveries/${d.id}/cancellation`, { approve: false }); } catch (e) { toast.error(parseError(e).message); } refresh(); }}>{t("No, deliver it")}</button>
             </div>
           )}
           <div>

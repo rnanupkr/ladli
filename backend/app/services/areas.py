@@ -70,7 +70,7 @@ def update_area(area_id, data, admin):
     area = db().areas.find_one({"_id": oid(area_id, "Area")})
     if not area:
         raise not_found("Area")
-    changes = {k: v for k, v in data.model_dump(exclude_unset=True).items() if k != "prices"}
+    changes = {k: v for k, v in data.model_dump(exclude_unset=True).items() if k != "prices" and v is not None}
     if "name" in changes and _name_taken(changes["name"], area["_id"]):
         raise ApiError("AREA_EXISTS", "An area with this name already exists", 409)
     _check_products(data.prices)

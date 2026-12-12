@@ -13,7 +13,8 @@ const LINKS: Record<string, string> = {
   DELIVERY_REJECTED: "/admin/assignment",
   CANCELLATION_REQUEST: "/admin/orders",
   SUBSCRIPTION_CANCELLATION_REQUEST: "/admin/subscriptions",
-  DELIVERY_CANCELLATION_REQUEST: "/admin/subscriptions",
+  DELIVERY_CANCELLATION_REQUEST: "/admin/future",
+  DELIVERIES_RELEASED: "/admin/assignment",
 };
 
 export default function NotificationBell({ role }: { role: "admin" | "employee" }) {
@@ -40,13 +41,21 @@ export default function NotificationBell({ role }: { role: "admin" | "employee" 
   async function openPanel() {
     setOpen(true);
     setItems(null);
-    const r = await get("/notifications", { per_page: 30 });
-    setItems(r.data);
+    try {
+      const r = await get("/notifications", { per_page: 30 });
+      setItems(r.data);
+    } catch {
+      setItems([]);
+    }
   }
   async function markAll() {
-    await post("/notifications/read-all");
-    setUnread(0);
-    setItems((s) => (s || []).map((n) => ({ ...n, read: true })));
+    try {
+      await post("/notifications/read-all");
+      setUnread(0);
+      setItems((s) => (s || []).map((n) => ({ ...n, read: true })));
+    } catch {
+      poll();
+    }
   }
 
   return (
@@ -65,7 +74,7 @@ export default function NotificationBell({ role }: { role: "admin" | "employee" 
             <div className="mb-3 flex justify-end"><button className="btn-secondary btn-sm" onClick={markAll}>{t("Mark all read")}</button></div>
             <ul className="divide-y divide-slate-100">
               {items.map((n) => {
-                const to = role === "admin" ? LINKS[n.kind] : n.kind === "ASSIGNED" ? "/employee/deliveries" : undefined;
+                const to = role === "admin" ? LINKS[n.kind] : ["ASSIGNED", "RESCHEDULED"].includes(n.kind) ? "/employee/deliveries" : undefined;
                 const body = (
                   <div className={`py-3 ${n.read ? "opacity-60" : ""}`}>
                     <p className="text-sm font-semibold text-slate-800">{!n.read && <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-brand-600" />}{t(n.title)}</p>

@@ -30,7 +30,7 @@ def delivery_query(args=None, default_today=True):
         q["delivery_date"] = rng
     elif a.get("date"):
         q["delivery_date"] = parse_date(a["date"]).isoformat()
-    elif default_today:
+    elif default_today and a.get("all") != "1":
         q["delivery_date"] = today_local(settings["timezone"]).isoformat()
     if a.get("customer"):
         q["customer.name"] = regex_contains(a["customer"])
@@ -199,7 +199,8 @@ def update_employee(emp_id, data, admin):
     emp = db().employees.find_one({"_id": oid(emp_id, "Employee")})
     if not emp:
         raise not_found("Employee")
-    changes = data.model_dump(exclude_unset=True)
+    changes = {k: v for k, v in data.model_dump(exclude_unset=True).items()
+               if v is not None or k not in ("full_name", "employment_status")}
     if not changes:
         raise ApiError("NO_CHANGES", "Nothing to update", 400)
     if "mobile" in changes and changes["mobile"]:
@@ -245,9 +246,14 @@ def set_employee_active(emp_id, active, admin, sync_status=True):
         updates["employment_status"] = "ACTIVE" if active else "INACTIVE"
     db().employees.update_one({"_id": emp["_id"]}, {"$set": updates})
     db().users.update_one({"_id": emp["user_id"]}, {"$set": {"active": active}})
+    released = []
     if not active:
         revoke_all_refresh_tokens(emp["user_id"])
-    audit(admin, "EMPLOYEE_ACTIVATED" if active else "EMPLOYEE_DEACTIVATED", "employee", emp["_id"])
+        from .deliveries import release_employee_deliveries
+
+        released = release_employee_deliveries(emp)
+    audit(admin, "EMPLOYEE_ACTIVATED" if active else "EMPLOYEE_DEACTIVATED", "employee", emp["_id"],
+          {"deliveries_released": released} if released else None)
     return employee_view(db().employees.find_one({"_id": emp["_id"]}))
 
 

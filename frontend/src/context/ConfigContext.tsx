@@ -1,4 +1,5 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
+import { useT } from "../i18n";
 import { get } from "../services/api";
 
 export interface PublicSettings {
@@ -82,7 +83,7 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
         const [c, p, a] = await Promise.all([
           get("/settings"),
           get<Product[]>("/products"),
-          get<Area[]>("/areas").catch(() => ({ data: [] as Area[] })),
+          get<Area[]>("/areas"),
         ]);
         if (!alive) return;
         setSettings({ ...defaults, ...c.data });
@@ -90,7 +91,7 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
         setAreas(a.data || []);
         setError(null);
       } catch (e: any) {
-        if (alive) setError("Could not load business information. Please refresh the page.");
+        if (alive) setError("Could not load business information. Please try again.");
       } finally {
         if (alive) setReady(true);
       }
@@ -100,6 +101,22 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
     };
   }, [tick]);
 
-  return <Ctx.Provider value={{ settings, products, areas, ready, error, reload: () => setTick((t) => t + 1) }}>{children}</Ctx.Provider>;
+  const reload = () => setTick((t) => t + 1);
+  return (
+    <Ctx.Provider value={{ settings, products, areas, ready, error, reload }}>
+      {error && <ConfigErrorBar message={error} onRetry={reload} />}
+      {children}
+    </Ctx.Provider>
+  );
+}
+
+function ConfigErrorBar({ message, onRetry }: { message: string; onRetry: () => void }) {
+  const { t } = useT();
+  return (
+    <div role="alert" className="sticky top-0 z-[60] flex flex-wrap items-center justify-center gap-3 bg-rose-600 px-4 py-2 text-sm font-medium text-white">
+      <span>{t(message)}</span>
+      <button className="rounded-lg bg-white px-3 py-1 font-semibold text-rose-700" onClick={onRetry}>{t("Retry")}</button>
+    </div>
+  );
 }
 export const useConfig = () => useContext(Ctx);

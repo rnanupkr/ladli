@@ -16,7 +16,7 @@ export default function Track() {
   const { token, ref } = useParams();
   if (ref) return <TrackByNumber orderRef={ref} />;
   if (!token) return <TrackForm />;
-  return <TrackOrder token={token} />;
+  return <TrackOrder key={token} token={token} />;
 }
 
 /** The private link has 20 or more letters/digits; order numbers are shorter. */

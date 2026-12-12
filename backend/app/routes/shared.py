@@ -5,7 +5,7 @@ from ..db import db
 from ..middleware.auth import roles_required
 from ..services import areas as area_svc, catalog, reports as report_svc
 from ..services.core import public_settings
-from ..utils.http import ok, oid, not_found, paginate
+from ..utils.http import ApiError, ok, oid, not_found, paginate
 from ..utils.timeutils import utcnow
 
 bp = Blueprint("shared", __name__, url_prefix="/api")
@@ -54,8 +54,7 @@ def admin_report(name):
 @bp.get("/reports/employee/my-deliveries")
 @roles_required("employee")
 def employee_report():
-    emp = db().employees.find_one({"user_id": g.user["_id"]})
-    return _respond(report_svc.run_employee_report(emp, request.args), "my_deliveries")
+    return _respond(report_svc.run_employee_report(_employee(), request.args), "my_deliveries")
 
 
 @bp.get("/reports/customer/my-orders")
@@ -67,10 +66,17 @@ def customer_report():
 
 # ------------------------------------------------------------ notifications
 
+def _employee():
+    emp = db().employees.find_one({"user_id": g.user["_id"]})
+    if not emp:
+        raise ApiError("FORBIDDEN", "Employee profile not found", 403)
+    return emp
+
+
 def _scope():
     if g.user["role"] == "admin":
         return {"recipient_role": "admin"}
-    return {"recipient_role": "employee", "recipient_id": db().employees.find_one({"user_id": g.user["_id"]})["_id"]}
+    return {"recipient_role": "employee", "recipient_id": _employee()["_id"]}
 
 
 @bp.get("/notifications")

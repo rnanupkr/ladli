@@ -12,7 +12,7 @@ from ..utils.http import ApiError, not_found, oid
 from ..utils.timeutils import utcnow
 from . import deliveries as delivery_svc
 from . import payments as payment_svc
-from .core import audit, get_settings, make_reference, notify_admins, whatsapp_link
+from .core import audit, get_settings, make_reference, notify, notify_admins, whatsapp_link
 from .areas import resolve_area
 from .pricing import price_items
 from .scheduling import admin_slot, validate_customer_slot
@@ -287,7 +287,8 @@ def reject_order(order_id, admin, reason):
     updated = db().orders.find_one_and_update(
         {"_id": order["_id"], "status": "PENDING_APPROVAL"},
         {"$set": {"status": "REJECTED", "rejection_reason": reason, "rejected_at": now,
-                  "rejected_by": admin["_id"], "delivery_status": "CANCELLED", "updated_at": now}},
+                  "rejected_by": admin["_id"], "delivery_status": "CANCELLED",
+                  "refund_due": order["payment_status"] == "VERIFIED", "updated_at": now}},
         return_document=ReturnDocument.AFTER,
     )
     if not updated:
@@ -308,6 +309,9 @@ def update_schedule(order_id, admin, d_date, d_time):
     delivery = db().deliveries.find_one({"order_id": order["_id"]})
     if delivery:
         delivery_svc.update_schedule(delivery, delivery_at, date_s, time_s)
+        if delivery.get("employee_id") and delivery["delivery_status"] in ("ASSIGNED", "ACCEPTED"):
+            notify("employee", "Delivery time changed", f"{order['order_ref']} is now on {date_s} {time_s}",
+                   recipient_id=delivery["employee_id"], kind="RESCHEDULED", data={"delivery_id": str(delivery["_id"])})
     audit(admin, "ORDER_SCHEDULE_CHANGED", "order", order["_id"],
           {"from": f"{order['delivery_date']} {order['delivery_time']}", "to": f"{date_s} {time_s}"})
     return get_order(order_id)
@@ -391,10 +395,10 @@ def resolve_cancellation(order_id, admin, approve, note=None):
     if cancellation.get("status") != "REQUESTED":
         raise ApiError("INVALID_STATE", "There is no pending cancellation request", 409)
     if approve:
+        # Saved together with the cancellation itself, so a failed cancel leaves the request untouched.
         cancellation.update({"resolved_by": admin["_id"], "resolved_at": utcnow(), "resolution_note": note})
-        db().orders.update_one({"_id": order["_id"]}, {"$set": {"cancellation": cancellation}})
-        order = get_order(order_id)
-        return cancel_order(order, admin, cancellation.get("reason") or "Cancellation approved", "CUSTOMER_REQUEST")
+        return cancel_order({**order, "cancellation": cancellation}, admin,
+                            cancellation.get("reason") or "Cancellation approved", "CUSTOMER_REQUEST")
     cancellation.update({"status": "REJECTED", "resolved_by": admin["_id"], "resolved_at": utcnow(),
                          "resolution_note": note})
     db().orders.update_one({"_id": order["_id"]}, {"$set": {"cancellation": cancellation, "updated_at": utcnow()}})

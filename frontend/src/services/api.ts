@@ -2,6 +2,7 @@ import axios, { AxiosError, AxiosRequestConfig } from "axios";
 
 let accessToken: string | null = null;
 let onAuthLost: (() => void) | null = null;
+let onSession: ((user: any) => void) | null = null;
 
 export function setAccessToken(token: string | null) {
   accessToken = token;
@@ -12,6 +13,10 @@ export function getAccessToken() {
 export function setAuthLostHandler(fn: () => void) {
   onAuthLost = fn;
 }
+/** Called with the account of every refreshed session (it may differ if another tab logged in as someone else). */
+export function setSessionHandler(fn: (user: any) => void) {
+  onSession = fn;
+}
 
 export const http = axios.create({ baseURL: "/api", withCredentials: true, timeout: 30000 });
 
@@ -20,35 +25,50 @@ http.interceptors.request.use((config) => {
   return config;
 });
 
-let refreshing: Promise<string | null> | null = null;
+let refreshing: Promise<any> | null = null;
 
-export async function refreshSession(): Promise<string | null> {
+/** Resolves to the new session, or null when the server says it is gone (401/403).
+ *  Rejects on network errors, rate limits and server errors: the user is still signed in then. */
+export async function refreshSession(): Promise<any> {
   if (!refreshing) {
     refreshing = axios
       .post("/api/auth/refresh", {}, { withCredentials: true, headers: { "X-Requested-With": "XMLHttpRequest" } })
       .then((r) => {
         accessToken = r.data.data.access_token;
-        return r.data.data as any;
+        onSession?.(r.data.data.user);
+        return r.data.data;
       })
-      .catch(() => {
-        accessToken = null;
-        return null;
+      .catch((e: AxiosError) => {
+        const status = e.response?.status;
+        if (status === 401 || status === 403) {
+          accessToken = null;
+          return null;
+        }
+        throw e;
       })
       .finally(() => {
         setTimeout(() => (refreshing = null), 0);
-      }) as any;
+      });
   }
-  return refreshing as any;
+  return refreshing;
 }
+
+// These work without a session, so a 401 from them is a real answer, not an expired token.
+const NO_REFRESH = ["/auth/staff/login", "/auth/customer/", "/auth/refresh", "/auth/logout"];
 
 http.interceptors.response.use(
   (r) => r,
   async (error: AxiosError<any>) => {
     const original: any = error.config;
     const url = original?.url || "";
-    if (error.response?.status === 401 && !original?._retry && !url.startsWith("/auth/") && accessToken) {
+    if (error.response?.status === 401 && !original?._retry && !NO_REFRESH.some((p) => url.startsWith(p)) && accessToken) {
       original._retry = true;
-      const session: any = await refreshSession();
+      let session: any;
+      try {
+        session = await refreshSession();
+      } catch {
+        return Promise.reject(error);
+      }
       if (session?.access_token) {
         original.headers.Authorization = `Bearer ${session.access_token}`;
         return http(original);
@@ -107,7 +127,17 @@ export async function fetchBlobUrl(url: string): Promise<string> {
 }
 
 export async function downloadCsv(url: string, params: Record<string, any>, filename: string) {
-  const r = await http.get(url, { params: { ...params, format: "csv" }, responseType: "blob" });
+  let r;
+  try {
+    r = await http.get(url, { params: { ...params, format: "csv" }, responseType: "blob" });
+  } catch (e: any) {
+    // The error body arrives as a Blob here; turn it back into JSON so parseError can read the message.
+    const body = e?.response?.data;
+    if (body instanceof Blob) {
+      try { e.response.data = JSON.parse(await body.text()); } catch { /* not JSON: keep the generic message */ }
+    }
+    throw e;
+  }
   const href = URL.createObjectURL(r.data);
   const a = document.createElement("a");
   a.href = href;

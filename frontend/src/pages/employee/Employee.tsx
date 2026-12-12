@@ -44,7 +44,7 @@ export function DeliveryCard({ d, onChanged, detail }: { d: any; onChanged: () =
       <div>
         <p className="text-xl font-bold text-slate-900">{d.customer.name}</p>
         <p className="mt-1 text-lg leading-snug text-slate-800">{[a.house_no, a.building, a.colony].filter(Boolean).join(", ") || fmtAddress(d.address_text)}</p>
-        {(a.floor || a.landmark) && <p className="text-base text-slate-600">{a.floor && t("Floor {f}", { f: a.floor })}{a.floor && a.landmark && " - "}{a.landmark && t("Near {place}", { place: a.landmark })}</p>}
+        {(a.floor || a.landmark) && <p className="text-base text-slate-600">{a.floor && (a.floor === "Ground" ? t("Ground floor") : t("Floor {f}", { f: a.floor }))}{a.floor && a.landmark && " - "}{a.landmark && t("Near {place}", { place: a.landmark })}</p>}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-lg bg-aqua-100 px-3 py-1.5 text-xl font-extrabold text-aqua-800">{t("{n} cans", { n: d.total_cans })}</span>
@@ -75,7 +75,7 @@ export function DeliveryCard({ d, onChanged, detail }: { d: any; onChanged: () =
       {d.delivery_status === "DELIVERED" && <p className="text-base font-semibold text-emerald-700">{t("Delivered at {when}", { when: fmtDateTime(d.delivered_at) })}</p>}
       {detail && d.accepted_at && <p className="text-sm text-slate-500">{t("You took it at {when}", { when: fmtDateTime(d.accepted_at) })}</p>}
       <div className="flex justify-end"><Link to={`/employee/deliveries/${d.id}`} className="tap px-1 text-sm text-slate-500">{d.display_ref}</Link></div>
-      <ReasonDialog open={reject} onClose={() => setReject(false)} title={t("Cannot deliver?")} confirmLabel="Reject delivery" danger label="Reason (required)" onSubmit={async (reason) => { await post(`/employee/deliveries/${d.id}/reject`, { reason }); toast.success("Sent. The owner will give it to someone else."); onChanged(); }}>
+      <ReasonDialog open={reject} onClose={() => setReject(false)} title={t("Cannot deliver?")} confirmLabel="Reject delivery" danger label="Reason (required)" onSubmit={async (reason) => { await post(`/employee/deliveries/${d.id}/reject`, { reason }); toast.success("Sent. The owner will give it to someone else."); if (detail) nav("/employee/deliveries", { replace: true }); else onChanged(); }}>
         <p className="text-base text-slate-700">{t("Write why you cannot go. The owner will give this delivery to someone else.")}</p>
       </ReasonDialog>
       <Modal open={complete} onClose={() => setComplete(false)} title="Delivered?">
@@ -122,13 +122,15 @@ export function EmployeeDashboard() {
 export function MyDeliveries() {
   const { t } = useT();
   const [date, setDate] = useState("");
-  const { data, meta, loading, error, reload } = useFetch<any[]>(() => get("/employee/deliveries", { date }), [date]);
+  const [page, setPage] = useState(1);
+  const { data, meta, loading, error, reload } = useFetch<any[]>(() => get("/employee/deliveries", { date, page }), [date, page]);
   return (
     <div className="space-y-4">
       <PageHeader title="My deliveries" subtitle="Deliveries you still have to do." />
-      <div className="card flex items-end gap-3 p-3"><label className="flex-1"><span className="label">{t("Date")}</span><input type="date" className="input" value={date} onChange={(e) => setDate(e.target.value)} /></label>{date && <button className="btn-secondary" onClick={() => setDate("")}>{t("All days")}</button>}</div>
+      <div className="card flex items-end gap-3 p-3"><label className="flex-1"><span className="label">{t("Date")}</span><input type="date" className="input" value={date} onChange={(e) => { setDate(e.target.value); setPage(1); }} /></label>{date && <button className="btn-secondary" onClick={() => { setDate(""); setPage(1); }}>{t("All days")}</button>}</div>
       {error ? <ErrorBox message={error} onRetry={reload} /> : loading && !data ? <Spinner /> : !data?.length ? <div className="card"><EmptyState title="No deliveries left" /></div> : <div className="space-y-3">{data.map((d) => <DeliveryCard key={d.id} d={d} onChanged={reload} />)}</div>}
       {meta && <p className="text-sm text-slate-500">{t("{n} left", { n: meta.total })}</p>}
+      {meta && meta.pages > 1 && <Pagination meta={meta} onPage={setPage} />}
     </div>
   );
 }
@@ -179,7 +181,8 @@ export function CompletedDeliveries() {
 
 export function RejectedAssignments() {
   const { t } = useT();
-  const { data, loading, error, reload } = useFetch<any[]>(() => get("/employee/rejected"), []);
+  const [page, setPage] = useState(1);
+  const { data, meta, loading, error, reload } = useFetch<any[]>(() => get("/employee/rejected", { page }), [page]);
   return (
     <div className="space-y-4">
       <PageHeader title="Deliveries I refused" />
@@ -193,6 +196,7 @@ export function RejectedAssignments() {
           </div>
         ))}</div>
       )}
+      <Pagination meta={meta} onPage={setPage} />
     </div>
   );
 }
@@ -284,9 +288,17 @@ const pwSchema = z.object({ current_password: z.string().min(1, "Enter your curr
 export function ChangePassword() {
   const { t } = useT();
   const toast = useToast();
+  const { completeSession } = useAuth();
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<any>({ resolver: zodResolver(pwSchema) as any });
+  async function save(v: any) {
+    try {
+      const r = await post("/auth/change-password", { current_password: v.current_password, new_password: v.new_password });
+      if (r.data?.access_token) completeSession(r.data);
+      toast.success("Password changed"); reset();
+    } catch (e) { toast.error(parseError(e).message); }
+  }
   return (
-    <form className="card space-y-3 p-4 sm:p-5" noValidate onSubmit={handleSubmit(async (v: any) => { try { await post("/auth/change-password", { current_password: v.current_password, new_password: v.new_password }); toast.success("Password changed"); reset(); } catch (e) { toast.error(parseError(e).message); } })}>
+    <form className="card space-y-3 p-4 sm:p-5" noValidate onSubmit={handleSubmit(save)}>
       <h2 className="font-semibold">{t("Change password")}</h2>
       <Field label="Old password" error={errors.current_password?.message as string}><input type="password" autoComplete="current-password" className="input" {...register("current_password")} /></Field>
       <Field label="New password" hint="At least 4 letters or numbers. Do not tell anyone." error={errors.new_password?.message as string}><input type="password" autoComplete="new-password" className="input" {...register("new_password")} /></Field>

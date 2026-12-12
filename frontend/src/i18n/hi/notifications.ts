@@ -9,6 +9,8 @@ export const notifications: Record<string, string> = {
   "New delivery assigned": "आपको नई डिलीवरी मिली",
   "Delivery rejected by employee": "डिलीवरी वाले ने डिलीवरी मना की",
   "Delivery cancelled": "डिलीवरी रद्द हो गई",
+  "Deliveries back in the queue": "डिलीवरी फिर से बाँटनी हैं",
+  "Delivery time changed": "डिलीवरी का समय बदला",
 };
 
 export const notificationPatterns: [RegExp, string][] = [
@@ -18,4 +20,6 @@ export const notificationPatterns: [RegExp, string][] = [
   [/^(\S+) - (\d+) cans on (\S+) (\S+)$/, "$1 - $2 कैन, $3 $4"],
   [/^(.+) rejected (\S+): (.+)$/, "$1 ने $2 मना किया: $3"],
   [/^(\S+) has been cancelled$/, "$1 रद्द हो गया"],
+  [/^(.+) was switched off: (\d+) open deliveries need a new delivery person$/, "$1 को बंद किया गया: $2 डिलीवरी किसी और को दें"],
+  [/^(\S+) is now on (\S+) (\S+)$/, "$1 अब $2 $3 को है"],
 ];

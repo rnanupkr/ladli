@@ -22,6 +22,7 @@ from ..validators.schemas import normalize_mobile
 from .core import audit
 
 PASSWORD_METHOD = "scrypt"
+REUSE_GRACE_SECONDS = 30
 # Constant-time dummy hash so unknown identifiers cost the same as wrong passwords.
 _DUMMY_HASH = generate_password_hash("not-a-real-password", method=PASSWORD_METHOD)
 
@@ -68,7 +69,8 @@ def ensure_username_available(username, exclude_user_id=None):
 
 def change_password(user, current, new):
     if not check_password_hash(user.get("password_hash", _DUMMY_HASH), current):
-        raise ApiError("INVALID_CREDENTIALS", "Current password is incorrect", 401)
+        # Not 401: the session itself is fine, and a 401 would make the app try to refresh it.
+        raise ApiError("INVALID_CREDENTIALS", "Current password is incorrect", 400)
     db().users.update_one({"_id": user["_id"]}, {"$set": {"password_hash": hash_password(new)}})
     revoke_all_refresh_tokens(user["_id"])
     audit(user, "PASSWORD_CHANGED", "user", user["_id"])
@@ -108,9 +110,16 @@ def rotate_refresh_token(raw):
     )
     if not rec:
         stale = db().refresh_tokens.find_one({"token_hash": _hash(raw)})
-        if stale and stale.get("revoked"):
-            db().refresh_tokens.update_many({"family": stale["family"]}, {"$set": {"revoked": True}})
-        raise ApiError("UNAUTHENTICATED", "Session expired. Please sign in again.", 401)
+        # Two tabs (or a lost reply) can send the same token twice within seconds.  While its successor is
+        # still live, that is not theft: hand out another pair in the same family instead of logging out.
+        just_rotated = stale and stale.get("rotated_at") and db().refresh_tokens.find_one(
+            {"token_hash": stale["token_hash"], "rotated_at": {"$gt": utcnow() - timedelta(seconds=REUSE_GRACE_SECONDS)}})
+        if just_rotated and db().refresh_tokens.find_one({"family": stale["family"], "revoked": False, "expires_at": {"$gt": utcnow()}}):
+            rec = stale
+        else:
+            if stale and stale.get("revoked"):
+                db().refresh_tokens.update_many({"family": stale["family"]}, {"$set": {"revoked": True}})
+            raise ApiError("UNAUTHENTICATED", "Session expired. Please sign in again.", 401)
     user = db().users.find_one({"_id": rec["user_id"]})
     if not user or not user.get("active", True):
         raise ApiError("UNAUTHENTICATED", "Session expired. Please sign in again.", 401)

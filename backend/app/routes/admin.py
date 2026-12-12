@@ -64,7 +64,11 @@ def assign():
 def cancel_delivery(delivery_id):
     data = parse_body(ReasonIn)
     d = delivery_svc.get_delivery(delivery_id)
-    delivery_svc.cancel_delivery(d, data.reason, g.user, "ADMIN")
+    if d.get("order_id"):
+        # A one-time order has exactly one delivery: cancelling it cancels the order too (keeps both in step).
+        order_svc.cancel_order(order_svc.get_order(d["order_id"]), g.user, data.reason, "ADMIN_DIRECT")
+    else:
+        delivery_svc.cancel_delivery(d, data.reason, g.user, "ADMIN")
     from ..services.core import audit
 
     audit(g.user, "DELIVERY_CANCELLED", "delivery", d["_id"], {"reason": data.reason, "ref": d["display_ref"]})
@@ -188,7 +192,7 @@ def cancellation_requests():
         rows.append({"kind": "DELIVERY", "id": d["_id"], "reference": d["display_ref"], "customer": d["customer"]["name"],
                      "mobile": d["customer"]["mobile"], "reason": d["cancellation"].get("reason"),
                      "requested_at": d["cancellation"].get("requested_at"), "amount": d["total_amount"]})
-    rows.sort(key=lambda r: r["requested_at"] or 0)
+    rows.sort(key=lambda r: (r["requested_at"] is None, r["requested_at"] or 0))
     return ok(rows)
 
 

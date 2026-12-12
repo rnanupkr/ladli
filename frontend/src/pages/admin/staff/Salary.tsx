@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { AlertTriangle, CheckCircle2, Download, Eye, IndianRupee, Undo2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DoubleConfirm } from "../../../components/DoubleConfirm";
 import { useToast } from "../../../components/Toast";
 import { EmptyState, ErrorBox, Field, KeyValue, Modal, PageHeader, Spinner, StatCard } from "../../../components/ui";
@@ -25,10 +25,11 @@ function PayDialog({ row, month, onClose, onDone }: { row: any | null; month: st
   const [reference, setReference] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  useEffect(() => { if (row) { setMode("CASH"); setReference(""); setNote(""); } }, [row?.employee_id, month]); // eslint-disable-line
   async function pay() {
     setBusy(true);
     try {
-      await post("/admin/salary/pay", { employee_id: row.employee_id, month, mode, amount: row.payable, reference: reference || null, note: note || null });
+      await post("/admin/salary/pay", { employee_id: row.employee_id, month, mode, amount: row.payable, reference: mode !== "CASH" ? reference.trim() || null : null, note: note.trim() || null });
       toast.success("Salary marked as paid"); onDone(); onClose();
     } catch (e) {
       const er = parseError(e);
@@ -101,6 +102,7 @@ function UndoPayment({ row, onClose, onDone }: { row: any | null; onClose: () =>
   return (
     <DoubleConfirm open={!!row} onClose={() => { onClose(); setReason(""); }} title="Remove this salary payment?" yesLabel="Yes, remove it"
       intro="Use this only if the payment was written by mistake." last="Last check: the payment record will be removed and this month will show as not paid."
+      check={() => (reason.trim().length < 3 ? "Write the reason (at least 3 letters)" : null)}
       onConfirmed={async () => {
         if (reason.trim().length < 3) throw new Error("Write the reason (at least 3 letters)");
         await post(`/admin/salary/payments/${row.payment.id}/remove`, { reason: reason.trim(), confirm_past_1: true, confirm_past_2: true });
