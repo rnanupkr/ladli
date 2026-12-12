@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { BarChart3, CalendarClock, ClipboardCheck, CreditCard, Droplets, LayoutDashboard, LucideIcon, Repeat, Settings, ShoppingBag, Truck, User, UserCheck, Users, Zap } from "lucide-react";
+import { BarChart3, CalendarCheck, CalendarClock, ClipboardCheck, IndianRupee, CreditCard, Droplets, LayoutDashboard, LucideIcon, Repeat, Settings, ShoppingBag, Truck, User, UserCheck, Users, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
 import { ErrorBox } from "../../components/ui";
 import { useAuth } from "../../context/AuthContext";
@@ -58,6 +58,8 @@ export default function AdminHome() {
     { to: "/admin/future", label: "Upcoming deliveries", icon: CalendarClock },
     { to: "/admin/customers", label: "Customers", icon: User },
     { to: "/admin/employees", label: "Delivery staff", icon: Users },
+    { to: "/admin/attendance", label: "Staff attendance", icon: CalendarCheck, note: t("Mark who came today") },
+    { to: "/admin/salary", label: "Staff salary", icon: IndianRupee, note: t("Who to pay, how much") },
     { to: "/admin/products", label: "Water and prices", icon: Droplets },
     { to: "/admin/reports", label: "Accounts", icon: BarChart3 },
     { to: "/admin/settings", label: "Settings", icon: Settings },

@@ -313,6 +313,9 @@ class EmployeeCreateIn(Base):
     capacity: Optional[int] = Field(default=None, ge=1, le=500)
     address: Optional[str] = Field(default=None, max_length=300)
     joining_date: Optional[date] = None
+    # Only the admin ever sees these two (Employee Management).  Never part of any delivery or assignment screen.
+    monthly_salary: Optional[float] = Field(default=None, ge=0, le=10_000_000)
+    leaving_date: Optional[date] = None
     employment_status: Literal["ACTIVE", "ON_LEAVE", "INACTIVE"] = "ACTIVE"
 
 
@@ -326,6 +329,8 @@ class EmployeeUpdateIn(Base):
     capacity: Optional[int] = Field(default=None, ge=1, le=500)
     address: Optional[str] = Field(default=None, max_length=300)
     joining_date: Optional[date] = None
+    monthly_salary: Optional[float] = Field(default=None, ge=0, le=10_000_000)
+    leaving_date: Optional[date] = None
     employment_status: Optional[Literal["ACTIVE", "ON_LEAVE", "INACTIVE"]] = None
 
 
@@ -498,3 +503,90 @@ class SlotSuggestIn(Base):
     delivery_date: date
     delivery_time: TimeStr
     cans: int = Field(ge=1, le=2000)
+
+
+# ------------------------------------------------- staff attendance, leave, holidays, salary (admin only)
+
+MONTH_RE = r"^\d{4}-(0[1-9]|1[0-2])$"
+
+
+class AttendanceEntryIn(Base):
+    employee_id: ObjId
+    status: Literal["PRESENT", "HALF_DAY", "ABSENT"]
+    arrival_time: Optional[TimeStr] = None
+    note: Optional[str] = Field(default=None, max_length=200)
+
+    @field_validator("arrival_time", "note", mode="before")
+    @classmethod
+    def blank_is_none(cls, v):
+        return None if isinstance(v, str) and not v.strip() else v
+
+
+class AttendanceDayIn(Base):
+    day: date
+    entries: List[AttendanceEntryIn] = Field(min_length=1, max_length=300)
+    # A past day is only written when the admin has confirmed twice.
+    confirm_past_1: bool = False
+    confirm_past_2: bool = False
+
+
+class LeaveIn(Base):
+    employee_id: ObjId
+    from_date: date
+    to_date: Optional[date] = None
+    reason: str = Field(min_length=3, max_length=300)
+    confirm_past_1: bool = False
+    confirm_past_2: bool = False
+
+    @field_validator("reason", mode="before")
+    @classmethod
+    def clean_reason(cls, v):
+        return _clean(v) if isinstance(v, str) else v
+
+
+class LeaveCancelIn(Base):
+    confirm_past_1: bool = False
+    confirm_past_2: bool = False
+
+
+class HolidayIn(Base):
+    holiday_date: date
+    name: str = Field(min_length=2, max_length=80)
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def clean_name(cls, v):
+        return _clean(v) if isinstance(v, str) else v
+
+
+class HrSettingsIn(Base):
+    weekly_off_days: Optional[List[int]] = Field(default=None, max_length=7)
+    grace_minutes: Optional[int] = Field(default=None, ge=0, le=240)
+    salary_start_month: Optional[str] = Field(default=None, pattern=MONTH_RE)
+
+    @field_validator("weekly_off_days")
+    @classmethod
+    def days(cls, v):
+        if v is not None and any(d < 0 or d > 6 for d in v):
+            raise ValueError("Days must be 0 (Monday) to 6 (Sunday)")
+        return v
+
+
+class SalaryPayIn(Base):
+    employee_id: ObjId
+    month: str = Field(pattern=MONTH_RE)
+    mode: Literal["CASH", "UPI", "BANK", "OTHER"]
+    amount: float = Field(ge=0)        # the amount the admin saw on the screen; the server checks it is still the same
+    reference: Optional[str] = Field(default=None, max_length=60)
+    note: Optional[str] = Field(default=None, max_length=300)
+
+    @field_validator("reference", "note", mode="before")
+    @classmethod
+    def blank_is_none(cls, v):
+        return None if isinstance(v, str) and not v.strip() else v
+
+
+class SalaryVoidIn(Base):
+    reason: str = Field(min_length=3, max_length=300)
+    confirm_past_1: bool = False
+    confirm_past_2: bool = False

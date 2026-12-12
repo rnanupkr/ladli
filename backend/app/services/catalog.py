@@ -4,7 +4,7 @@ import uuid
 from io import BytesIO
 
 from bson import ObjectId
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 from ..db import db
 from ..utils.http import ApiError, not_found, oid
@@ -120,6 +120,9 @@ def save_image(file_storage, purpose, owner=None):
     if img.width * img.height > 40_000_000:
         raise ApiError("IMAGE_TOO_LARGE", "Image dimensions are too large", 400)
 
+    if purpose == "employee_photo":  # a phone photo can be many MB: keep a small, upright copy
+        img = ImageOps.exif_transpose(img)
+        img.thumbnail((640, 640))
     out = BytesIO()
     save_img = img
     if fmt == "JPEG" and img.mode not in ("RGB", "L"):

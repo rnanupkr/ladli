@@ -122,6 +122,8 @@ def list_employees():
         pat = regex_contains(a["q"])
         q["$or"] = [{"full_name": pat}, {"contact_number": pat}, {"employee_code": pat}]
     items, meta = paginate(db().employees, q, [("full_name", 1)], default_per_page=100)
+    if a.get("brief") == "1":  # for pickers and filters: just who they are, nothing private
+        return ok([admin_svc.employee_brief(e) for e in items], meta=meta)
     return ok([admin_svc.employee_view(e) for e in items], meta=meta)
 
 

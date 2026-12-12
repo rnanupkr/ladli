@@ -1,7 +1,7 @@
 def register_blueprints(app):
-    from . import admin, admin_manage, auth, customer, employee, public, shared
+    from . import admin, admin_hr, admin_manage, auth, customer, employee, public, shared
 
-    for module in (auth, public, customer, employee, admin, admin_manage, shared):
+    for module in (auth, public, customer, employee, admin, admin_manage, admin_hr, shared):
         app.register_blueprint(module.bp)
 
     @app.get("/api/health")

@@ -65,6 +65,30 @@ delivery_status PENDING | ASSIGNED | ACCEPTED | REJECTED | DELIVERED | CANCELLED
 employee_id, employee_name, assignment_id, last_rejection {employee_id, reason, at}, delivered_at
 ```
 
+## Staff attendance and salary
+### `attendance`
+```
+employee_id, date (YYYY-MM-DD), status PRESENT | HALF_DAY | ABSENT, arrival_time ("HH:MM"|null), late_minutes
+marked_by, marked_at, changed (true when edited after the day); unique (employee_id, date)
+```
+Days without a record are *derived*: a past working day without a record is paid as worked and flagged "not marked".
+### `leaves`
+`employee_id, from_date, to_date, reason, created_by, cancelled` - unpaid; shown against each day in reports.
+### `holidays`
+`date, name` - unique `date`. Paid, not counted as working days. Weekly off days live in `hr_settings`.
+### `hr_settings` (one document)
+`weekly_off_days [0-6], grace_minutes (60), salary_start_month`.
+### `salary_payments`
+```
+employee_id, month (YYYY-MM), amount, mode CASH | UPI | BANK | OTHER, reference, note, paid_by, paid_at
+snapshot {working_days, present, half_days, absent, deduction, base, ...}; unique (employee_id, month)
+```
+The unique index makes a second payment of the same month impossible even with two admins clicking together.
+### `employees` (added fields, admin-only)
+`monthly_salary`, `leaving_date`, `photo_file_id` (private upload, served only to admin). These are stripped from every list/detail response used outside employee management.
+
+Formula: `per_day = monthly_salary / working_days_in_month`; `payable = monthly_salary - per_day x (absent + 0.5 x half_days)`; days before joining / after leaving are not counted.
+
 ## Why deliveries are separate from orders and subscriptions
 A subscription is a *contract*; a delivery is an *event*. Giving every day its own document means each day can be
 assigned, rejected, delivered, paid or skipped independently - exactly what the business needs - while the

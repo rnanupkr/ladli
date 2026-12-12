@@ -138,11 +138,23 @@ def dashboard():
 
 # --------------------------------------------------------------- employees
 
+# Never part of the staff list used to give deliveries: only Employee Management (HR) endpoints show these.
+PRIVATE_EMPLOYEE_FIELDS = ("monthly_salary", "photo_file_id")
+
+
 def employee_view(emp):
+    emp = {k: v for k, v in emp.items() if k not in PRIVATE_EMPLOYEE_FIELDS}
     open_n = db().deliveries.count_documents({"employee_id": emp["_id"], "delivery_status": {"$in": ["ASSIGNED", "ACCEPTED"]}})
     # Everyone sees the shared contact number; the person's own mobile is only for the admin.
     contact = emp.get("contact_number") or get_settings().get("contact_number")
-    return {**emp, "open_assignments": open_n, "contact_number": contact}
+    from .attendance import days_with_us
+
+    return {**emp, "open_assignments": open_n, "contact_number": contact, "days_with_us": days_with_us(emp)}
+
+
+def employee_brief(emp):
+    """Who somebody is and what they drive: all a delivery screen or a filter needs."""
+    return {k: emp.get(k) for k in ("_id", "full_name", "employee_code", "vehicle", "capacity", "duty_start", "duty_end", "active", "employment_status")}
 
 
 def create_employee(data, admin):
@@ -166,6 +178,8 @@ def create_employee(data, admin):
                "contact_number": data.contact_number, "duty_start": data.duty_start, "duty_end": data.duty_end,
                "vehicle": data.vehicle, "capacity": data.capacity,
                "address": data.address, "joining_date": data.joining_date.isoformat() if data.joining_date else None,
+               "leaving_date": data.leaving_date.isoformat() if data.leaving_date else None,
+               "monthly_salary": money(data.monthly_salary) if data.monthly_salary is not None else None,
                "employment_status": data.employment_status, "active": data.employment_status != "INACTIVE",
                "created_at": now}
     emp_id = db().employees.insert_one(emp_doc).inserted_id
@@ -190,8 +204,14 @@ def update_employee(emp_id, data, admin):
         raise ApiError("NO_CHANGES", "Nothing to update", 400)
     if "mobile" in changes and changes["mobile"]:
         _check_staff_mobile(changes["mobile"], emp["user_id"])
-    if "joining_date" in changes and changes["joining_date"]:
-        changes["joining_date"] = changes["joining_date"].isoformat()
+    for key in ("joining_date", "leaving_date"):
+        if key in changes and changes[key]:
+            changes[key] = changes[key].isoformat()
+    if changes.get("monthly_salary") is not None:
+        changes["monthly_salary"] = money(changes["monthly_salary"])
+    start, left = changes.get("joining_date", emp.get("joining_date")), changes.get("leaving_date", emp.get("leaving_date"))
+    if start and left and left < start:
+        raise ApiError("VALIDATION_ERROR", "The last working day cannot be before the joining date", 422)
     db().employees.update_one({"_id": emp["_id"]}, {"$set": changes})
     user_changes, user_unset = {}, {}
     if "full_name" in changes:
@@ -211,6 +231,8 @@ def update_employee(emp_id, data, admin):
     if "employment_status" in changes:
         set_employee_active(emp["_id"], changes["employment_status"] != "INACTIVE", admin, sync_status=False)
     audit(admin, "EMPLOYEE_UPDATED", "employee", emp["_id"], {"fields": list(changes)})
+    if "monthly_salary" in changes and changes["monthly_salary"] != emp.get("monthly_salary"):
+        audit(admin, "SALARY_CHANGED", "employee", emp["_id"], {"from": emp.get("monthly_salary"), "to": changes["monthly_salary"]})
     return employee_view(db().employees.find_one({"_id": emp["_id"]}))
 
 

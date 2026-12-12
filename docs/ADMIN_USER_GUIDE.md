@@ -29,6 +29,16 @@ Approve a request (optionally changing the start date); daily deliveries are cre
 You can **edit** quantity/time/end date, **pause**/**resume**, or **cancel** ("from tomorrow" keeps today's delivery; "immediately" cancels all open ones).
 If the dashboard says the scheduler never ran, ask your technical contact to start the `laadli-scheduler` service; press *Generate deliveries now* meanwhile.
 
+## Staff attendance and salary (admin only)
+Open **Staff attendance** (also reachable from the Employees page). Salary and other private details are shown **only here**; delivery assignment screens never show them.
+* **Mark today**: one page lists everyone, all set to *Present* (anyone with a leave is set to *Absent*). Tap *Present / Half day / Absent*, or *Came at* to type the arrival time (it starts at the current time). The page says how many minutes late the person is and suggests *Full day* (up to 60 minutes late, configurable) or *Half day*; you choose. Press **Save attendance**.
+* **Change a past day**: pick the date, change, save. You are asked **twice** to confirm. Future days cannot be marked.
+* **Leaves**: write a leave in a few taps (person, from, to, reason). The reason appears on that day's attendance and in reports. Works for future leaves, past leaves and today's absentees. Leaves are unpaid.
+* **Days off**: choose weekly off days (default none: all 7 days work) and add holidays. Holidays and weekly offs are **paid** and are not counted as working days.
+* **Who came** shows who was present/half day/absent/on leave; and **One person** shows one person's month (days worked, leaves with reasons) or one particular day.
+* **Staff salary**: monthly salary / working days in the month = one day's pay; each absent day is deducted and each half day counts half. Days that nobody marked in a finished month are treated as worked, and the screen warns you. Salary can be paid only after the month has ended. Press **Mark paid**, choose *Cash / UPI / Bank / Other*, add a reference and confirm. A month cannot be paid twice (the system refuses a second payment). A wrong entry can be removed with a reason and two confirmations. Download CSV for records.
+* **Employee profile**: monthly salary, duty time, joining and last working day, days with the company, photo.
+
 ## Setup screens
 * **Employees**: add (mobile, employee code, initial password), edit, set *On leave/Inactive*, deactivate (blocks login at once), reset password. Open a name for workload, completed and rejected history.
 * **Customers**: registered and guest customers; see their orders, subscriptions, payments and outstanding balance; deactivate an account if needed.

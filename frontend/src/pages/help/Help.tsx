@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
-  BarChart3, CheckCircle2, ClipboardCheck, CreditCard, DoorOpen, Droplets, Home, IndianRupee, Languages, LogIn,
+  BarChart3, CalendarCheck, CheckCircle2, ClipboardCheck, CreditCard, DoorOpen, Droplets, Home, IndianRupee, Languages, LogIn,
   Map, MapPin, MessageCircle, Package, Phone, Repeat, Settings, ShoppingBag, Truck, User, UserCheck, UserPlus, Users, XCircle, ChevronDown, Zap,
 } from "lucide-react";
 import { PageHeader } from "../../components/ui";
@@ -291,6 +291,30 @@ function useAdminTopics(): TopicData[] {
         t("Customers see the owner's number, not the delivery person's own number."),
         t("You can change the details or give a new password."),
         t("To stop a person from logging in, turn the login off."),
+      ],
+    },
+    {
+      icon: <CalendarCheck size={IC} />, title: t("Staff attendance"),
+      steps: [
+        t("Tap {button}. Everyone is shown as present.", { button: q("Staff attendance") }),
+        t("For each person tap {present}, {half} or {absent}.", { present: q("Present"), half: q("Half day"), absent: q("Absent") }),
+        t("If someone came late, tap {button} and write the time. The app tells how late he is. You choose full day or half day.", { button: q("Came at") }),
+        t("Tap {button} at the bottom.", { button: q("Save attendance") }),
+        t("To change an old day, choose that date. The app asks you two times before it saves."),
+        t("To write a leave, open {tab} and write the person, the days and the reason.", { tab: q("Leaves") }),
+        t("Holidays and weekly off days are set in {tab}. They are paid.", { tab: q("Days off") }),
+        t("To see who came on one day, open {tab}. To see one person, open {person}.", { tab: q("Who came"), person: q("One person") }),
+      ],
+    },
+    {
+      icon: <IndianRupee size={IC} />, title: t("Staff salary"),
+      steps: [
+        t("Tap {button}. Choose the month.", { button: q("Staff salary") }),
+        t("You see how much each person must get. Absent days are cut and half days count half."),
+        t("After you pay, tap {button}. Choose cash, UPI or bank.", { button: q("Mark paid") }),
+        t("A person who is already paid cannot be paid again for the same month."),
+        t("Paid by mistake? Tap {button}. The app asks you two times.", { button: q("Undo") }),
+        t("The salary of a person is seen only here. It is not shown when you give deliveries."),
       ],
     },
     {

@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { KeyRound, Lock, Pencil, Unlock, UserPlus } from "lucide-react";
+import { Camera, KeyRound, Lock, Pencil, Unlock, UserPlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -8,11 +8,12 @@ import { useToast } from "../../components/Toast";
 import { EmptyState, ErrorBox, Field, KeyValue, Modal, openOnClick, PageHeader, Spinner, StatCard, StatusBadge } from "../../components/ui";
 import { useDebounced, useFetch } from "../../hooks/useFetch";
 import { useT } from "../../i18n";
-import { get, parseError, post, put } from "../../services/api";
-import { fmtDate, fmtDateTime, fmtTime, inr } from "../../utils/format";
+import { get, http, parseError, post, put } from "../../services/api";
+import { fmtDate, fmtDateTime, fmtMonth, fmtTime, inr, spanParts } from "../../utils/format";
 import { employeeSchema, mobileSchema, VEHICLES } from "../../utils/schemas";
 import { DeliveryDetail } from "./DeliveryQueue";
 import { ActionsTh, FilterBar } from "./shared";
+import { Avatar, StaffTabs } from "./staff/shared";
 
 const editSchema = employeeSchema.omit({ password: true, employee_code: true }).extend({ employment_status: z.enum(["ACTIVE", "ON_LEAVE", "INACTIVE"]) });
 const createSchema = employeeSchema.extend({ employment_status: z.enum(["ACTIVE", "ON_LEAVE", "INACTIVE"]) });
@@ -25,7 +26,15 @@ function StatusOptions() {
 }
 
 function EmployeeForm({ emp, open, onClose, onDone }: { emp?: any; open: boolean; onClose: () => void; onDone: () => void }) {
-  return <Modal open={open} onClose={onClose} title={emp ? "Change details" : "Add delivery person"}><EmployeeFormBody emp={emp} onClose={onClose} onDone={onDone} /></Modal>;
+  return <Modal open={open} onClose={onClose} title={emp ? "Change details" : "Add delivery person"}>{emp ? <EditLoader emp={emp} onClose={onClose} onDone={onDone} /> : <EmployeeFormBody onClose={onClose} onDone={onDone} />}</Modal>;
+}
+
+// The salary is not in the staff list on purpose; the form asks the private (admin only) card for it.
+function EditLoader({ emp, onClose, onDone }: { emp: any; onClose: () => void; onDone: () => void }) {
+  const { data, error } = useFetch<any>(() => get(`/admin/hr/employees/${emp.id}`), [emp.id]);
+  if (error) return <ErrorBox message={error} />;
+  if (!data) return <Spinner />;
+  return <EmployeeFormBody emp={{ ...emp, monthly_salary: data.monthly_salary, leaving_date: data.leaving_date, photo_file_id: data.photo_file_id }} onClose={onClose} onDone={onDone} />;
 }
 
 // Mounted only while the dialog is open, so defaults are applied once and never wipe typed input.
@@ -35,14 +44,20 @@ function EmployeeFormBody({ emp, onClose, onDone }: { emp?: any; onClose: () => 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<any>({
     resolver: zodResolver(emp ? editSchema : createSchema) as any,
     defaultValues: emp
-      ? { full_name: emp.full_name, contact_number: emp.contact_number || "", mobile: emp.mobile || "", duty_start: emp.duty_start || "", duty_end: emp.duty_end || "", vehicle: emp.vehicle || "", capacity: emp.capacity ? String(emp.capacity) : "", address: emp.address || "", joining_date: emp.joining_date || "", employment_status: emp.employment_status }
-      : { full_name: "", employee_code: "", password: "", contact_number: "", mobile: "", duty_start: "", duty_end: "", vehicle: "Auto", capacity: "35", address: "", joining_date: "", employment_status: "ACTIVE" },
+      ? { full_name: emp.full_name, contact_number: emp.contact_number || "", mobile: emp.mobile || "", duty_start: emp.duty_start || "", duty_end: emp.duty_end || "", vehicle: emp.vehicle || "", capacity: emp.capacity ? String(emp.capacity) : "", address: emp.address || "", joining_date: emp.joining_date || "", monthly_salary: emp.monthly_salary != null ? String(emp.monthly_salary) : "", leaving_date: emp.leaving_date || "", employment_status: emp.employment_status }
+      : { full_name: "", employee_code: "", password: "", contact_number: "", mobile: "", duty_start: "", duty_end: "", vehicle: "Auto", capacity: "35", address: "", joining_date: "", monthly_salary: "", leaving_date: "", employment_status: "ACTIVE" },
   });
+  const [photo, setPhoto] = useState<File | null>(null);
   async function submit(v: any) {
     const body = { ...v, address: v.address || null, joining_date: v.joining_date || null, contact_number: v.contact_number || null, mobile: v.mobile || null,
-      duty_start: v.duty_start || null, duty_end: v.duty_end || null, vehicle: v.vehicle || null, capacity: v.capacity ? Number(v.capacity) : null };
+      duty_start: v.duty_start || null, duty_end: v.duty_end || null, vehicle: v.vehicle || null, capacity: v.capacity ? Number(v.capacity) : null,
+      monthly_salary: v.monthly_salary === "" || v.monthly_salary == null ? null : Number(v.monthly_salary), leaving_date: v.leaving_date || null };
     try {
-      if (emp) await put(`/admin/employees/${emp.id}`, body); else await post("/admin/employees", body);
+      const saved = emp ? await put(`/admin/employees/${emp.id}`, body) : await post("/admin/employees", body);
+      if (photo) {
+        const fd = new FormData(); fd.append("file", photo);
+        try { await http.post(`/admin/employees/${saved.data.id}/photo`, fd); } catch (e) { toast.error(parseError(e).message); }
+      }
       toast.success(emp ? "Details saved" : "Delivery person added"); onDone(); onClose();
     } catch (e) { toast.error(parseError(e).message); }
   }
@@ -71,6 +86,14 @@ function EmployeeFormBody({ emp, onClose, onDone }: { emp?: any; onClose: () => 
         <Field label="Joining date"><input type="date" className="input" {...register("joining_date")} /></Field>
         <Field label="Status"><select className="input" {...register("employment_status")}><StatusOptions /></select></Field>
       </div>
+      <div className="space-y-3 rounded-xl border border-brand-100 bg-brand-50/40 p-3">
+        <p className="text-sm font-semibold text-brand-800">{t("Only you see this part. It is never shown when giving deliveries.")}</p>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Monthly salary (Rs)" error={err("monthly_salary")} hint="The full amount for a month"><input inputMode="decimal" className="input" {...register("monthly_salary")} /></Field>
+          <Field label="Last working day" hint="Only when the person has left"><input type="date" className="input" {...register("leaving_date")} /></Field>
+        </div>
+        <Field label="Photo" hint="Optional. A photo of the face."><input type="file" accept="image/jpeg,image/png,image/webp" capture="user" className="input !p-2" onChange={(e) => setPhoto(e.target.files?.[0] || null)} /></Field>
+      </div>
       <div className="flex justify-end gap-2 pt-2"><button type="button" className="btn-secondary" onClick={onClose}>{t("Cancel")}</button><button className="btn-primary" disabled={isSubmitting}>{emp ? t("Save") : t("Add person")}</button></div>
     </form>
   );
@@ -93,15 +116,47 @@ function ResetPassword({ emp, onClose }: { emp: any | null; onClose: () => void 
 
 const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "center" });
 
+function hours(h?: number | null) {
+  if (h == null) return "-";
+  const whole = Math.floor(h), min = Math.round((h - whole) * 60);
+  return `${whole}:${String(min).padStart(2, "0")}`;
+}
+
+/** Salary, hours, days with us and this month's attendance.  Only here, only for the admin. */
+function PrivateCard({ c }: { c: any }) {
+  const { t } = useT();
+  const span = spanParts(c.days_with_us || 0);
+  const m = c.this_month;
+  const last = c.payments?.[0];
+  return (
+    <section className="rounded-2xl border border-brand-100 bg-brand-50/40 p-3">
+      <div className="mb-3 flex items-center gap-3">
+        <Avatar fileId={c.photo_file_id} name={c.full_name} size={64} />
+        <div><p className="text-lg font-bold" data-raw>{c.full_name}</p>
+          <p className="text-sm text-slate-600">{c.days_with_us != null ? t("With us: {years} year(s) {months} month(s) {days} day(s)", span) : ""}{c.days_with_us != null ? ` (${t("{n} day(s)", { n: c.days_with_us })})` : ""}</p></div>
+      </div>
+      <KeyValue items={[
+        ["Monthly salary", c.monthly_salary != null ? inr(c.monthly_salary) : t("Not written")],
+        ["Working hours", c.duty_start && c.duty_end ? `${fmtTime(c.duty_start)} - ${fmtTime(c.duty_end)} (${t("{h} hours", { h: hours(c.duty_hours) })})` : "-"],
+        ["This month", `${fmtMonth(m.month)}: ${t("{n} full", { n: m.present })}, ${t("{n} half", { n: m.half_days })}, ${t("{n} absent", { n: m.absent })}`],
+        ["Last salary paid", last ? `${fmtMonth(last.month)}: ${inr(last.amount)} (${fmtDate(last.paid_on)})` : "-"],
+        ["Last working day", c.leaving_date ? fmtDate(c.leaving_date) : "-"],
+      ]} />
+    </section>
+  );
+}
+
 function EmployeeDetail({ id, onClose }: { id: string | null; onClose: () => void }) {
   const { t } = useT();
   const { data, loading, reload } = useFetch<any>(() => (id ? get(`/admin/employees/${id}`) : Promise.resolve({ data: null })), [id]);
   const [delivery, setDelivery] = useState<string | null>(null);
+  const card = useFetch<any>(() => (id ? get(`/admin/hr/employees/${id}`) : Promise.resolve({ data: null })), [id]);
   const row = "cursor-pointer rounded-lg px-3 py-1.5 hover:brightness-95";
   return (
     <Modal open={!!id} onClose={onClose} title={data ? data.employee.full_name : "Delivery person"} wide>
       {loading || !data ? <Spinner /> : (
         <div className="space-y-4">
+          {card.data && <PrivateCard c={card.data} />}
           <KeyValue items={[["Login ID", data.employee.employee_code], ["Vehicle", data.employee.vehicle ? `${data.employee.vehicle}${data.employee.capacity ? ` - ${data.employee.capacity}` : ""}` : "-"], ["Duty time", dutyText(data.employee)], ["Contact shown", data.employee.contact_number || "-"], ["Own mobile", data.employee.mobile || "-"], ["Status", <StatusBadge key="s" status={data.employee.employment_status} />], ["Joined", data.employee.joining_date ? fmtDate(data.employee.joining_date) : "-"], ["Address", data.employee.address || "-"]]} />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <StatCard label="Deliveries in hand" value={data.open_assignments} tone="amber" onClick={() => jump("emp-hand")} />
@@ -137,6 +192,7 @@ export default function Employees() {
   }
   return (
     <div>
+      <StaffTabs />
       <PageHeader title="Delivery staff" subtitle="People who deliver water. Add them or change their details here." actions={<button className="btn-primary btn-sm" onClick={() => setForm({ open: true })}><UserPlus size={14} /> {t("Add person")}</button>} />
       <FilterBar>
         <label><span className="label">{t("Search")}</span><input className="input" placeholder={t("Name or login ID")} value={q} onChange={(e) => setQ(e.target.value)} /></label>
@@ -144,10 +200,10 @@ export default function Employees() {
       </FilterBar>
       {error ? <ErrorBox message={error} onRetry={reload} /> : loading && !data ? <Spinner /> : !data?.length ? <div className="card"><EmptyState title="No delivery staff yet" hint="Add the people who deliver water." /></div> : (
         <div className="card overflow-x-auto">
-          <table className="stack w-full min-w-[900px]"><thead><tr><th className="th">{t("Name")}</th><th className="th">{t("Vehicle")}</th><th className="th">{t("Duty time")}</th><th className="th">{t("Status")}</th><th className="th text-center">{t("In hand")}</th><th className="th">{t("Can log in?")}</th><th className="th">{t("Login ID")}</th><ActionsTh /></tr></thead>
+          <table className="stack w-full min-w-[900px]"><thead><tr><th className="th">{t("Name")}</th><th className="th">{t("Vehicle")}</th><th className="th">{t("Duty time")}</th><th className="th">{t("With us")}</th><th className="th">{t("Status")}</th><th className="th text-center">{t("In hand")}</th><th className="th">{t("Can log in?")}</th><th className="th">{t("Login ID")}</th><ActionsTh /></tr></thead>
             <tbody className="divide-y divide-slate-50">{data.map((e) => (
               <tr key={e.id} className="cursor-pointer hover:bg-slate-50" {...openOnClick(() => setDetail(e.id))}>
-                <td className="td"><button className="text-left font-semibold text-brand-700 hover:underline" onClick={() => setDetail(e.id)}>{e.full_name}</button></td><td className="td">{e.vehicle ? `${t(e.vehicle)}${e.capacity ? ` · ${e.capacity}` : ""}` : "-"}</td><td className="td whitespace-nowrap">{dutyText(e)}</td>
+                <td className="td"><button className="text-left font-semibold text-brand-700 hover:underline" onClick={() => setDetail(e.id)}>{e.full_name}</button></td><td className="td">{e.vehicle ? `${t(e.vehicle)}${e.capacity ? ` · ${e.capacity}` : ""}` : "-"}</td><td className="td whitespace-nowrap">{dutyText(e)}</td><td className="td whitespace-nowrap">{e.days_with_us != null ? t("{n} day(s)", { n: e.days_with_us }) : "-"}</td>
                 <td className="td"><StatusBadge status={e.employment_status} /></td><td className="td text-center"><button className={`min-w-[2.5rem] rounded-lg px-2 py-1 font-bold underline ${e.open_assignments ? "bg-amber-100 text-amber-800" : "text-slate-500"}`} onClick={() => setDetail(e.id)} aria-label={t("Deliveries in hand")}>{e.open_assignments}</button></td><td className="td">{e.active ? <span className="text-emerald-700">{t("Yes")}</span> : <span className="text-rose-600">{t("No")}</span>}</td>
                 <td className="td text-xs text-slate-500">{e.employee_code}</td>
                 <td className="td whitespace-nowrap">

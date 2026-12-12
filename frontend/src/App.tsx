@@ -1,4 +1,4 @@
-import { BarChart3, CalendarClock, CheckCircle2, ClipboardCheck, Contact, CreditCard, Droplets, FileText, HelpCircle, Home, LayoutDashboard, ListChecks, Map, MapPin, Repeat, Settings, ShieldCheck, ShoppingBag, Truck, User, UserCheck, Users, XCircle, Zap } from "lucide-react";
+import { BarChart3, CalendarClock, CalendarCheck, IndianRupee, CheckCircle2, ClipboardCheck, Contact, CreditCard, Droplets, FileText, HelpCircle, Home, LayoutDashboard, ListChecks, Map, MapPin, Repeat, Settings, ShieldCheck, ShoppingBag, Truck, User, UserCheck, Users, XCircle, Zap } from "lucide-react";
 import { Component, lazy, ReactNode, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import { ErrorBox, Spinner } from "./components/ui";
@@ -25,6 +25,8 @@ const OrdersPage = lazy(() => import("./pages/admin/Orders").then((m) => ({ defa
 const PendingApprovals = lazy(() => import("./pages/admin/Orders").then((m) => ({ default: m.PendingApprovals })));
 const AdminSubscriptions = lazy(() => import("./pages/admin/Subscriptions"));
 const Employees = lazy(() => import("./pages/admin/Employees"));
+const Attendance = lazy(() => import("./pages/admin/staff/Attendance"));
+const Salary = lazy(() => import("./pages/admin/staff/Salary"));
 const Customers = lazy(() => import("./pages/admin/Customers"));
 const AdminProducts = lazy(() => import("./pages/admin/Products"));
 const AdminAreas = lazy(() => import("./pages/admin/Areas"));
@@ -59,6 +61,8 @@ const adminNav: NavItem[] = [
   { to: "/admin/customers", label: "Customers", icon: <User size={sz} /> },
   { to: "/admin/instant-customers", label: "Instant-order customers", short: "Instant list", icon: <Contact size={sz} /> },
   { to: "/admin/employees", label: "Delivery staff", short: "Staff", icon: <Users size={sz} /> },
+  { to: "/admin/attendance", label: "Staff attendance", short: "Attendance", icon: <CalendarCheck size={sz} /> },
+  { to: "/admin/salary", label: "Staff salary", short: "Salary", icon: <IndianRupee size={sz} /> },
   { to: "/admin/products", label: "Water and prices", short: "Prices", icon: <Droplets size={sz} /> },
   { to: "/admin/areas", label: "Areas and their prices", short: "Areas", icon: <Map size={sz} /> },
   { to: "/admin/reports", label: "Accounts", icon: <BarChart3 size={sz} /> },
@@ -138,6 +142,8 @@ export default function App() {
               <Route path="approvals" element={<PendingApprovals />} />
               <Route path="subscriptions" element={<AdminSubscriptions />} />
               <Route path="employees" element={<Employees />} />
+              <Route path="attendance" element={<Attendance />} />
+              <Route path="salary" element={<Salary />} />
               <Route path="customers" element={<Customers />} />
               <Route path="products" element={<AdminProducts />} />
               <Route path="areas" element={<AdminAreas />} />

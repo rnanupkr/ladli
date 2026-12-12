@@ -39,6 +39,17 @@ INDEXES = {
         ([("user_id", ASCENDING)], {"unique": True}),
         ([("employment_status", ASCENDING)], {}),
     ],
+    # Staff attendance, leave, holidays and salary.  One record per person per day / month: a unique index is what stops duplicates.
+    "attendance": [
+        ([("employee_id", ASCENDING), ("date", ASCENDING)], {"unique": True}),
+        ([("date", ASCENDING)], {}),
+    ],
+    "leaves": [([("employee_id", ASCENDING), ("from_date", ASCENDING)], {}), ([("to_date", ASCENDING)], {})],
+    "holidays": [([("date", ASCENDING)], {"unique": True})],
+    "salary_payments": [
+        ([("employee_id", ASCENDING), ("month", ASCENDING)], {"unique": True}),
+        ([("month", ASCENDING)], {}),
+    ],
     "addresses": [([("customer_id", ASCENDING)], {})],
     "products": [([("display_order", ASCENDING)], {}), ([("active", ASCENDING)], {})],
     "areas": [([("active", ASCENDING), ("display_order", ASCENDING)], {})],

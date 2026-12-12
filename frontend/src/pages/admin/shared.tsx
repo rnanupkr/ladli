@@ -14,7 +14,7 @@ import { inr, telLink } from "../../utils/format";
 export function useEmployees(activeOnly = true) {
   const [list, setList] = useState<any[]>([]);
   useEffect(() => {
-    get("/admin/employees", { per_page: 200 }).then((r) => setList(activeOnly ? r.data.filter((e: any) => e.active && e.employment_status === "ACTIVE") : r.data)).catch(() => {});
+    get("/admin/employees", { per_page: 200, brief: 1 }).then((r) => setList(activeOnly ? r.data.filter((e: any) => e.active && e.employment_status === "ACTIVE") : r.data)).catch(() => {});
   }, [activeOnly]);
   return list;
 }

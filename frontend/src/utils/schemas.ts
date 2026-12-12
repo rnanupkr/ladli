@@ -114,6 +114,8 @@ export const employeeSchema = z.object({
   capacity: z.string().regex(/^[1-9]\d{0,2}$/, "Capacity: 1 to 500 cans").refine((v) => Number(v) <= 500, "Capacity: 1 to 500 cans").optional().or(z.literal("")),
   address: optionalText(300),
   joining_date: z.string().optional(),
+  monthly_salary: z.string().regex(/^\d{1,8}(\.\d{1,2})?$/, "Salary: write only the amount in rupees").optional().or(z.literal("")),
+  leaving_date: z.string().optional(),
 });
 
 export const productSchema = z.object({

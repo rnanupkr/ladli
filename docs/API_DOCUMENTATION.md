@@ -69,6 +69,8 @@ A customer only ever receives their own records.
 
 **People & catalogue**: `GET|POST /employees`, `GET|PUT /employees/<id>`, `POST /employees/<id>/activate|deactivate|reset-password`, `GET /customers` (`type=guest` for guests), `GET /customers/<id>`, `GET /customers/guest/<mobile>`, `POST /customers/<id>/activate|deactivate`, `GET|POST /products`, `PUT /products/<id>`, `POST /uploads` (multipart `file`, `purpose=product_image|logo`).
 
+**Staff attendance & salary** (admin only; salary never appears in the employee list, detail, `brief=1` or suggestion responses): `GET|POST /attendance/day` (`GET ?day=`; `POST {day, entries[{employee_id, status: PRESENT|HALF_DAY|ABSENT, arrival_time?}], confirm_past_1, confirm_past_2}` - past days need both confirmations, future days are refused), `GET /attendance/employee?employee_id&month[&day]`, `GET /attendance/sheet?month[&format=csv]`, `GET|POST /leaves` (`when=now|upcoming|past`; `POST {employee_id, from_date, to_date?, reason, confirm_past_1?, confirm_past_2?}` (a leave that starts in the past needs both confirmations)), `POST /leaves/<id>/cancel`, `GET|PUT /hr/settings` (weekly off days, grace minutes, salary start month), `POST /holidays {holiday_date, name}`, `DELETE /holidays/<id>`, `GET /salary?month[&format=csv]`, `GET /salary/due`, `POST /salary/pay {employee_id, month, mode: CASH|UPI|BANK|OTHER, amount, reference?, note?}` (409 `ALREADY_PAID` if the month was paid), `POST /salary/payments/<id>/remove {reason, confirm_past_1, confirm_past_2}`, `GET /hr/employees/<id>` (private card), `POST /employees/<id>/photo` (multipart `file`).
+
 **Configuration**: `GET|PUT /settings`, `GET /audit-logs` (`action`, `entity_type`, `actor`).
 
 ## Shared

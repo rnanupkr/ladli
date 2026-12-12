@@ -80,3 +80,36 @@ export function telLink(mobile?: string) {
 export function waLink(mobile: string, text: string) {
   return `https://wa.me/91${mobile}?text=${encodeURIComponent(text)}`;
 }
+
+/** "2026-12" -> "December 2026" / "दिसंबर 2026" */
+export function fmtMonth(ym?: string | null): string {
+  if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return "-";
+  const [y, m] = ym.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString(currentLang() === "hi" ? "hi-IN" : "en-IN", { month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+/** "2026-12-11" -> "Fri" / "शुक्र" */
+export function fmtWeekday(iso?: string | null, long = false): string {
+  if (!iso) return "";
+  return new Date(iso + "T00:00:00Z").toLocaleDateString(currentLang() === "hi" ? "hi-IN" : "en-IN", { weekday: long ? "long" : "short", timeZone: "UTC" });
+}
+
+export function shiftMonth(ym: string, delta: number): string {
+  const [y, m] = ym.split("-").map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + delta, 1));
+  return d.toISOString().slice(0, 7);
+}
+
+/** Current clock time in Jaipur as "HH:MM". */
+export function nowIST(): string {
+  return new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()).replace("24:", "00:");
+}
+
+export const minutesOf = (hhmm: string) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
+
+/** A number of days split into years / months / days (the caller writes the words, so they can be translated). */
+export function spanParts(days: number): { years: number; months: number; days: number } {
+  const years = Math.floor(days / 365);
+  const months = Math.floor((days - years * 365) / 30);
+  return { years, months, days: days - years * 365 - months * 30 };
+}
