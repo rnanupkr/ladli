@@ -1,4 +1,4 @@
-import { RefreshCw } from "lucide-react";
+import { Phone, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { PaymentPanel, ReasonDialog } from "../../components/forms";
@@ -9,7 +9,8 @@ import { useConfig } from "../../context/ConfigContext";
 import { useFetch } from "../../hooks/useFetch";
 import { useT } from "../../i18n";
 import { get, parseError, post } from "../../services/api";
-import { fmtDate } from "../../utils/format";
+import { fmtDate, inr } from "../../utils/format";
+import { forgetOrders, getRecentOrders, RecentOrder } from "../../utils/recentOrders";
 
 export default function Track() {
   const { token, ref } = useParams();
@@ -33,11 +34,18 @@ function TrackForm() {
   const [busy, setBusy] = useState(false);
   const [found, setFound] = useState<{ items: any[]; more: boolean } | null>(null);
   const nav = useNavigate();
+  const [recent, setRecent] = useState<RecentOrder[]>(getRecentOrders);
   async function go(e: React.FormEvent) {
     e.preventDefault();
     setErr(""); setFound(null);
     const token = linkToken(value);
     if (token) return nav(`/track/${token}`);
+    const digits = value.replace(/\D/g, "");
+    // Many people write their mobile number here. Say clearly what is needed instead of "no order found".
+    if (/^(?:\+?91)?[6-9]\d{9}$/.test(value.replace(/[\s-]/g, ""))) return setErr("That looks like a mobile number. Write the ORDER number (like 000123), or log in to see all your orders.");
+    // An order made on this phone opens with its private link, so paying and cancelling work too.
+    const mine = digits.length >= 3 ? recent.find((o) => o.ref.replace(/\D/g, "").endsWith(digits) || o.ref.toLowerCase() === value.trim().toLowerCase()) : undefined;
+    if (mine) return nav(`/track/${mine.token}`);
     if (value.replace(/[^A-Za-z0-9]/g, "").length < 3) return setErr("Write at least 3 letters or digits of the order number");
     setBusy(true);
     try {
@@ -51,6 +59,25 @@ function TrackForm() {
   return (
     <div className="mx-auto max-w-xl space-y-4 px-3 py-5 sm:px-4 sm:py-10">
       <PageHeader title="See my order" />
+      {recent.length > 0 && (
+        <div className="card space-y-2 p-4">
+          <h2 className="text-lg font-bold">{t("Your orders on this phone")}</h2>
+          <ul className="divide-y divide-slate-100">
+            {recent.map((o) => (
+              <li key={o.token}>
+                <Link to={`/track/${o.token}`} className="flex min-h-[60px] items-center justify-between gap-3 py-2">
+                  <span className="min-w-0">
+                    <span data-raw className="block text-base font-bold text-brand-700">{o.ref}</span>
+                    <span className="block text-sm text-slate-600">{fmtDate(o.date)} - {t("{n} cans", { n: o.cans })} - {inr(o.total)}</span>
+                  </span>
+                  <span className="btn-primary btn-sm shrink-0">{t("Open")}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="btn-ghost btn-sm text-slate-500" onClick={() => { forgetOrders(); setRecent([]); }}>{t("Remove these from this phone")}</button>
+        </div>
+      )}
       <div className="card space-y-3 p-4">
         <p className="text-base">{t("If you have an account, log in to see all your orders.")}</p>
         <Link to="/login?next=/account/orders" className="btn-primary btn-lg w-full">{t("Log in")}</Link>
@@ -89,7 +116,7 @@ function TrackForm() {
       )}
       {settings.contact_number && (
         <p className="text-center text-base text-slate-600">
-          {t("Lost the link? Call us")}: <a className="font-bold text-brand-700" href={`tel:${settings.contact_number}`}>{settings.contact_number}</a>
+          {t("Lost the link? Call us")}: <a className="inline-flex min-h-[44px] items-center gap-1 font-bold text-brand-700" href={`tel:${settings.contact_number}`}><Phone size={16} /> {settings.contact_number}</a>
         </p>
       )}
     </div>

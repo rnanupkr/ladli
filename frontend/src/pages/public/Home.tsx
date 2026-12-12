@@ -19,13 +19,14 @@ function Tile({ to, href, icon, title, sub, tone = "white", wide }: { to?: strin
   const body = (
     <>
       <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${tone === "white" ? "bg-brand-50 text-brand-700" : "bg-white/20"}`}>{icon}</span>
-      <span className="min-w-0">
+      <span className="min-w-0 max-w-full">
         <span className="block text-lg font-bold leading-snug">{title}</span>
-        {sub && <span className={`block text-sm ${tone === "white" ? "text-slate-500" : "text-white/85"}`}>{sub}</span>}
+        {sub && <span className={`block break-words text-sm ${tone === "white" ? "text-slate-500" : "text-white/85"}`}>{sub}</span>}
       </span>
     </>
   );
-  const cls = `flex min-h-[92px] items-center gap-3 rounded-2xl p-4 shadow-sm active:scale-[0.99] ${tones[tone]} ${wide ? "col-span-2" : ""}`;
+  // Half-width tiles stack the icon above the words, so long words and phone numbers never run out of the box on a small phone.
+  const cls = `flex min-h-[92px] gap-3 rounded-2xl p-4 shadow-sm active:scale-[0.99] ${wide ? "col-span-2 items-center" : "flex-col items-start"} ${tones[tone]}`;
   return to ? <Link to={to} className={cls}>{body}</Link> : <a href={href} target={href?.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className={cls}>{body}</a>;
 }
 

@@ -80,7 +80,8 @@ await guestOrder(g, BASE, {
     await g.screenshot({ path: `${shots}/32-order-review-area.png`, fullPage: true });
   },
 });
-const total = `₹${(2 * (first.price + 5)).toFixed(2)}`;
+const cost = 2 * (first.price + 5);
+const total = `₹${Number.isInteger(cost) ? cost : cost.toFixed(2)}`; // whole rupees have no ".00"
 check(await g.getByText(total).count() > 0, `order uses the area price (total ${total})`);
 
 // ---- turn the test areas off again; they disappear for customers

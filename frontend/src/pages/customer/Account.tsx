@@ -1,10 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Download, Droplets, ListOrdered, Plus, Repeat, Trash2 } from "lucide-react";
+import { Download, Droplets, ListOrdered, LogOut, Plus, Repeat, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AddressFields, AreaPicker, PaymentPanel, ReasonDialog } from "../../components/forms";
 import { OrderSummary, OrderTimeline } from "../../components/OrderSummary";
+import { PasswordInput } from "../../components/PasswordInput";
 import { useToast } from "../../components/Toast";
 import { EmptyState, ErrorBox, Field, Modal, PageHeader, Pagination, Spinner, StatCard, StatusBadge, statusLabel } from "../../components/ui";
 import { useAuth } from "../../context/AuthContext";
@@ -15,6 +16,7 @@ import { del, get, parseError, post, put, downloadCsv } from "../../services/api
 import { fmtDate, fmtDateTime, fmtTime, inr } from "../../utils/format";
 import { addressSchema, changePasswordSchema, emailSchema } from "../../utils/schemas";
 import { z } from "zod";
+import { scrollToFirstError } from "../../utils/scroll";
 
 const itemsText = (items: any[]) => items.map((i: any) => `${i.quantity} x ${i.name}`).join(", ");
 
@@ -92,7 +94,7 @@ export function MyOrders() {
             <Link key={o.id} to={`/account/orders/${o.id}`} className="card block p-4 hover:border-brand-200">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-base font-bold">{fmtDate(o.delivery_date)} {fmtTime(o.delivery_time)}</p>
-                <div className="flex gap-1.5"><StatusBadge status={o.status} /><StatusBadge status={o.payment_status} /></div>
+                <div className="flex flex-wrap gap-1.5"><StatusBadge prefix="Order" status={o.status} /><StatusBadge prefix="Payment" status={o.payment_status} /></div>
               </div>
               <p className="mt-1 text-base text-slate-700">{itemsText(o.items)}</p>
               <div className="mt-2 flex items-center justify-between"><span className="text-xs text-slate-400">{o.order_ref}</span><b className="text-base">{inr(o.total_amount)}</b></div>
@@ -143,7 +145,7 @@ export function MyAddresses() {
   useEffect(() => {
     if (!editing) return;
     const area_id = areas.some((x) => x.id === editing.area_id) ? editing.area_id : areas.length === 1 ? areas[0].id : "";
-    reset(editing.id ? { ...editing, building: editing.building || "", landmark: editing.landmark || "", pincode: editing.pincode || "", area_id } : { label: lang === "hi" ? "घर" : "Home", house_no: "", colony: "", floor: "", building: "", landmark: "", pincode: "", area_id, is_default: false });
+    reset(editing.id ? { ...editing, building: editing.building || "", landmark: editing.landmark || "", pincode: editing.pincode || "", area_id } : { label: lang === "hi" ? "घर" : "Home", house_no: "", colony: "", floor: "Ground", building: "", landmark: "", pincode: "", area_id, is_default: false });
   }, [editing, reset]); // eslint-disable-line react-hooks/exhaustive-deps
   async function save(v: any) {
     const body = Object.fromEntries(Object.entries({ ...v, city: "Jaipur" }).map(([k, x]) => [k, x === "" ? null : x]));
@@ -173,7 +175,7 @@ export function MyAddresses() {
         </div>
       )}
       <Modal open={!!editing} title={editing?.id ? "Change address" : "Add address"} onClose={() => setEditing(null)}>
-        <form className="space-y-4" onSubmit={handleSubmit(save)} noValidate>
+        <form className="space-y-4" onSubmit={handleSubmit(save, scrollToFirstError)} noValidate>
           <Field label="Name for this address" hint="For example: Home, Shop" required error={(errors as any).label?.message}><input className="input" {...register("label")} /></Field>
           {areas.length > 1 && (
             <div>
@@ -202,9 +204,9 @@ function CustomerChangePassword() {
   return (
     <form className="card space-y-3 p-4 sm:p-5" noValidate onSubmit={handleSubmit(save)}>
       <h2 className="font-semibold">{t("Change password")}</h2>
-      <Field label="Old password" error={(errors as any).current_password?.message}><input type="password" autoComplete="current-password" className="input" {...register("current_password")} /></Field>
-      <Field label="New password" hint={t("At least {n} characters", { n: minLen })} error={(errors as any).new_password?.message}><input type="password" autoComplete="new-password" className="input" {...register("new_password")} /></Field>
-      <Field label="New password again" error={(errors as any).confirm?.message}><input type="password" autoComplete="new-password" className="input" {...register("confirm")} /></Field>
+      <Field label="Old password" error={(errors as any).current_password?.message}><PasswordInput autoComplete="current-password" {...register("current_password")} /></Field>
+      <Field label="New password" hint={t("At least {n} characters", { n: minLen })} error={(errors as any).new_password?.message}><PasswordInput autoComplete="new-password" {...register("new_password")} /></Field>
+      <Field label="New password again" error={(errors as any).confirm?.message}><PasswordInput autoComplete="new-password" {...register("confirm")} /></Field>
       <button className="btn-primary" disabled={isSubmitting}>{t("Change password")}</button>
     </form>
   );
@@ -212,7 +214,8 @@ function CustomerChangePassword() {
 
 export function MyProfile() {
   const { t } = useT();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const nav = useNavigate();
   const toast = useToast();
   const [linked, setLinked] = useState<number | null>(null);
   const schema = z.object({ name: z.string().trim().min(2, "Name is required").max(100), email: emailSchema });
@@ -240,6 +243,7 @@ export function MyProfile() {
           {linked !== null && <p className="text-base text-emerald-700">{t("{n} order(s) added.", { n: linked })}</p>}
         </div>
       )}
+      <button className="btn-secondary btn-lg w-full text-rose-700" onClick={async () => { await logout(); nav("/login"); }}><LogOut size={20} /> {t("Log out")}</button>
     </div>
   );
 }

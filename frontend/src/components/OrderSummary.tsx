@@ -26,14 +26,23 @@ export function ItemsTable({ items, total }: { items: any[]; total?: number }) {
   );
 }
 
+/** Order, payment and delivery state, each named ("Payment: Paid") so a villager can tell them apart. */
+export function OrderBadges({ order }: { order: any }) {
+  return (
+    <>
+      <StatusBadge prefix="Order" status={order.status} />
+      <StatusBadge prefix="Payment" status={order.payment_status} />
+      <StatusBadge prefix="Delivery" status={order.delivery_status} />
+    </>
+  );
+}
+
 export function OrderSummary({ order, masked }: { order: any; masked?: boolean }) {
   const { t } = useT();
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <StatusBadge status={order.status} />
-        <StatusBadge status={order.payment_status} />
-        <StatusBadge status={order.delivery_status} />
+        <OrderBadges order={order} />
       </div>
       <ItemsTable items={order.items} total={order.total_amount} />
       <KeyValue
@@ -43,7 +52,7 @@ export function OrderSummary({ order, masked }: { order: any; masked?: boolean }
           ["Name", order.customer.name],
           ["Mobile", order.customer.mobile],
           ["Address", fmtAddress(order.address_text)],
-          ["Floor", order.address.floor],
+          ...(order.address?.floor ? [["Floor", order.address.floor] as [string, string]] : []),
           ...(order.instructions ? [["Note for delivery", order.instructions] as [string, string]] : []),
         ]}
       />
@@ -68,14 +77,19 @@ export function OrderTimeline({ order }: { order: any }) {
   if (order.status === "CONFIRMED") step = 1;
   if (["ASSIGNED", "ACCEPTED"].includes(order.delivery_status)) step = 2;
   if (order.delivery_status === "DELIVERED") step = 3;
+  // One plain sentence for people who do not read the four small labels.
+  const sentence = ["We are checking your order.", "Your order is approved. Water will come at the time you chose.", "The water is on the way to you.", "The water has been delivered. Thank you!"][step];
   return (
-    <ol className="grid grid-cols-4 gap-1" aria-label={t("Order progress")}>
-      {STEPS.map((s, i) => (
-        <li key={s} className="text-center">
-          <div className={`mx-auto mb-1 flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold ${i <= step ? "bg-aqua-500 text-white" : "bg-slate-200 text-slate-500"}`}>{i < step ? "✓" : i + 1}</div>
-          <p className={`text-sm font-medium leading-tight ${i <= step ? "text-slate-800" : "text-slate-400"}`}>{t(s)}</p>
-        </li>
-      ))}
-    </ol>
+    <div className="space-y-3">
+      <ol className="grid grid-cols-4 gap-1" aria-label={t("Order progress")}>
+        {STEPS.map((s, i) => (
+          <li key={s} className="text-center">
+            <div className={`mx-auto mb-1 flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold ${i <= step ? "bg-aqua-500 text-white" : "bg-slate-200 text-slate-500"}`}>{i < step ? "✓" : i + 1}</div>
+            <p className={`text-sm font-medium leading-tight ${i <= step ? "text-slate-800" : "text-slate-400"}`}>{t(s)}</p>
+          </li>
+        ))}
+      </ol>
+      <p className="rounded-xl bg-aqua-50 p-3 text-center text-base font-bold text-aqua-900">{t(sentence)}</p>
+    </div>
   );
 }

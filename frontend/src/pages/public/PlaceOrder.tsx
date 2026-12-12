@@ -13,9 +13,11 @@ import { useAuth } from "../../context/AuthContext";
 import { priceFor, useConfig } from "../../context/ConfigContext";
 import { slotError, useSchedule } from "../../hooks/useSchedule";
 import { useT } from "../../i18n";
-import { get, http, parseError } from "../../services/api";
+import { get, http, parseError, post } from "../../services/api";
 import { addDays, fmtDate, fmtTime, inr } from "../../utils/format";
+import { rememberOrder } from "../../utils/recentOrders";
 import { orderSchema } from "../../utils/schemas";
+import { scrollToFirstError } from "../../utils/scroll";
 
 const uuid = () => (crypto as any).randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}-${Math.random().toString(16).slice(2)}`;
 
@@ -23,13 +25,14 @@ export default function PlaceOrder() {
   const { t } = useT();
   const [params, setParams] = useSearchParams();
   const sub = params.get("type") === "subscription";
+  const [done, setDone] = useState(false);
   return (
     <div className="mx-auto max-w-3xl px-3 py-4 sm:px-4 sm:py-8">
-      <div className="mb-4 grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1 text-base font-semibold" role="tablist">
+      {!done && <div className="mb-4 grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1 text-base font-semibold" role="tablist">
         <button role="tab" aria-selected={!sub} className={`min-h-[52px] rounded-xl px-2 py-2 ${!sub ? "bg-white text-brand-700 shadow" : "text-slate-500"}`} onClick={() => setParams({})}>{t("Order once")}</button>
         <button role="tab" aria-selected={sub} className={`min-h-[52px] rounded-xl px-2 py-2 ${sub ? "bg-white text-brand-700 shadow" : "text-slate-500"}`} onClick={() => setParams({ type: "subscription" })}>{t("Water every day")}</button>
-      </div>
-      {sub ? <SubscriptionForm /> : <OneTimeOrder />}
+      </div>}
+      {sub ? <SubscriptionForm /> : <OneTimeOrder onPlaced={() => setDone(true)} />}
     </div>
   );
 }
@@ -58,7 +61,7 @@ function Progress({ steps, step }: { steps: StepKey[]; step: number }) {
   );
 }
 
-function ReviewRow({ label, children, onChange }: { label: string; children: ReactNode; onChange: () => void }) {
+function ReviewRow({ label, children, onChange }: { label: string; children: ReactNode; onChange?: () => void }) {
   const { t } = useT();
   return (
     <div className="flex items-start justify-between gap-3 border-b border-slate-100 py-3 last:border-0">
@@ -66,12 +69,12 @@ function ReviewRow({ label, children, onChange }: { label: string; children: Rea
         <p className="text-sm text-slate-500">{t(label)}</p>
         <div className="text-base font-semibold">{children}</div>
       </div>
-      <button type="button" className="btn-secondary btn-sm shrink-0" onClick={onChange}>{t("Change")}</button>
+      {onChange && <button type="button" className="btn-secondary btn-sm shrink-0" onClick={onChange}>{t("Change")}</button>}
     </div>
   );
 }
 
-function OneTimeOrder() {
+function OneTimeOrder({ onPlaced }: { onPlaced?: () => void }) {
   const { t } = useT();
   const { user } = useAuth();
   const { products, areas, settings, ready } = useConfig();
@@ -82,6 +85,7 @@ function OneTimeOrder() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [saved, setSaved] = useState<any[]>([]);
   const [busy, setBusy] = useState(false);
+  const [addressSaved, setAddressSaved] = useState(false);
   const idemKey = useRef(uuid());
   const customer = user?.role === "customer" ? user : null;
 
@@ -89,14 +93,16 @@ function OneTimeOrder() {
     resolver: zodResolver(orderSchema) as any,
     defaultValues: {
       customer: { name: "", mobile: "", email: "" },
-      address: { house_no: "", colony: "", floor: "", building: "", landmark: "", pincode: "", area_id: "" },
+      address: { house_no: "", colony: "", floor: "Ground", building: "", landmark: "", pincode: "", area_id: "" },
       quantities: {}, delivery_date: "", delivery_time: "", instructions: "",
     },
   });
   const err: any = errors;
 
   const askArea = areas.length > 1;
-  const steps: StepKey[] = askArea ? ["area", "water", "contact", "address", "time", "review"] : ["water", "contact", "address", "time", "review"];
+  // A logged-in customer's name and mobile are already known, so that step is skipped.
+  const knowsContact = !!customer && (customer.name || "").trim().length >= 2 && /^[6-9]\d{9}$/.test(customer.mobile || "");
+  const steps: StepKey[] = [...(askArea ? ["area" as StepKey] : []), "water", ...(knowsContact ? [] : ["contact" as StepKey]), "address", "time", "review"];
   const cur = steps[step] || steps[0];
   const at = (k: StepKey) => Math.max(0, steps.indexOf(k));
 
@@ -121,9 +127,19 @@ function OneTimeOrder() {
       setValue("customer.name", customer.name || "");
       setValue("customer.mobile", customer.mobile || "");
       setValue("customer.email", customer.email || "");
-      get("/customer/addresses").then((r) => setSaved(r.data)).catch(() => {});
+      get("/customer/addresses").then((r) => {
+        setSaved(r.data);
+        // The main saved address is filled in already, so a returning customer has nothing to write.
+        const main = r.data[0];
+        if (main && !getValues("address.house_no")) applySaved(main);
+      }).catch(() => {});
     }
   }, [customer?.id]); // eslint-disable-line
+
+  function applySaved(s: any) {
+    ADDRESS_FIELDS.forEach((k) => setValue(`address.${k}`, s[k] || (k === "floor" ? "Ground" : ""), { shouldValidate: false }));
+    if (s.area_id && areas.some((x) => x.id === s.area_id)) setValue("address.area_id", s.area_id);
+  }
 
   function go(n: number) {
     setStep(n);
@@ -151,20 +167,30 @@ function OneTimeOrder() {
   async function next() {
     setServerError(null);
     if (cur === "area") {
-      if (!areaId) { setError("address.area_id", { message: "Choose your area" }); return; }
+      if (!areaId) { setError("address.area_id", { message: "Choose your area" }); scrollToFirstError(); return; }
       clearErrors("address.area_id");
     } else if (cur === "water") {
-      if (cartCans === 0) { setError("quantities", { message: "Select at least one can" }); return; }
+      if (cartCans === 0) { setError("quantities", { message: "Select at least one can" }); scrollToFirstError(); return; }
       clearErrors("quantities");
     } else if (cur === "contact") {
-      if (!(await trigger(["customer.name", "customer.mobile", "customer.email"]))) return;
+      if (!(await trigger(["customer.name", "customer.mobile", "customer.email"]))) { scrollToFirstError(); return; }
     } else if (cur === "address") {
-      if (!(await trigger(ADDRESS_FIELDS.map((k) => `address.${k}`)))) return;
+      if (!(await trigger(ADDRESS_FIELDS.map((k) => `address.${k}`)))) { scrollToFirstError(); return; }
     } else if (cur === "time") {
-      if (!(await trigger(["delivery_date", "delivery_time", "instructions"]))) return;
-      if (!(await checkedSlot())) return;
+      if (!(await trigger(["delivery_date", "delivery_time", "instructions"]))) { scrollToFirstError(); return; }
+      if (!(await checkedSlot())) { scrollToFirstError(); return; }
     }
     go(step + 1);
+  }
+
+  /** First order of a logged-in customer: keep the address so it never has to be written again. */
+  async function saveAddressForNextTime(a: any) {
+    try {
+      if (saved.some((s) => s.house_no === a.house_no && s.colony === a.colony)) return;
+      const body = Object.fromEntries(Object.entries({ ...a, city: "Jaipur", label: t("Home"), is_default: saved.length === 0 }).map(([k, val]) => [k, val === "" ? null : val]));
+      await post("/customer/addresses", body);
+      setAddressSaved(true);
+    } catch { /* saving is only a convenience */ }
   }
 
   async function confirm() {
@@ -183,9 +209,13 @@ function OneTimeOrder() {
         instructions: v.instructions || null,
       };
       const res = await http.post("/public/orders", payload, { headers: { "Idempotency-Key": idemKey.current } });
-      setPlaced(res.data.data);
+      const o = res.data.data;
+      setPlaced(o);
+      onPlaced?.();
       idemKey.current = uuid();
       window.scrollTo({ top: 0 });
+      if (customer) saveAddressForNextTime(v.address);
+      else if (o?.tracking_token) rememberOrder({ ref: o.order_ref, token: o.tracking_token, date: o.delivery_date, cans: o.total_cans, total: Number(o.total_amount) });
     } catch (e) {
       const f = parseError(e);
       setServerError(f.message);
@@ -200,7 +230,7 @@ function OneTimeOrder() {
     }
   }
 
-  if (placed) return <OrderPlaced order={placed} loggedIn={!!customer} />;
+  if (placed) return <OrderPlaced order={placed} loggedIn={!!customer} addressSaved={addressSaved} />;
   if (!ready) return <Spinner />;
 
   const day = (d: string) => (sched && d === sched.min_date ? t("Today") : sched && d === addDays(sched.min_date, 1) ? t("Tomorrow") : fmtDate(d));
@@ -242,7 +272,7 @@ function OneTimeOrder() {
                 <p className="label">{t("Use a saved address")}</p>
                 <div className="space-y-2">
                   {saved.map((s) => (
-                    <button key={s.id} type="button" className="btn-secondary w-full justify-start text-left" onClick={() => { ADDRESS_FIELDS.forEach((k) => setValue(`address.${k}`, s[k] || "", { shouldValidate: true })); if (s.area_id && areas.some((x) => x.id === s.area_id)) setValue("address.area_id", s.area_id); }}>
+                    <button key={s.id} type="button" className="btn-secondary w-full justify-start text-left" onClick={() => applySaved(s)}>
                       {s.label} - {s.house_no}, {s.colony}
                     </button>
                   ))}
@@ -291,14 +321,14 @@ function OneTimeOrder() {
             <button type="button" className="btn-secondary btn-sm" onClick={() => go(at("water"))}>{t("Change water")}</button>
             <div>
               {askArea && <ReviewRow label="Area" onChange={() => go(at("area"))}><span data-raw>{area?.name}</span></ReviewRow>}
-              <ReviewRow label="Name and mobile" onChange={() => go(at("contact"))}>{v.customer?.name}, {v.customer?.mobile}</ReviewRow>
+              <ReviewRow label="Name and mobile" onChange={knowsContact ? undefined : () => go(at("contact"))}>{v.customer?.name}, {v.customer?.mobile}</ReviewRow>
               <ReviewRow label="Address" onChange={() => go(at("address"))}>
                 {a.house_no}, {a.building && `${a.building}, `}{a.colony}, {a.floor === "Ground" ? t("Ground floor") : t("Floor {n}", { n: a.floor })}{a.landmark && `, ${t("near {place}", { place: a.landmark })}`}
               </ReviewRow>
               <ReviewRow label="When" onChange={() => go(at("time"))}>{day(v.delivery_date)}, {fmtTime(v.delivery_time)}</ReviewRow>
               {v.instructions && <ReviewRow label="Message" onChange={() => go(at("time"))}>{v.instructions}</ReviewRow>}
             </div>
-            <p className="rounded-xl bg-amber-50 p-3 text-base text-amber-900">{t("After you confirm, we will check your order. Then you can pay by UPI.")}</p>
+            <p className="rounded-xl bg-amber-50 p-3 text-base text-amber-900">{t("After you confirm, we will check your order. Then you can pay by UPI.")} {t("Cannot pay by phone? Call us.")}</p>
           </>
         )}
       </div>
@@ -327,7 +357,7 @@ function OneTimeOrder() {
   );
 }
 
-function OrderPlaced({ order: initial, loggedIn }: { order: any; loggedIn: boolean }) {
+function OrderPlaced({ order: initial, loggedIn, addressSaved }: { order: any; loggedIn: boolean; addressSaved?: boolean }) {
   const { t } = useT();
   const [order, setOrder] = useState(initial);
   const toast = useToast();
@@ -338,18 +368,22 @@ function OrderPlaced({ order: initial, loggedIn }: { order: any; loggedIn: boole
   }
   const url = `${window.location.origin}/track/${order.tracking_token}`;
   const share = `https://wa.me/?text=${encodeURIComponent(t("My water order {ref}. See it here: {url}", { ref: order.order_ref, url }))}`;
+  const showPay = order.show_payment !== false && ["PENDING", "FAILED", "PAYMENT_SUBMITTED"].includes(order.payment_status) && order.payment;
   return (
     <div className="space-y-4">
       <div className="card bg-gradient-to-br from-emerald-50 to-aqua-50 p-5 text-center">
         <CheckCircle2 size={56} className="mx-auto text-emerald-600" aria-hidden />
         <h1 className="mt-2 text-2xl font-extrabold">{t("Your order has reached us")}</h1>
-        <p className="mt-1 text-base text-slate-600">{t("Order number")}: <b className="text-slate-900">{order.order_ref}</b></p>
-        <p className="mt-2 text-base text-slate-700">{t("We will check it soon. Please pay below.")}</p>
+        <p className="mt-1 text-base text-slate-600">{t("Order number")}</p>
+        <p className="text-2xl font-extrabold tracking-wide text-slate-900" data-raw>{order.order_ref}</p>
+        <p className="mt-2 text-base text-slate-700">{showPay ? t("We will check it soon. Please pay below.") : t("We will check it soon.")}</p>
+        {loggedIn && addressSaved && <p className="mt-2 text-base font-medium text-emerald-800">{t("We saved your address for next time.")}</p>}
       </div>
 
-      {order.tracking_token && (
+      {!loggedIn && order.tracking_token && (
         <div className="card space-y-3 p-4">
-          <p className="text-base font-semibold">{t("Keep this link to see your order later")}</p>
+          <p className="text-base font-semibold">{t("This phone will remember your order. Tap \"My order\" any time to see it.")}</p>
+          <p className="text-sm text-slate-600">{t("Also keep your order number safe. You can send the link to your WhatsApp.")}</p>
           <a href={share} target="_blank" rel="noreferrer" className="btn-lg flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 font-semibold text-white"><MessageCircle size={20} /> {t("Send link to my WhatsApp")}</a>
           <div className="grid grid-cols-2 gap-2">
             <button className="btn-secondary" onClick={() => { navigator.clipboard?.writeText(url); toast.success("Link copied"); }}><Copy size={16} /> {t("Copy link")}</button>
@@ -358,9 +392,15 @@ function OrderPlaced({ order: initial, loggedIn }: { order: any; loggedIn: boole
         </div>
       )}
 
-      {order.show_payment !== false && ["PENDING", "FAILED", "PAYMENT_SUBMITTED"].includes(order.payment_status) && order.payment && <PaymentPanel order={order} base={base} onChanged={reload} />}
+      {showPay && <PaymentPanel order={order} base={base} onChanged={reload} />}
       <div className="card p-4 sm:p-5"><OrderTimeline order={order} /></div>
       <div className="card p-4 sm:p-5"><h2 className="mb-3 text-lg font-semibold">{t("Order details")}</h2><OrderSummary order={order} /></div>
+      {!loggedIn && (
+        <div className="card space-y-2 bg-brand-50 p-4">
+          <p className="text-base font-semibold">{t("Make an account. Your address is saved and all your next orders are in one place.")}</p>
+          <Link to="/register" className="btn-secondary w-full">{t("Make account")}</Link>
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-3 sm:flex">
         <Link to="/" className="btn-secondary">{t("Back to home")}</Link>
         {loggedIn && <Link to={`/account/orders/${order.id}`} className="btn-primary">{t("My orders")}</Link>}

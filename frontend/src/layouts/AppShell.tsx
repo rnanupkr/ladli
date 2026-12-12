@@ -48,7 +48,10 @@ export default function AppShell({ items, area, bell }: { items: NavItem[]; area
         <div className="flex items-center">
           <Link to={`${homePath}/help`} className="icon-btn" aria-label={t("Help")}><HelpCircle size={20} /></Link>
           {bell && area !== "customer" && <NotificationBell role={area} />}
-          <button onClick={doLogout} className="icon-btn" aria-label={t("Log out")}><LogOut size={20} /></button>
+          {area === "customer"
+            // Customers are not used to icons: the button says what it does.
+            ? <button onClick={doLogout} className="ml-1 inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-sm font-semibold text-slate-700 active:bg-slate-100"><LogOut size={18} /> {t("Log out")}</button>
+            : <button onClick={doLogout} className="icon-btn" aria-label={t("Log out")}><LogOut size={20} /></button>}
         </div>
       </div>
     </header>

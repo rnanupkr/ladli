@@ -8,6 +8,24 @@ export const public_: Record<string, string> = {
   "Cannot reach the server. Check your internet connection.": "इंटरनेट नहीं चल रहा। इंटरनेट चालू करके फिर कोशिश करें।",
   "The server took too long to respond. Please try again.": "बहुत देर लग गई। फिर से कोशिश करें।",
 
+  // easier ordering for first-time phone users
+  "No house number? Write the name of the house owner.": "मकान नंबर नहीं है? घर के मालिक का नाम लिखें।",
+  "Cannot pay by phone? Call us.": "फ़ोन से पैसे नहीं दे सकते? हमें फ़ोन करें।",
+  "We will check it soon.": "हम जल्दी देखेंगे।",
+  "We saved your address for next time.": "आपका पता अगली बार के लिए सेव हो गया।",
+  "This phone will remember your order. Tap \"My order\" any time to see it.": "यह फ़ोन आपका ऑर्डर याद रखेगा। कभी भी \"मेरा ऑर्डर\" दबाकर देखें।",
+  "Also keep your order number safe. You can send the link to your WhatsApp.": "ऑर्डर नंबर भी संभालकर रखें। लिंक अपने WhatsApp पर भेज सकते हैं।",
+  "Make an account. Your address is saved and all your next orders are in one place.": "खाता बनाएँ। आपका पता सेव रहेगा और आगे के सारे ऑर्डर एक जगह दिखेंगे।",
+  "Your orders on this phone": "इस फ़ोन से किए गए आपके ऑर्डर",
+  "Remove these from this phone": "इन्हें इस फ़ोन से हटाएँ",
+  "That looks like a mobile number. Write the ORDER number (like 000123), or log in to see all your orders.": "यह तो मोबाइल नंबर लग रहा है। यहाँ ऑर्डर नंबर (जैसे 000123) लिखें, या लॉग इन करके अपने सारे ऑर्डर देखें।",
+  "Hide": "छिपाएँ",
+  "Scan the QR with any UPI app and pay the exact amount. Then share the payment screenshot with us on WhatsApp.": "किसी भी UPI ऐप से QR स्कैन करके पूरे पैसे दें। फिर पैसे देने की स्क्रीन की फ़ोटो हमें WhatsApp पर भेजें।",
+
+  "We are checking your order.": "हम आपका ऑर्डर देख रहे हैं।",
+  "Your order is approved. Water will come at the time you chose.": "आपका ऑर्डर मंज़ूर हो गया। पानी आपके चुने समय पर आएगा।",
+  "The water is on the way to you.": "पानी आपके पास आ रहा है।",
+  "The water has been delivered. Thank you!": "पानी पहुँच गया। धन्यवाद!",
   // home
   "Clean drinking water at your door": "साफ़ पीने का पानी, आपके घर तक",
   "20 litre cans. Order in one minute. No sign-up needed.": "20 लीटर की कैन। एक मिनट में मंगवाएँ। खाता बनाना ज़रूरी नहीं।",

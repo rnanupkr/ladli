@@ -58,7 +58,7 @@ export function AddressFields({ register, errors, prefix = "address" }: { regist
   return (
     <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-4">
       <div className="col-span-2">
-        <Field label="House number" required error={e.house_no?.message}>
+        <Field label="House number" required error={e.house_no?.message} hint="No house number? Write the name of the house owner.">
           <input className={`input ${e.house_no ? "input-error" : ""}`} autoComplete="address-line1" enterKeyHint="next" {...register(f("house_no"))} />
         </Field>
       </div>
@@ -280,7 +280,7 @@ export function PaymentPanel({ order, base, onChanged }: { order: any; base: str
             </div>
           </details>
         </section>
-        {pay.instructions && <p className="rounded-lg bg-slate-50 p-3 text-base text-slate-700">{pay.instructions}</p>}
+        {pay.instructions && <p className="rounded-lg bg-slate-50 p-3 text-base text-slate-700">{t(pay.instructions)}</p>}
         <p className="text-sm text-slate-500">{t("We check every payment ourselves. Your order is confirmed after that.")}</p>
       </div>
     </div>

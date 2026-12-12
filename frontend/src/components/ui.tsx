@@ -58,7 +58,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 
 /** Plain form controls (and our PhoneInput) get the label linked to them. */
 const isControl = (type: unknown) =>
-  (typeof type === "string" && ["input", "select", "textarea"].includes(type)) || (type as any)?.displayName === "PhoneInput" || (type as any)?.render?.name === "PhoneInput";
+  (typeof type === "string" && ["input", "select", "textarea"].includes(type)) || (type as any)?.displayName === "PhoneInput" || (type as any)?.render?.name === "PhoneInput" || (type as any)?.displayName === "PasswordInput" || (type as any)?.render?.name === "PasswordInput";
 
 export function Field({ label, error, hint, required, children }: { label: string; error?: string; hint?: string; required?: boolean; children: ReactNode }) {
   const { t } = useT();
@@ -125,10 +125,11 @@ export const STATUS_LABELS: Record<string, string> = {
 };
 export const statusLabel = (status?: string | null) => (status ? STATUS_LABELS[status] || titleCase(status) : "");
 
-export function StatusBadge({ status, label }: { status?: string | null; label?: string }) {
+/** `prefix` says what the status is about ("Payment: Paid"), so three "Pending" badges in a row are not a puzzle. */
+export function StatusBadge({ status, label, prefix }: { status?: string | null; label?: string; prefix?: string }) {
   const { t } = useT();
   if (!status) return <span className="text-slate-400">-</span>;
-  return <span className={clsx("inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", STATUS_STYLES[status] || "bg-slate-100 text-slate-700")}>{t(label || statusLabel(status))}</span>;
+  return <span className={clsx("inline-flex whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", STATUS_STYLES[status] || "bg-slate-100 text-slate-700")}>{prefix ? `${t(prefix)}: ` : ""}{t(label || statusLabel(status))}</span>;
 }
 
 export function Modal({ open, title, onClose, children, wide }: { open: boolean; title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {

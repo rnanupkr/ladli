@@ -88,9 +88,9 @@ describe("guest order form", () => {
 
     expect(await screen.findByText(/where should we bring the water/i)).toBeInTheDocument();
     await next();
-    expect(await screen.findByText(/floor number is required/i)).toBeInTheDocument();
+    expect(await screen.findByText(/house \/ plot number is required/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/ground floor/i)).toBeChecked(); // villagers need not choose a floor
     await userEvent.type(screen.getByLabelText(/house number/i), "12");
-    await userEvent.click(screen.getByLabelText(/ground floor/i));
     await userEvent.type(screen.getByLabelText(/street \/ colony/i), "Shastri Nagar");
     await next();
 
@@ -120,7 +120,7 @@ describe("guest order form", () => {
     await userEvent.click(screen.getByRole("button", { name: /increase normal water/i }));
     await userEvent.click(screen.getByRole("button", { name: /increase normal water/i }));
     await userEvent.click(screen.getByRole("button", { name: /increase mineral water/i }));
-    expect(screen.getAllByText(/₹100\.00/).length).toBeGreaterThan(0); // 2x30 + 1x40
+    expect(screen.getAllByText(/₹100/).length).toBeGreaterThan(0); // 2x30 + 1x40
   });
 
   it("asks the area first and uses that area's price", async () => {
@@ -133,14 +133,14 @@ describe("guest order form", () => {
     await userEvent.click(screen.getByLabelText("Gaon Rampura"));
     await userEvent.click(screen.getByRole("button", { name: /next/i }));
     expect(await screen.findByText(/how much water do you want/i)).toBeInTheDocument();
-    expect(screen.getAllByText(/₹35\.00/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/₹40\.00/).length).toBeGreaterThan(0); // no area price: normal price
+    expect(screen.getAllByText(/₹35/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/₹40/).length).toBeGreaterThan(0); // no area price: normal price
   });
 
   it("does not ask when there is only one area", async () => {
     mockAreas = [{ id: "a2", name: "Gaon Rampura" }];
     render(<MemoryRouter><ToastProvider><PlaceOrder /></ToastProvider></MemoryRouter>);
     expect(screen.getByText(/step 1 of 5/i)).toBeInTheDocument();
-    expect(await screen.findByText(/₹35\.00/)).toBeInTheDocument();
+    expect(await screen.findByText(/₹35/)).toBeInTheDocument();
   });
 });

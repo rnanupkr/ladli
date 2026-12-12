@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Logo } from "../../components/Logo";
+import { PasswordInput } from "../../components/PasswordInput";
 import { PhoneInput } from "../../components/PhoneInput";
 import { ErrorBox, Field } from "../../components/ui";
 import { useAuth } from "../../context/AuthContext";
@@ -10,6 +11,7 @@ import { useConfig } from "../../context/ConfigContext";
 import { useT } from "../../i18n";
 import { homeFor } from "../../routes/guards";
 import { parseError, post } from "../../services/api";
+import { scrollToFirstError } from "../../utils/scroll";
 import { customerLoginSchema, customerRegisterPasswordSchema, otpVerifySchema, registerSchema, staffLoginSchema, otpRequestSchema } from "../../utils/schemas";
 
 function safeNext(next: string | null, fallback: string) {
@@ -59,7 +61,7 @@ function CustomerPasswordAuth({ mode }: { mode: "login" | "register" }) {
         <h1 className="text-center text-2xl font-bold">{mode === "login" ? t("Log in") : t("Make your account")}</h1>
         <p className="mb-5 text-center text-base text-slate-600">{mode === "login" ? t("Write your mobile number and password.") : t("Not needed for ordering water. It helps you see your orders and get daily water.")}</p>
         {error && <div className="mb-4"><ErrorBox message={error} /></div>}
-        <form onSubmit={handleSubmit(submit)} className="space-y-4" noValidate>
+        <form onSubmit={handleSubmit(submit, scrollToFirstError)} className="space-y-4" noValidate>
           {mode === "register" && (
             <Field label="Your name" required error={(errors as any).name?.message}>
               <input className="input" autoComplete="name" enterKeyHint="next" {...register("name")} />
@@ -88,11 +90,11 @@ function CustomerPasswordAuth({ mode }: { mode: "login" | "register" }) {
             </>
           )}
           <Field label="Password" required hint={mode === "register" ? t("At least {n} characters", { n: minLen }) : undefined} error={(errors as any).password?.message}>
-            <input type="password" className="input" autoComplete={mode === "login" ? "current-password" : "new-password"} {...register("password")} />
+            <PasswordInput autoComplete={mode === "login" ? "current-password" : "new-password"} enterKeyHint={mode === "login" ? "go" : "next"} {...register("password")} />
           </Field>
           {mode === "register" && (
             <Field label="Confirm password (write again)" required error={(errors as any).confirm?.message}>
-              <input type="password" className="input" autoComplete="new-password" {...register("confirm")} />
+              <PasswordInput autoComplete="new-password" enterKeyHint="go" {...register("confirm")} />
             </Field>
           )}
           <button className="btn-primary btn-lg w-full" disabled={isSubmitting}>{isSubmitting ? t("Please wait...") : mode === "login" ? t("Log in") : t("Create account")}</button>
@@ -164,7 +166,7 @@ function CustomerOtpAuth({ mode }: { mode: "login" | "register" }) {
         <p className="mb-5 text-center text-base text-slate-600">{mode === "login" ? t("Write your mobile number. We will send a code by SMS.") : t("Not needed for ordering water. It helps you see your orders and get daily water.")}</p>
         {error && <div className="mb-4"><ErrorBox message={error} /></div>}
         {stage === "details" ? (
-          <form onSubmit={detailsForm.handleSubmit(sendOtp)} className="space-y-4" noValidate>
+          <form onSubmit={detailsForm.handleSubmit(sendOtp, scrollToFirstError)} className="space-y-4" noValidate>
             {mode === "register" && (
               <Field label="Your name" required error={(detailsForm.formState.errors as any).name?.message}>
                 <input className="input" autoComplete="name" {...detailsForm.register("name")} />
@@ -181,7 +183,7 @@ function CustomerOtpAuth({ mode }: { mode: "login" | "register" }) {
             <button className="btn-primary btn-lg w-full" disabled={detailsForm.formState.isSubmitting}>{detailsForm.formState.isSubmitting ? t("Please wait...") : t("Send OTP")}</button>
           </form>
         ) : (
-          <form onSubmit={otpForm.handleSubmit(verify)} className="space-y-4" noValidate>
+          <form onSubmit={otpForm.handleSubmit(verify, scrollToFirstError)} className="space-y-4" noValidate>
             <p className="text-base text-slate-600">{t("Write the 6-digit code sent to {mobile}.", { mobile })}</p>
             {info?.dev_otp && (
               <div className="rounded-xl border border-dashed border-amber-400 bg-amber-50 p-3 text-sm text-amber-900">
@@ -229,12 +231,12 @@ export function StaffLogin() {
         <h1 className="text-center text-2xl font-bold">{t("Staff login")}</h1>
         <p className="mb-5 text-center text-base text-slate-600">{t("For the owner and delivery staff")}</p>
         {error && <div className="mb-4"><ErrorBox message={error} /></div>}
-        <form onSubmit={handleSubmit(submit)} className="space-y-4" noValidate>
+        <form onSubmit={handleSubmit(submit, scrollToFirstError)} className="space-y-4" noValidate>
           <Field label="Login ID or mobile number" hint="Username or email also works" required error={(errors as any).identifier?.message}>
             <input className="input" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next" {...register("identifier")} />
           </Field>
           <Field label="Password" required error={(errors as any).password?.message}>
-            <input type="password" className="input" autoComplete="current-password" enterKeyHint="go" {...register("password")} />
+            <PasswordInput autoComplete="current-password" enterKeyHint="go" {...register("password")} />
           </Field>
           <button className="btn-primary btn-lg w-full" disabled={isSubmitting}>{isSubmitting ? t("Please wait...") : t("Log in")}</button>
         </form>

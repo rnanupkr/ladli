@@ -4,7 +4,10 @@ const TZ = "Asia/Kolkata";
 
 export function inr(value: number | string | null | undefined): string {
   const n = Number(value ?? 0);
-  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+  // Whole rupees are shown without ".00" (₹100); paise only when there are some (₹100.50).
+  const whole = Math.abs(n * 100 - Math.round(n) * 100) < 0.5;
+  const digits = whole ? 0 : 2;
+  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
 }
 
 /** Address line built by the server ("12, Colony, Floor 1, Near temple, Jaipur") in the chosen language. */

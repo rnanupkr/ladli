@@ -4,8 +4,10 @@ import { addDays, fmtDate, fmtDateTime, fmtTime, inr, titleCase } from "./format
 describe("formatting", () => {
   it("formats rupees with Indian grouping", () => {
     expect(inr(1234567.5)).toBe("₹12,34,567.50");
-    expect(inr(0)).toBe("₹0.00");
-    expect(inr(null)).toBe("₹0.00");
+    expect(inr(0)).toBe("₹0");
+    expect(inr(100)).toBe("₹100"); // no ".00" on whole rupees
+    expect(inr("40.00")).toBe("₹40");
+    expect(inr(null)).toBe("₹0");
   });
   it("formats business dates as DD-MM-YYYY", () => {
     expect(fmtDate("2026-12-11")).toBe("11-12-2026");

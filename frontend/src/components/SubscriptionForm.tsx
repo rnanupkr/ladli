@@ -9,6 +9,7 @@ import { get, parseError, post } from "../services/api";
 import { addDays, fmtDate, fmtTime } from "../utils/format";
 import { useT } from "../i18n";
 import { subscriptionSchema } from "../utils/schemas";
+import { scrollToFirstError } from "../utils/scroll";
 import { AddressFields, AreaPicker, QuantityPicker } from "./forms";
 import { useToast } from "./Toast";
 import { ErrorBox, Field, Spinner, StickyCta } from "./ui";
@@ -22,9 +23,9 @@ export default function SubscriptionForm() {
   const nav = useNavigate();
   const [saved, setSaved] = useState<any[]>([]);
   const [serverError, setServerError] = useState<string | null>(null);
-  const { register, handleSubmit, control, setValue, setError, formState: { errors, isSubmitting }, watch } = useForm<any>({
+  const { register, handleSubmit, control, setValue, setError, formState: { errors, isSubmitting }, watch, getValues } = useForm<any>({
     resolver: zodResolver(subscriptionSchema) as any,
-    defaultValues: { address: { house_no: "", colony: "", floor: "", building: "", landmark: "", pincode: "", area_id: "" }, quantities: {}, start_date: "", preferred_time: "07:00", instructions: "" },
+    defaultValues: { address: { house_no: "", colony: "", floor: "Ground", building: "", landmark: "", pincode: "", area_id: "" }, quantities: {}, start_date: "", preferred_time: "07:00", instructions: "" },
   });
 
   useEffect(() => {
@@ -35,8 +36,16 @@ export default function SubscriptionForm() {
     if (areas.length === 1) setValue("address.area_id", areas[0].id);
   }, [areas]); // eslint-disable-line
   useEffect(() => {
-    if (user?.role === "customer") get("/customer/addresses").then((r) => setSaved(r.data)).catch(() => {});
-  }, [user]);
+    if (user?.role === "customer") get("/customer/addresses").then((r) => {
+      setSaved(r.data);
+      // The main saved address is already filled in: nothing to type for a returning customer.
+      const main = r.data[0];
+      if (main && !getValues("address.house_no")) {
+        ["house_no", "colony", "floor", "building", "landmark", "pincode"].forEach((k) => setValue(`address.${k}`, main[k] || (k === "floor" ? "Ground" : "")));
+        if (main.area_id && areas.some((x) => x.id === main.area_id)) setValue("address.area_id", main.area_id);
+      }
+    }).catch(() => {});
+  }, [user]); // eslint-disable-line
 
   const areaId = (watch("address.area_id") as string) || null;
   if (loading) return <Spinner />;
@@ -57,11 +66,11 @@ export default function SubscriptionForm() {
     setServerError(null);
     if (areas.length > 1 && !v.address.area_id) {
       setError("address.area_id", { message: "Choose your area" });
-      window.scrollTo({ top: 0 });
+      scrollToFirstError();
       return;
     }
     const bad = slotError(v.start_date, v.preferred_time, sched);
-    if (bad) return setError("start_date", { message: bad });
+    if (bad) { setError("start_date", { message: bad }); scrollToFirstError(); return; }
     const clean = (o: any) => Object.fromEntries(Object.entries(o).map(([k, x]) => [k, x === "" ? null : x]));
     try {
       const { data } = await post("/customer/subscriptions", {
@@ -81,7 +90,7 @@ export default function SubscriptionForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 pb-24 sm:space-y-6 md:pb-0" noValidate>
+    <form onSubmit={handleSubmit(onSubmit, scrollToFirstError)} className="space-y-4 pb-24 sm:space-y-6 md:pb-0" noValidate>
       <div className="card space-y-1 bg-aqua-50 p-4 text-sm text-slate-700">
         <p className="text-base">{t("We bring water to your door every day, Sundays too. You pay for each day's water. You can stop it any time.")}</p>
       </div>
