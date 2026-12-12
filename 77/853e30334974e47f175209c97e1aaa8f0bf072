@@ -1,0 +1,80 @@
+backend/app/services/payroll.py
+  s_9cab66b017f7de::t_97146ff9331458 1-234
+frontend/src/pages/admin/staff/shared.tsx
+  s_9cab66b017f7de::t_979c4e86c5fe73 1-91
+frontend/src/i18n/hi/hr.ts
+  s_9cab66b017f7de::t_b00208aab4cdb1 1-229
+  s_9cab66b017f7de::t_0611d6d1b33b34 230-244
+frontend/src/test/staff.test.tsx
+  s_9cab66b017f7de::t_9b88c3f859d40b 1-103
+backend/app/validators/schemas.py
+  s_9cab66b017f7de::t_55226f0c983417 316-318
+  s_9cab66b017f7de::t_f7da9109d5bbe0 332-333
+  s_9cab66b017f7de::t_306f9c0c53aa24 506-592
+backend/app/db.py
+  s_9cab66b017f7de::t_671a4b90534623 42-52
+backend/app/routes/admin_hr.py
+  s_9cab66b017f7de::t_0b02fbdeec24ee 1-162
+frontend/src/pages/admin/staff/Attendance.tsx
+  s_9cab66b017f7de::t_14a81e3bca9445 1-477
+  s_9cab66b017f7de::t_1203838373d774 478
+frontend/src/pages/admin/staff/Salary.tsx
+  s_9cab66b017f7de::t_de3b23f58a8cb0 1-191
+backend/app/services/attendance.py
+  s_9cab66b017f7de::t_c599228254c549 1-440
+  s_9cab66b017f7de::t_da1ca1e185318d 441
+backend/tests/test_hr.py
+  s_9cab66b017f7de::t_982bd6ff1e80e8 204
+  s_9cab66b017f7de::t_665b989330c1f2 1-117,119-203,205-299
+  s_9cab66b017f7de::t_70f35ae15a05df 118,300-313
+backend/app/routes/__init__.py
+  s_9cab66b017f7de::t_81f359f6e0aea8 2,4
+backend/app/routes/admin_manage.py
+  s_9cab66b017f7de::t_1c825eaf5e036f 125-126
+backend/app/services/admin.py
+  s_9cab66b017f7de::t_cb17b0115de78f 141-144,146,150-157,181-182,207-214,234-235
+backend/app/services/catalog.py
+  s_9cab66b017f7de::t_03730eda0fb2b0 7,123-125
+backend/scripts/import_employees.py
+  s_9cab66b017f7de::t_257467686ebbca 4,8-9,21-22,25-32,47-50,61-71,73-74,76,81
+docs/ADMIN_USER_GUIDE.md
+  s_9cab66b017f7de::t_f62622e2eb6610 32-41
+docs/API_DOCUMENTATION.md
+  s_9cab66b017f7de::t_c49d46220b4f81 72-73
+docs/DATABASE_DESIGN.md
+  s_9cab66b017f7de::t_328d85a0781b1d 68-91
+frontend/src/App.tsx
+  s_9cab66b017f7de::t_a5739a478ce271 1,28-29,64-65,145-146
+frontend/src/components/DoubleConfirm.tsx
+  s_9cab66b017f7de::t_001f7f554ef3c5 1-48
+frontend/src/i18n/hi/index.ts
+  s_9cab66b017f7de::t_c2092d63f20592 8,16-17
+frontend/src/pages/admin/AdminHome.tsx
+  s_9cab66b017f7de::t_dfc9954f4d2391 2,61-62
+frontend/src/pages/admin/Employees.tsx
+  s_9cab66b017f7de::t_5df845285a937f 2,11-12,16,29-37,47-48,50,53-54,56-60,89-96,119-148,153,159,195,203,206
+frontend/src/pages/admin/shared.tsx
+  s_9cab66b017f7de::t_6f485eaeb37c19 17
+frontend/src/pages/help/Help.tsx
+  s_9cab66b017f7de::t_1fff494d705818 4,296-319
+frontend/src/utils/format.ts
+  s_9cab66b017f7de::t_3e8308bf2010e3 83-115
+frontend/src/utils/schemas.ts
+  s_9cab66b017f7de::t_6b2cc5e1997d6c 117-118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "77853e30334974e47f175209c97e1aaa8f0bf072",
+  "prompts": {},
+  "sessions": {
+    "s_9cab66b017f7de": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "ad6ba1a8-c6f5-4765-84fa-6bbdf4724c97",
+        "model": "auto-smart"
+      },
+      "human_author": "rnanupkr <rnanupkr@users.noreply.github.com>"
+    }
+  }
+}
